@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modelos: mapa enrolado</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#151E3F;--cream:#F2E1BB;--wine:#220C10;--ocean:#154566;--aqua:#55DDE0;--edge:#d9c08e;--shade:#c4a873}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--ocean);color:var(--cream);font-family:Sora,sans-serif;padding:36px 32px 60px}
+  h1{margin:0 0 6px;font-size:26px;font-weight:700}
+  .sub{margin:0 0 30px;opacity:.75;font-weight:300;max-width:760px;line-height:1.5}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;align-items:start}
+  .opt{background:rgba(21,30,63,.35);border:1px solid rgba(85,221,224,.2);border-radius:18px;padding:20px 20px 26px}
+  .opt h2{margin:0 0 4px;font-size:18px} .opt h2 b{color:var(--aqua);margin-right:6px}
+  .opt p.d{margin:0 0 18px;font-size:13px;opacity:.7;font-weight:300;line-height:1.45}
+  .stage{height:430px;display:flex;align-items:flex-start;justify-content:center;padding-top:20px}
+  button.toggle{display:block;margin:6px auto 0;background:var(--aqua);color:var(--navy);border:0;border-radius:999px;font:700 13px Sora;padding:10px 20px;cursor:pointer}
+
+  /* conteúdo do card (igual ao do site, em miniatura) */
+  .content{padding:18px 20px;color:var(--wine)}
+  .content .ph{height:120px;border-radius:10px;background:linear-gradient(#8fd3e6,#d9f1f2 55%,#e9d6a8 56%);position:relative;overflow:hidden}
+  .content .ph::after{content:"";position:absolute;left:0;right:0;top:52%;height:14%;background:#1d7f9a;opacity:.8}
+  .content .num{font-size:34px;font-weight:800;color:var(--ocean);line-height:1;margin-top:12px}
+  .content h4{margin:4px 0;font-size:19px}
+  .content p{margin:0 0 8px;font-size:12.5px;font-weight:300;color:#5a3f3a;line-height:1.45}
+  .content .go{font-size:12px;font-weight:700;color:var(--ocean)}
+  .name{font-weight:800;color:var(--wine);font-size:15px;white-space:nowrap;letter-spacing:-.01em}
+
+  /* ---------- A: pergaminho que se desenrola para baixo ---------- */
+  .A{width:290px;position:relative}
+  .A .roll{height:26px;border-radius:13px;background:linear-gradient(var(--cream),var(--edge) 55%,var(--shade));
+           box-shadow:0 6px 14px rgba(0,0,0,.3);position:relative;z-index:2}
+  .A .roll::before,.A .roll::after{content:"";position:absolute;top:3px;width:14px;height:20px;border-radius:5px;background:var(--wine)}
+  .A .roll::before{left:-8px} .A .roll::after{right:-8px}
+  .A .paper{height:0;overflow:hidden;background:var(--cream);margin:-8px 10px;transition:height .55s cubic-bezier(.3,.9,.3,1);
+            box-shadow:inset 0 10px 12px -8px rgba(0,0,0,.25),inset 0 -10px 12px -8px rgba(0,0,0,.25)}
+  .A .paper .content{padding-top:22px;padding-bottom:22px}
+  .A .label{position:absolute;left:50%;top:13px;transform:translate(-50%,-50%);z-index:3;background:var(--cream);border:2px solid var(--wine);
+            border-radius:6px;padding:4px 12px;transition:opacity .2s}
+  .A.open .paper{height:352px} .A.open .label{opacity:0}
+
+  /* ---------- B: rolo amarrado com fita que se desenrola para o lado ---------- */
+  .B{position:relative;height:380px;width:300px}
+  .B .rollV{position:absolute;left:0;top:0;width:30px;height:380px;border-radius:15px;z-index:3;
+            background:linear-gradient(90deg,var(--shade),var(--cream) 40%,var(--edge));box-shadow:6px 0 14px rgba(0,0,0,.3);
+            transition:left .55s cubic-bezier(.3,.9,.3,1)}
+  .B .rollV::before,.B .rollV::after{content:"";position:absolute;left:4px;width:22px;height:12px;border-radius:5px;background:var(--wine)}
+  .B .rollV::before{top:-8px} .B .rollV::after{bottom:-8px}
+  .B .ribbon{position:absolute;left:-6px;top:170px;width:42px;height:10px;background:#a3333d;border-radius:2px;z-index:4;transition:opacity .15s}
+  .B .tag{position:absolute;left:44px;top:160px;z-index:4;background:var(--cream);border:2px solid var(--wine);border-radius:4px 14px 14px 4px;
+          padding:5px 14px 5px 10px;transition:opacity .15s}
+  .B .tag::before{content:"";position:absolute;left:-14px;top:50%;width:14px;height:2px;background:#a3333d}
+  .B .paper{position:absolute;left:15px;top:0;height:380px;width:0;overflow:hidden;background:var(--cream);transition:width .55s cubic-bezier(.3,.9,.3,1)}
+  .B .paper .content{width:270px}
+  .B.open .paper{width:270px} .B.open .rollV{left:270px} .B.open .ribbon,.B.open .tag{opacity:0}
+
+  /* ---------- C: mapa dobrado que se abre em 3 partes ---------- */
+  .C{width:290px;perspective:900px}
+  .C .cover{height:58px;background:var(--cream);border-radius:8px;display:flex;align-items:center;gap:10px;padding:0 14px;
+            box-shadow:0 6px 14px rgba(0,0,0,.3);border-bottom:2px dashed var(--shade);transition:border-radius .2s}
+  .C .compass{width:30px;height:30px;border-radius:50%;border:2px solid var(--wine);position:relative;flex:none}
+  .C .compass::before{content:"";position:absolute;left:50%;top:2px;bottom:2px;width:2px;margin-left:-1px;background:linear-gradient(#a3333d 50%,var(--wine) 50%)}
+  .C .panel{background:var(--cream);transform-origin:top;transform:rotateX(-92deg);opacity:0;overflow:hidden;
+            transition:transform .28s ease-out,opacity .1s}
+  .C .p1{height:150px;border-bottom:1px dashed var(--shade)} .C .p2{height:150px;border-radius:0 0 8px 8px}
+  .C .p1 .content{padding-bottom:0} .C .p2 .content{padding-top:4px}
+  .C.open .cover{border-radius:8px 8px 0 0}
+  .C.open .p1{transform:none;opacity:1;transition-delay:0s}
+  .C.open .p2{transform:none;opacity:1;transition-delay:.24s}
+  .C:not(.open) .p1{transition-delay:.2s}
+
+  @media (prefers-reduced-motion:reduce){ *{transition-duration:.01s!important} }
+</style>
+</head>
+<body>
+  <h1>Mapa enrolado → card aberto</h1>
+  <p class="sub">Três jeitos do nome da ilha aparecer no mar, fechado, e de abrir quando o barco chega. Clique em <b>Abrir / fechar</b> em cada um para ver a animação (todas rápidas, cerca de meio segundo). As cores são as da paleta, sem textura realista.</p>
+
+  <div class="grid">
+    <div class="opt">
+      <h2><b>A</b>Pergaminho que desce</h2>
+      <p class="d">Um rolo deitado com o nome numa etiqueta. Ao abrir, o papel desce entre dois rolos, como um pergaminho.</p>
+      <div class="stage">
+        <div class="A" id="A">
+          <div class="roll"></div>
+          <div class="label name">Ilha do Cardoso</div>
+          <div class="paper"><div class="content">
+            <div class="ph"></div><div class="num">01</div><h4>Ilha do Cardoso</h4>
+            <p>Trilhas, cachoeira e a praia do Marujá.</p><div class="go">Quero esse passeio →</div>
+          </div></div>
+          <div class="roll"></div>
+        </div>
+      </div>
+      <button class="toggle" onclick="A.classList.toggle('open')">Abrir / fechar</button>
+    </div>
+
+    <div class="opt">
+      <h2><b>B</b>Rolo amarrado</h2>
+      <p class="d">Um rolo de pé, amarrado com fita, e o nome numa etiqueta pendurada. Ao abrir, a fita some e o mapa se desenrola para o lado.</p>
+      <div class="stage">
+        <div class="B" id="B">
+          <div class="paper"><div class="content">
+            <div class="ph"></div><div class="num">01</div><h4>Ilha do Cardoso</h4>
+            <p>Trilhas, cachoeira e a praia do Marujá.</p><div class="go">Quero esse passeio →</div>
+          </div></div>
+          <div class="rollV"></div><div class="ribbon"></div>
+          <div class="tag name">Ilha do Cardoso</div>
+        </div>
+      </div>
+      <button class="toggle" onclick="B.classList.toggle('open')">Abrir / fechar</button>
+    </div>
+
+    <div class="opt">
+      <h2><b>C</b>Mapa dobrado</h2>
+      <p class="d">Um mapa dobrado com uma rosa dos ventos e o nome. Ao abrir, as dobras caem uma depois da outra.</p>
+      <div class="stage">
+        <div class="C" id="C">
+          <div class="cover"><span class="compass"></span><span class="name">Ilha do Cardoso</span></div>
+          <div class="panel p1"><div class="content"><div class="ph"></div></div></div>
+          <div class="panel p2"><div class="content"><div class="num">01</div><h4>Ilha do Cardoso</h4><p>Trilhas, cachoeira e a praia do Marujá.</p><div class="go">Quero esse passeio →</div></div></div>
+        </div>
+      </div>
+      <button class="toggle" onclick="C.classList.toggle('open')">Abrir / fechar</button>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head><meta charset="utf-8"><title>Testes: golfinhos</title></head>
+<body>
+<svg width="600" height="600" viewBox="0 0 1000 1000"><g id="t"></g></svg>
+<pre id="out">rodando…</pre>
+<script src="../js/golfinhos.js"></script>
+<script>
+(async function(){
+  const res={pass:0,fail:0,errors:[]};
+  function ok(name,cond){ if(cond) res.pass++; else { res.fail++; res.errors.push(name); } }
+  async function run(name,fn){ try{ await fn(); }catch(e){ res.fail++; res.errors.push(name+' threw: '+e.message); } }
+  /* rand com semente: mulberry32 */
+  function seeded(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+  const K=v=>()=>v, sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  const G=window.Golfinhos||{};
+
+  /* ---------- Tarefa 1: decisões puras ---------- */
+  await run('T1',async()=>{
+    ok('nextDelay min', G.nextDelay(K(0))===7000);
+    const d=G.nextDelay(K(0.9999)); ok('nextDelay max', d>=14990 && d<15000);
+    ok('podSize 0', G.podSize(K(0))===1);
+    ok('podSize .6', G.podSize(K(0.6))===2);
+    ok('podSize .9', G.podSize(K(0.9))===3);
+    const view={x0:0,y0:0,x1:1000,y1:1000};
+    let rand=seeded(42), inside=true, angOk=true, got=0;
+    for(let i=0;i<200;i++){ const p=G.pickSpot(view,[],rand); if(!p) continue; got++;
+      if(!(p.x>60&&p.x<940&&p.y>60&&p.y<940)) inside=false; if(!(p.angle>=0&&p.angle<360)) angOk=false; }
+    ok('pickSpot inside margin', inside && got===200); ok('pickSpot angle range', angOk);
+    rand=seeded(42); let far=true, cnt=0;
+    for(let i=0;i<200;i++){ const p=G.pickSpot(view,[{x:500,y:500,r:200}],rand); if(p){cnt++; if(Math.hypot(p.x-500,p.y-500)<=290) far=false;} }
+    ok('pickSpot avoids circle + clear', far && cnt>0);
+    rand=seeded(42); let right=true; cnt=0;
+    for(let i=0;i<200;i++){ const p=G.pickSpot(view,[{x0:0,y0:0,x1:600,y1:1000}],rand); if(p){cnt++; if(p.x<=690) right=false;} }
+    ok('pickSpot avoids rect + clear', right && cnt>0);
+    ok('pickSpot null when all covered', G.pickSpot(view,[{x:500,y:500,r:2000}],seeded(1))===null);
+    ok('pickSpot null when view too narrow', G.pickSpot({x0:0,y0:0,x1:100,y1:1000},[],seeded(1))===null);
+  });
+
+  /* ---------- Tarefa 2: desenho, animação, agendador ---------- */
+  if(typeof G.buildDolphin==='function'){
+    const t=document.getElementById('t');
+    await run('T2 build',async()=>{
+      const g=G.buildDolphin(); ok('buildDolphin g', g.tagName==='g' && g.querySelector('path')!==null);
+    });
+    await run('T2 surface cleans up',async()=>{
+      const p=G.surface(t,{x:500,y:500,angle:0},3); await sleep(400);
+      ok('surface adds elements', t.childElementCount>0);
+      await p; ok('surface removes all', t.childElementCount===0);
+    });
+    await run('T3 dive ripple only at dive',async()=>{
+      const p=G.surface(t,{x:500,y:500,angle:0},1,K(0.5)); await sleep(300);
+      const rings=[...t.querySelectorAll('circle.ripple-dive')];
+      ok('dive ripple exists', rings.length===1);
+      ok('dive ripple invisible before dive', rings.every(c=>+getComputedStyle(c).opacity===0));
+      await p;
+    });
+    await run('T3 pink 1 in 50',async()=>{
+      ok('PINK_CHANCE is 1/20', G.PINK_CHANCE===1/20);
+      let p=G.surface(t,{x:500,y:500,angle:0},3,K(0)); await sleep(100);
+      ok('rand 0 → all pink', [...t.querySelectorAll('.dolphin')].every(d=>d.classList.contains('pink')) && t.querySelectorAll('.dolphin').length===3);
+      await p;
+      p=G.surface(t,{x:500,y:500,angle:0},3,K(0.5)); await sleep(100);
+      ok('rand .5 → none pink', t.querySelectorAll('.dolphin.pink').length===0);
+      await p;
+    });
+    await run('T2 surface cancelled cleans up',async()=>{
+      const p=G.surface(t,{x:500,y:500,angle:90},2); await sleep(300);
+      t.getAnimations({subtree:true}).forEach(a=>a.cancel());
+      await p.catch(()=>{}); await sleep(20);
+      ok('cancelled surface removes all', t.childElementCount===0);
+    });
+    await run('T2 paused spawns nothing',async()=>{
+      const s=G.start({layer:t,getView:()=>({x0:0,y0:0,x1:1000,y1:1000}),getAvoid:()=>[],isPaused:()=>true});
+      s.spawnNow(); await sleep(100); ok('paused: no spawn', t.childElementCount===0); s.stop();
+    });
+    await run('T2 one pod at a time',async()=>{
+      const s=G.start({layer:t,getView:()=>({x0:0,y0:0,x1:1000,y1:1000}),getAvoid:()=>[],isPaused:()=>false,rand:K(0.99)});
+      for(let i=0;i<5;i++) s.spawnNow();
+      await sleep(600);
+      ok('max one pod (<=3 dolphins)', t.querySelectorAll('.dolphin').length<=3 && t.querySelectorAll('.dolphin').length>0);
+      s.stop(); await sleep(2600);
+    });
+    await run('T2 stop',async()=>{
+      await sleep(300);
+      const s=G.start({layer:t,getView:()=>({x0:0,y0:0,x1:1000,y1:1000}),getAvoid:()=>[],isPaused:()=>false});
+      s.stop(); s.spawnNow(); await sleep(150);
+      ok('stopped: spawnNow does nothing', t.childElementCount===0);
+    });
+  } else { res.fail++; res.errors.push('T2: buildDolphin/surface/start missing'); }
+
+  window.__result=res;
+  document.getElementById('out').textContent=(res.fail?'FAIL: '+res.errors.join(' | '):'PASS')+'\npass '+res.pass+' fail '+res.fail;
+})();
+</script>
+</body>
+</html>

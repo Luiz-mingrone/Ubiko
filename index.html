@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ubiko · Passeios de barco em Cananéia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#151E3F; --cream:#F2E1BB; --wine:#220C10; --ocean:#154566; --aqua:#55DDE0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#e9e6df;color:var(--wine);font-family:Sora,system-ui,"Segoe UI",sans-serif}
+  header.page{max-width:980px;margin:28px auto 14px;padding:0 10px}
+  header.page h2{margin:0 0 6px;font-size:22px;font-weight:700;letter-spacing:-.01em}
+  header.page p{margin:0 0 14px;color:#5b4a45;line-height:1.55;max-width:780px;font-size:14px}
+  .tabs{display:flex;gap:10px;flex-wrap:wrap}
+  .tab{border:2px solid var(--navy);background:transparent;color:var(--navy);padding:9px 16px;border-radius:999px;font:600 13px Sora,sans-serif;cursor:pointer}
+  .tab.on{background:var(--navy);color:var(--cream)}
+  .tab small{font-weight:400;opacity:.75;margin-left:6px}
+  .swatches{display:flex;gap:6px;margin-top:12px;align-items:center;font-size:12px;color:#6b5a55}
+  .swatches i{width:22px;height:22px;border-radius:6px;display:inline-block;border:1px solid rgba(0,0,0,.1)}
+
+  .frame{position:relative;max-width:980px;margin:0 auto 40px;padding:0 10px}
+  .screen{position:relative;height:640px;overflow-y:auto;border-radius:18px;box-shadow:0 24px 60px rgba(21,30,63,.35);background:var(--navy)}
+  .screen::-webkit-scrollbar{width:8px}.screen::-webkit-scrollbar-thumb{background:rgba(85,221,224,.4);border-radius:8px}
+
+  /* ---- temas ---- */
+  .screen[data-theme=night]{
+    --sea1:#151E3F; --sea2:#154566; --land:#F2E1BB; --contour:rgba(85,221,224,.22); --shallow:rgba(85,221,224,.0);
+    --route:rgba(242,225,187,.35); --wake:#55DDE0;
+    --cardBg:rgba(21,30,63,.62); --cardTx:#F2E1BB; --cardSub:rgba(242,225,187,.72); --cardBorder:rgba(85,221,224,.28);
+    --chipBg:rgba(85,221,224,.12); --chipTx:#55DDE0; --accent:#55DDE0; --pin:#55DDE0; --pinTx:#151E3F;
+  }
+  .screen[data-theme=day]{
+    --sea1:#154566; --sea2:#1a5a80; --land:#F2E1BB; --contour:rgba(242,225,187,.18); --shallow:rgba(85,221,224,.45);
+    --route:rgba(242,225,187,.6); --wake:#55DDE0;
+    --cardBg:#F2E1BB; --cardTx:#220C10; --cardSub:#5a3f3a; --cardBorder:transparent;
+    --chipBg:#154566; --chipTx:#F2E1BB; --accent:#154566; --pin:#220C10; --pinTx:#F2E1BB;
+  }
+
+  /* ---- HERO ---- */
+  .hero{position:relative;height:640px;overflow:hidden;color:var(--cream)}
+  .photo{position:absolute;inset:0;
+    background:
+      radial-gradient(ellipse 55% 16% at 75% 60%, #0f2a2c 60%, transparent 61%),
+      radial-gradient(ellipse 40% 12% at 30% 63%, #12302f 60%, transparent 61%),
+      linear-gradient(#f0c49a 0%, #e09a78 26%, #8fb7b9 48%, #2f7a86 62%, #154566 80%, #151E3F 100%);}
+  .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(21,30,63,.85) 0%,rgba(21,30,63,.35) 55%,rgba(21,30,63,0) 100%),linear-gradient(transparent 70%,var(--sea1))}
+  .photo .tag{position:absolute;top:86px;right:22px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;background:rgba(0,0,0,.3);padding:5px 9px;border-radius:6px;z-index:1}
+  nav{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:22px 40px;z-index:2}
+  .logo{border:1.5px dashed rgba(242,225,187,.7);padding:7px 12px;border-radius:8px;font-size:11px;letter-spacing:.18em}
+  nav .links{display:flex;gap:26px;font-size:13px;opacity:.85}
+  .pill{background:var(--aqua);color:var(--navy);font-weight:700;font-size:13px;padding:10px 16px;border-radius:999px;text-decoration:none}
+  .hero-txt{position:absolute;left:40px;bottom:120px;max-width:560px;z-index:2}
+  .eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--aqua);margin-bottom:14px;font-weight:600}
+  .hero h1{font-size:66px;line-height:.98;margin:0 0 18px;font-weight:800;letter-spacing:-.035em}
+  .hero h1 span{color:var(--aqua)}
+  .hero p{margin:0 0 26px;font-size:16px;line-height:1.55;opacity:.85;max-width:420px;font-weight:300}
+  .cta-row{display:flex;gap:12px;align-items:center}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--aqua);color:var(--navy);padding:14px 22px;border-radius:999px;font-weight:700;font-size:14px;text-decoration:none}
+  .ghost{color:var(--cream);font-size:14px;padding:14px 18px;border:1.5px solid rgba(242,225,187,.4);border-radius:999px}
+  .stats{position:absolute;left:40px;right:40px;bottom:34px;display:flex;gap:40px;z-index:2;border-top:1px solid rgba(242,225,187,.2);padding-top:16px;font-size:12px}
+  .stats b{display:block;font-size:20px;font-weight:700;color:var(--cream)}
+  .stats span{opacity:.65}
+
+  /* ---- MAR / ROTA ---- */
+  .sea{position:relative}
+  .sea svg{display:block;width:100%;height:auto}
+  .screen[data-theme=night] .seafill{fill:url(#seaNight)}
+  .screen[data-theme=day] .seafill{fill:url(#seaDay)}
+  /* v4: topo simples */
+  .hero-txt{bottom:auto;top:50%;transform:translateY(-50%)}
+  .hero h1{font-size:76px}
+  .hero p{font-size:19px;margin-bottom:28px}
+  .scroll-hint{position:absolute;left:0;right:0;bottom:26px;text-align:center;font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.75;z-index:2;animation:hint 2s ease-in-out infinite}
+  @keyframes hint{50%{transform:translateY(6px)}}
+
+  /* v4: cartões maiores */
+  .sea .card{width:420px;padding:28px 30px;border-radius:24px}
+  .sea .card .num{font-size:56px}
+  .sea .card h4{font-size:28px;margin:10px 0 8px}
+  .sea .card p{font-size:16px;margin-bottom:16px}
+  .sea .chips span{font-size:13px;padding:6px 12px}
+  .sea .card .go{font-size:15px;margin-top:10px}
+  .screen .hero h1{font-size:76px}
+  .screen .hero p{font-size:19px;margin-bottom:28px}
+
+  /* v4: onda a cada 5s */
+  /* v6: o topo fica parado e o mar sobe por cima dele */
+  .screen .hero{position:sticky;top:0;z-index:0}
+  .hero .shade{position:absolute;inset:0;background:#151E3F;opacity:0;z-index:3;pointer-events:none}
+  .screen .sea{z-index:1;box-shadow:0 -24px 50px rgba(10,14,30,.45)}
+  .sea-edge{position:absolute;left:0;right:0;top:-88px;height:90px;z-index:1;display:block}
+  .screen .dock, .screen footer{position:relative;z-index:1}
+
+  /* frente de onda vista de cima: linha irregular de lado a lado que desce em direção ao fim da página */
+  /* cada onda tem seu próprio ritmo (5 a 7s) e começa num ponto diferente, para não aparecerem e sumirem juntas */
+  .swell>g{animation:swell var(--dur,6s) cubic-bezier(.35,0,.45,1) var(--delay,0s) infinite both}
+  @keyframes swell{
+    /* ondas ficam a 500 de distância e cada uma tem ~140 de altura (curvas + linha creme);
+       percorrendo de -80 a +240, o fim de uma fica ~45 acima do começo da próxima e elas nunca se tocam */
+    0%{transform:translateY(-80px);opacity:0}
+    18%{opacity:1}
+    75%{opacity:.85}
+    100%{transform:translateY(240px);opacity:0}
+  }
+  @media (prefers-reduced-motion:reduce){.swell{display:none}}
+
+  .pin .halo{fill:none;stroke:#55DDE0;stroke-width:2;opacity:.35;transition:all .5s}
+  .pin .dot{fill:#F2E1BB;transition:fill .4s}
+  .pin text{fill:#154566;transition:fill .4s}
+  .pin.on .dot{fill:#55DDE0}
+  .pin.on .halo{opacity:.9;stroke-width:3}
+  .pin.on text{fill:#151E3F}
+  /* sem o rastro do trecho já navegado: fica só o pontilhado do caminho à frente */
+  #wake,#wakeGlow{display:none}
+  .sea-intro{position:absolute;top:70px;left:40px;color:var(--cream);z-index:2}
+  .sea-intro .eyebrow{margin-bottom:8px}
+  .sea-intro h3{margin:0;font-size:36px;font-weight:700;letter-spacing:-.02em;line-height:1.05}
+
+  .card{position:absolute;width:300px;background:var(--cardBg);color:var(--cardTx);border:1px solid var(--cardBorder);
+        backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px;padding:20px 22px;
+        box-shadow:0 18px 40px rgba(10,14,30,.35);opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
+  .card.show{opacity:1;transform:none}
+  .card .num{font-size:40px;font-weight:800;letter-spacing:-.04em;color:var(--accent);line-height:1}
+  .card h4{margin:8px 0 6px;font-size:21px;font-weight:700;letter-spacing:-.01em}
+  .card p{margin:0 0 14px;font-size:13.5px;line-height:1.55;color:var(--cardSub);font-weight:300}
+  .chips span{display:inline-block;font-size:11.5px;font-weight:600;background:var(--chipBg);color:var(--chipTx);border-radius:999px;padding:4px 10px;margin:0 4px 6px 0}
+  .card .go{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--accent);text-decoration:none}
+
+  /* ---- CAIS ---- */
+  .dock{position:relative;padding:80px 40px 60px;background:var(--cream);color:var(--wine)}
+  .dock .eyebrow{color:var(--ocean)}
+  .dock h3{margin:0 0 14px;font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1}
+  .dock p{margin:0 0 26px;max-width:460px;line-height:1.55;font-weight:300}
+  .dock .btn{background:var(--navy);color:var(--cream)}
+  .dock .info{display:flex;gap:40px;margin-top:40px;border-top:1px solid rgba(34,12,16,.15);padding-top:18px;font-size:13px}
+  .dock .info b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ocean);margin-bottom:4px}
+  footer{background:var(--wine);color:rgba(242,225,187,.7);font-size:12px;padding:20px 40px;display:flex;justify-content:space-between}
+
+  /* ---- sobreposições fixas no quadro ---- */
+  .fab svg{width:30px;height:30px}
+  .fab{text-decoration:none;transition:opacity .3s,visibility 0s 0s}
+  .fab.off{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+  /* botões do WhatsApp no verde oficial do app; texto escuro para ficar legível (branco nesse verde tem contraste baixo) */
+  a.btn,.dock a.btn,a.fab{background:#25D366;color:#151E3F}
+  a.btn:hover,a.fab:hover{background:#1EBE5A}
+  .fab:focus-visible,.btn:focus-visible,.card .go:focus-visible{outline:2px solid var(--aqua);outline-offset:3px}
+  .fab{position:absolute;right:34px;bottom:24px;z-index:5;width:56px;height:56px;border-radius:50%;background:var(--aqua);color:var(--navy);
+       display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+  .progress{position:absolute;left:24px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:14px;opacity:0;transition:opacity .4s}
+  .progress.on{opacity:1}
+  .progress i{display:block;width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(242,225,187,.45);color:rgba(242,225,187,.6);font:700 10px/23px Sora,sans-serif;text-align:center;font-style:normal;transition:all .3s}
+  .progress i.on{background:var(--aqua);border-color:var(--aqua);color:var(--navy)}
+
+  /* ---- tela cheia: sem moldura, ocupa a janela inteira como o site real ---- */
+  html,body{height:100%;overflow:hidden;background:var(--navy)}
+  header.page{display:none}
+  .frame{max-width:none;margin:0;padding:0;height:100vh}
+  .screen{height:100vh;border-radius:0;box-shadow:none}
+  .hero{height:100vh}
+  nav{padding:28px 64px}
+  .hero-txt{left:64px}
+  .sea-intro{left:64px;top:90px}
+  .sea-intro h3{font-size:48px}
+  .dock{padding:120px 64px 90px}
+  footer{padding:24px 64px}
+  .fab{right:32px;bottom:32px;width:62px;height:62px}
+
+  /* ---- responsivo ---- */
+  :root{--gut:clamp(20px,5vw,64px);--edge:clamp(50px,6vw,110px)}
+  .frame,.screen,.hero{height:100vh;height:100dvh}
+  .screen{overflow-x:hidden}
+  nav{padding:28px var(--gut)}
+  .hero-txt{left:var(--gut);right:var(--gut)}
+  .screen .hero h1{font-size:clamp(42px,7vw,76px)}
+  .screen .hero p{font-size:clamp(16px,1.6vw,19px)}
+  .photo .tag{right:var(--gut)}
+  /* mar com um tom só, igual ao da onda da frente (o degradê clareava o mar e a onda parecia mais escura) */
+  .sea{background:#154566}
+  /* foto do hero (provisória) */
+  .photo{background:url(img/hero.webp) center 60%/cover no-repeat}
+  .photo .tag{display:none}
+  .screen[data-theme=day] .seafill{fill:#154566}
+  .sea #map{max-width:1400px;margin:0 auto;overflow:visible}          /* o mapa para de crescer em telas muito largas */
+  /* "svg.sea-edge" para vencer a regra geral ".sea svg{height:auto}", que esticava a faixa da onda em telas largas */
+  .sea svg.sea-edge{height:var(--edge);top:calc(2px - var(--edge));overflow:visible;z-index:2;pointer-events:none}
+  .sea-intro{left:var(--gut);top:clamp(150px,19vw,300px)}  /* longe das ondas do topo (era clamp(48px,7vw,90px)) */
+  @media (max-width:819px){ .sea-intro{top:112px} }         /* celular: o barco sai logo abaixo do título (rota começa em y=620) */
+  .sea-intro h3{font-size:clamp(28px,4vw,48px)}
+  .pins{font-size:14px}
+  .sea .card{left:0;top:0;max-width:calc(100% - 32px)}
+  .dock{padding:clamp(72px,10vw,120px) var(--gut) 90px}
+  .dock h3{font-size:clamp(32px,5vw,44px)}
+  /* faixa de areia no topo do bloco final (passa um pouco para dentro do bloco para não deixar emenda) */
+  .dock{--shore:clamp(44px,6vw,96px)}
+  .dock .shore{position:absolute;left:0;top:calc(2px - var(--shore));width:100%;height:var(--shore);display:block;overflow:visible;pointer-events:none}
+  .shore .wet{fill:#c9b68f}
+  .shore .foam{fill:none;stroke:#ffffff;stroke-opacity:.55;stroke-width:2.5;vector-effect:non-scaling-stroke}
+  .shore .sand{fill:var(--cream)}
+  /* barco numa camada própria, acima do mar e da areia (vem depois do bloco final no HTML) */
+  .boat-layer{position:absolute;left:0;top:0;z-index:1;overflow:visible;pointer-events:none}
+  .dock .info{flex-wrap:wrap;gap:18px 40px}
+  footer{padding:24px var(--gut);gap:8px 24px;flex-wrap:wrap}
+  @media (max-height:480px){.scroll-hint{display:none}}
+
+  /* desktop: cards maiores (40% da largura, posição no JS), com texto e espaçamento crescendo junto */
+  @media (min-width:820px){
+    .sea .card{padding:clamp(28px,2.6vw,48px) clamp(30px,2.8vw,52px);border-radius:clamp(24px,2vw,32px)}
+    .sea .card .num{font-size:clamp(56px,4.6vw,84px)}
+    .sea .card h4{font-size:clamp(28px,2.3vw,40px);margin:clamp(10px,.8vw,16px) 0 clamp(8px,.6vw,12px)}
+    .sea .card p{font-size:clamp(16px,1.25vw,21px);margin-bottom:clamp(16px,1.3vw,24px)}
+    .sea .chips span{font-size:clamp(13px,.95vw,16px);padding:clamp(6px,.45vw,8px) clamp(12px,.9vw,16px)}
+    .sea .card .go{font-size:clamp(15px,1.1vw,19px)}
+  }
+
+  /* celular e tablet em pé: card vira um painel fixo embaixo da tela */
+  @media (max-width:819px){
+    .sea .card{position:fixed;left:16px;right:16px;top:auto;bottom:92px;width:auto;max-width:none;padding:20px 22px;border-radius:20px;pointer-events:none;z-index:4}
+    .sea .card.show{pointer-events:auto}
+    .sea .card .num{font-size:36px}
+    .sea .card h4{font-size:22px;margin:6px 0}
+    .sea .card p{font-size:15px;margin-bottom:12px}
+    .progress{left:50%;top:16px;transform:translateX(-50%);flex-direction:row}
+    .fab{right:16px;bottom:16px;width:58px;height:58px}
+    .pin .dot{r:30px} .pin .halo{r:46px} .pins{font-size:22px}
+  }
+
+  /* ---- carta enrolada: rolo fechado no mar e card de papel que se desenrola a partir do meio ---- */
+  .sea{--rollH:clamp(44px,3.6vw,58px);--unroll:.5s cubic-bezier(.2,.8,.2,1)}
+  /* o card é papel nos dois temas; o tamanho dele nunca muda, só o recorte (assim continua centralizado na marca) */
+  .sea .card{background:#F2E1BB;color:#220C10;--cardSub:#5a3f3a;border:0;border-radius:4px;
+             backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 18px 40px rgba(8,14,32,.35);
+             opacity:1;transform:none;clip-path:inset(50% 0 50% 0);
+             /* ao terminar de fechar, o card some de vez: no Chrome com aceleração de vídeo o recorte
+                pode se perder por alguns quadros no fim da animação e o card aparecia aberto de novo */
+             visibility:hidden;transition:clip-path var(--unroll),visibility 0s .5s;
+             background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23154566' stroke-width='1.2' opacity='.16'%3E%3Cpath d='M150,20 C110,30 100,70 120,100 C140,130 180,120 195,90'/%3E%3Cpath d='M150,0 C95,15 80,70 105,110 C130,150 190,140 210,100'/%3E%3Cpath d='M145,-20 C80,0 60,70 90,120 C120,170 200,160 225,110'/%3E%3Cpath d='M140,-40 C65,-15 40,70 75,130 C110,190 210,180 240,120'/%3E%3C/g%3E%3C/svg%3E");
+             background-repeat:no-repeat;background-position:right -30px top -20px;background-size:min(60%,300px) auto}
+  /* recorte negativo quando aberto: o papel aparece inteiro e a sombra não é cortada */
+  .sea .card.show{clip-path:inset(-40px -40px -60px -40px);visibility:visible;transition:clip-path var(--unroll),visibility 0s 0s}
+  .sea .card .go{color:#154566}
+  .sea .card .gallery{border-radius:3px}
+  .sea .card .chips span{background:#151E3F;color:#F2E1BB}
+  .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 clamp(12px,1vw,18px)}
+  .card-head .nm{font-weight:700;letter-spacing:-.015em;color:#151E3F;font-size:clamp(22px,1.9vw,34px);line-height:1.1}
+  .card-head .co,.isle-roll .co{font-size:clamp(11px,.8vw,13px);color:#154566;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.85}
+  /* rolo fechado: só papel, pontas retas e a emenda onde termina a última volta */
+  .isle-roll{position:absolute;height:var(--rollH);display:flex;align-items:center;justify-content:space-between;gap:12px;
+             padding:0 clamp(16px,1.6vw,26px);border-radius:3px;color:#151E3F;pointer-events:none;overflow:hidden;
+             background:linear-gradient(#FAF0D8 0%,#EBD6A8 45%,#C9AE78 100%);box-shadow:0 12px 22px rgba(8,14,32,.32);
+             opacity:0;transform:translateY(-50%) scaleY(.15);transition:opacity .25s,transform .35s cubic-bezier(.2,.8,.2,1)}
+  .isle-roll::after{content:"";position:absolute;left:0;right:0;top:80%;height:1px;background:#B99A62;box-shadow:0 1px 0 rgba(255,250,235,.7)}
+  .isle-roll .nm{font-weight:700;letter-spacing:-.015em;font-size:clamp(16px,1.4vw,24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .isle-roll.on{opacity:1;transform:translateY(-50%)}
+  @media (max-width:819px){
+    .sea{--rollH:34px}
+    .isle-roll{padding:0 14px}
+    .isle-roll .nm{font-size:15px}
+    .isle-roll .co{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){ .sea .card,.isle-roll{transition:none} }
+
+  /* ---- fotos no card: passam sozinhas, clique abre em tela cheia ---- */
+  .card:not(.show){pointer-events:none}
+  .gallery{position:relative;aspect-ratio:16/9;max-height:34vh;width:100%;border-radius:14px;overflow:hidden;cursor:zoom-in;
+           margin-bottom:clamp(14px,1.2vw,22px);background:#0f2a40}
+  .gallery img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);
+               transition:opacity 1s ease,transform 6s ease-out}
+  .gallery img.on{opacity:1;transform:scale(1)}
+  .gallery .zoom{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:rgba(21,30,63,.6);
+                 display:flex;align-items:center;justify-content:center;transition:background .2s}
+  .gallery .zoom svg{width:16px;height:16px;fill:none;stroke:#F2E1BB;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .gallery:hover .zoom,.gallery:focus-visible .zoom{background:var(--aqua)}
+  .gallery:hover .zoom svg,.gallery:focus-visible .zoom svg{stroke:#151E3F}
+  .gallery:focus-visible{outline:2px solid var(--aqua);outline-offset:3px}
+  .gallery .dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:4px}
+  .gallery .dots button{width:22px;height:22px;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .gallery .dots button::after{content:"";width:7px;height:7px;border-radius:50%;background:rgba(242,225,187,.55);transition:all .3s}
+  .gallery .dots button.on::after{background:#F2E1BB;width:18px;border-radius:4px}
+  @media (max-width:819px){ .gallery{aspect-ratio:auto;height:clamp(96px,17vh,170px);margin-bottom:12px;border-radius:12px} }
+  @media (prefers-reduced-motion:reduce){ .gallery img{transition:opacity .3s;transform:none} }
+
+  /* visualizador em tela cheia */
+  .lb{position:fixed;inset:0;z-index:50;background:rgba(11,16,34,.94);display:flex;align-items:center;justify-content:center;
+      opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s;font-family:Sora,sans-serif;color:#F2E1BB}
+  .lb.open{opacity:1;visibility:visible;transition:opacity .3s}
+  .lb figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:min(92vw,1400px)}
+  .lb img{width:min(92vw,1400px,calc(78vh * 1.6));height:auto;max-height:78vh;object-fit:contain;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.5);user-select:none;-webkit-user-drag:none}
+  .lb figcaption{display:flex;gap:16px;align-items:baseline;font-size:15px}
+  .lb figcaption b{font-weight:700} .lb figcaption span{opacity:.65;font-size:13px}
+  .lb button{position:absolute;border:0;background:rgba(242,225,187,.12);color:#F2E1BB;border-radius:50%;width:52px;height:52px;
+             cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s}
+  .lb button:hover,.lb button:focus-visible{background:var(--aqua);color:#151E3F;outline:none}
+  .lb button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .lb .lb-x{top:20px;right:20px}
+  .lb .lb-prev{left:24px;top:50%;transform:translateY(-50%)}
+  .lb .lb-next{right:24px;top:50%;transform:translateY(-50%)}
+  @media (max-width:819px){
+    .lb .lb-prev,.lb .lb-next{top:auto;bottom:24px;transform:none}
+    .lb .lb-prev{left:calc(50% - 64px)} .lb .lb-next{right:calc(50% - 64px)}
+    .lb img{max-height:70vh;width:min(92vw,calc(70vh * 1.6))}
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="isle" viewBox="-200 -170 400 340" style="overflow:visible">
+      <path style="fill:var(--shallow)" transform="scale(1.35)" d="M-120,-20 C-110,-90 -20,-105 40,-95 C110,-80 135,-20 120,30 C100,88 20,105 -40,95 C-100,82 -128,30 -120,-20Z"/>
+      <g style="fill:none;stroke:var(--contour);stroke-width:1.5">
+        <path transform="scale(1.62)" d="M-120,-20 C-110,-90 -20,-105 40,-95 C110,-80 135,-20 120,30 C100,88 20,105 -40,95 C-100,82 -128,30 -120,-20Z"/>
+        <path transform="scale(1.42) rotate(-4)" d="M-120,-20 C-110,-90 -20,-105 40,-95 C110,-80 135,-20 120,30 C100,88 20,105 -40,95 C-100,82 -128,30 -120,-20Z"/>
+        <path transform="scale(1.22) rotate(3)" d="M-120,-20 C-110,-90 -20,-105 40,-95 C110,-80 135,-20 120,30 C100,88 20,105 -40,95 C-100,82 -128,30 -120,-20Z"/>
+      </g>
+      <path style="fill:var(--land)" d="M-120,-20 C-110,-90 -20,-105 40,-95 C110,-80 135,-20 120,30 C100,88 20,105 -40,95 C-100,82 -128,30 -120,-20Z"/>
+      <path style="fill:none;stroke:rgba(21,69,102,.25);stroke-width:1.2" d="M-80,-15 C-70,-55 -10,-65 30,-58 C78,-48 92,-12 80,18 C66,55 12,66 -28,58 C-68,50 -86,18 -80,-15Z"/>
+      <path style="fill:none;stroke:rgba(21,69,102,.25);stroke-width:1.2" d="M-40,-10 C-34,-30 0,-34 18,-30 C42,-24 48,-6 40,10 C32,28 6,32 -14,28 C-34,24 -44,8 -40,-10Z"/>
+    </symbol>
+    <g id="boatShape">
+      <!-- isotipo Ubiko (500x500 original, centralizado e reduzido) -->
+      <g transform="scale(.3) translate(-249,-252)" fill="#ffffff">
+        <g transform="matrix(1.067267,0,0,1.067267,-16.832114,-28.518793)">
+          <path d="M156.949,211.325C180.753,170.971 211.281,134.988 249.687,104.128C249.879,103.973 250.154,103.982 250.336,104.147C288.636,138.909 340.956,212.913 340.956,212.913C340.956,212.913 305.826,245.798 305.826,272.542C305.826,308.235 280.839,337.213 250.061,337.213C219.284,337.213 194.296,308.235 194.296,272.542C194.296,244.775 157.265,211.443 156.949,211.325Z"/>
+        </g>
+        <g transform="matrix(1,0,0,1,-0.026632,0.211213)">
+          <path d="M142.788,239.449C161.996,252.864 174.571,275.135 174.571,300.32C174.571,341.269 207.817,374.515 248.767,374.515C289.716,374.515 322.962,341.269 322.962,300.32C322.962,275.711 334.969,253.884 353.439,240.383C364.327,267.349 368.18,293.584 367.737,319.373C367.468,335.082 365.604,350.626 362.766,366.068C359.264,385.121 354.278,404.019 348.972,422.884L147.785,422.884C142.592,403.618 138.12,384.59 134.928,365.984C132.184,349.991 130.386,334.31 129.89,319.058C128.97,290.803 132.516,264.02 142.788,239.449Z"/>
+        </g>
+      </g>
+    </g>
+    <pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse">
+      <path d="M80 0 L0 0 0 80" fill="none" stroke="rgba(242,225,187,.05)" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="seaNight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#151E3F"/><stop offset=".5" stop-color="#154566"/><stop offset="1" stop-color="#151E3F"/>
+    </linearGradient>
+    <linearGradient id="seaDay" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#154566"/><stop offset=".5" stop-color="#1a5a80"/><stop offset="1" stop-color="#154566"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<header class="page">
+  <h2>Opção A · tom Dia · v7</h2>
+  <p>O barco fica mais embaixo e espera ancorado até o mar cobrir todo o topo. Só depois ele começa a navegar.</p>
+  <div class="swatches">
+    <i style="background:#151E3F"></i><i style="background:#154566"></i><i style="background:#55DDE0"></i><i style="background:#F2E1BB"></i><i style="background:#220C10"></i>
+    &nbsp;sua paleta (o pôr do sol do topo é só um lugar para a foto)
+  </div>
+</header>
+
+<div class="frame">
+  <div class="progress" id="prog"><i>01</i><i>02</i><i>03</i></div>
+  <a class="fab" id="fab" data-wa aria-label="Reservar pelo WhatsApp" title="Reservar pelo WhatsApp">
+    <!-- balão de conversa com telefone -->
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.2 7.6c-.3-.6-.6-.6-.9-.6h-.7c-.3 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.7 5.8 5 2.8 1.1 3.4.9 4 .8.6-.1 2-.8 2.3-1.6.3-.8.3-1.5.2-1.6-.1-.2-.3-.2-.7-.4l-2.2-1.1c-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.2Z" fill="currentColor" transform="translate(1.3 1.2) scale(.9)"/></svg>
+  </a>
+
+  <div class="screen" id="scr" data-theme="day">
+    <section class="hero">
+      <div class="photo"><span class="tag">foto do local aqui</span></div>
+      <nav><div class="logo">SEU LOGO</div></nav>
+      <div class="hero-txt">
+        <h1>Cananéia<br><span>vista do mar.</span></h1>
+        <p>Passeios de barco pelas ilhas.</p>
+        <a class="btn">Reservar pelo WhatsApp →</a>
+      </div>
+      <div class="scroll-hint">role para navegar<br>↓</div>
+      <div class="shade" id="shade"></div>
+    </section>
+
+    <section class="sea" id="sea">
+      <svg class="sea-edge" viewBox="0 0 1000 100" preserveAspectRatio="none">
+        <path id="edgeBack" fill="#55DDE0" fill-opacity=".22"/>
+        <path id="edgeFront" fill="#154566"/>
+        <path id="edgeLine" fill="none" stroke="#55DDE0" stroke-opacity=".55" stroke-width="2.5"/>
+      </svg>
+      <div class="sea-intro"><div class="eyebrow">A rota</div><h3>Três ilhas,<br>um caminho.</h3></div>
+      <svg id="map" viewBox="0 0 1000 4810">
+        <rect x="-2000" width="5000" height="4810" class="seafill"/>        <g class="swell" id="swell"></g>
+        <g id="dolphins" pointer-events="none"></g>
+        <!-- esconde o pontilhado do trecho já navegado: o traço preto cresce junto com o barco -->
+        <mask id="routeAhead" maskUnits="userSpaceOnUse" x="-2000" y="0" width="5000" height="5000"><rect x="-2000" y="0" width="5000" height="5000" fill="#fff"/><path id="routeDone" d="M500,470 C500,1135 180,755 180,1420 C180,2260 820,1780 820,2620 C820,3460 180,2980 180,3820 C180,4485 500,4105 500,4770 L500,4845" fill="none" stroke="#000" stroke-width="16"/></mask>
+        <path id="route" mask="url(#routeAhead)" d="M500,470 C500,1135 180,755 180,1420 C180,2260 820,1780 820,2620 C820,3460 180,2980 180,3820 C180,4485 500,4105 500,4770 L500,4845"
+              fill="none" style="stroke:var(--route)" stroke-width="2" stroke-dasharray="1 12" stroke-linecap="round"/>
+        <path id="wakeGlow" d="M500,470 C500,1135 180,755 180,1420 C180,2260 820,1780 820,2620 C820,3460 180,2980 180,3820 C180,4485 500,4105 500,4770 L500,4845"
+              fill="none" style="stroke:var(--wake)" stroke-opacity=".18" stroke-width="16" stroke-linecap="round"/>
+        <path id="wake" d="M500,470 C500,1135 180,755 180,1420 C180,2260 820,1780 820,2620 C820,3460 180,2980 180,3820 C180,4485 500,4105 500,4770 L500,4845"
+              fill="none" style="stroke:var(--wake)" stroke-width="3" stroke-linecap="round"/>
+        <!-- vinheta leve: escurece as bordas da tela, com o centro sempre no barco (posição atualizada no up()) -->
+        <defs>
+          <radialGradient id="vig" gradientUnits="userSpaceOnUse" cx="500" cy="470" r="800">
+            <stop offset="0" stop-color="#0a0e1e" stop-opacity="0"/>
+            <stop offset=".4" stop-color="#0a0e1e" stop-opacity="0"/>
+            <stop offset="1" stop-color="#0a0e1e" stop-opacity=".32"/>
+          </radialGradient>
+        </defs>
+        <rect id="vigRect" x="-2000" width="5000" height="4810" fill="url(#vig)" pointer-events="none" opacity="0"/>
+        <g class="pins"style="font-family:Sora,sans-serif;font-weight:700">
+          <g class="pin" data-y="1420"><circle class="halo" cx="180" cy="1420" r="34"/><circle class="dot" cx="180" cy="1420" r="20"/><text x="180" y="1421" text-anchor="middle" dominant-baseline="central">01</text></g>
+          <g class="pin" data-y="2620"><circle class="halo" cx="820" cy="2620" r="34"/><circle class="dot" cx="820" cy="2620" r="20"/><text x="820" y="2621" text-anchor="middle" dominant-baseline="central">02</text></g>
+          <g class="pin" data-y="3820"><circle class="halo" cx="180" cy="3820" r="34"/><circle class="dot" cx="180" cy="3820" r="20"/><text x="180" y="3821" text-anchor="middle" dominant-baseline="central">03</text></g>
+        </g>
+      </svg>
+      <!-- coordenadas aproximadas: conferir antes de publicar -->
+      <div class="card" data-y="1420" data-x="180" data-side="right" data-coord="25°08′S 47°58′W">
+        <div class="card-head"><span class="nm">Ilha do Cardoso</span><span class="co">25°08′S 47°58′W</span></div>
+        <div class="gallery" role="button" tabindex="0" aria-label="Ver fotos: Ilha do Cardoso"><img src="img/ilhas/cardoso-1.svg" alt="Praia do Marujá" class="on"><img src="img/ilhas/cardoso-2.svg" alt="Cachoeira na trilha"><img src="img/ilhas/cardoso-3.svg" alt="Mangue e canais"><span class="zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span></div>
+        <p>Trilhas, cachoeira e a praia do Marujá. Texto de exemplo.</p>
+        <div class="chips"><span>6h</span><span>saída 9h</span><span>almoço incluso</span></div>
+        <a class="go">Quero esse passeio</a>
+      </div>
+      <div class="card" data-y="2620" data-x="820" data-side="left" data-coord="25°07′S 47°52′W">
+        <div class="card-head"><span class="nm">Ilha do Bom Abrigo</span><span class="co">25°07′S 47°52′W</span></div>
+        <div class="gallery" role="button" tabindex="0" aria-label="Ver fotos: Ilha do Bom Abrigo"><img src="img/ilhas/bom-abrigo-1.svg" alt="Farol do Bom Abrigo" class="on"><img src="img/ilhas/bom-abrigo-2.svg" alt="Golfinhos no caminho"><img src="img/ilhas/bom-abrigo-3.svg" alt="Praia da ilha"><span class="zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span></div>
+        <p>Farol, mar aberto e golfinhos pelo caminho. Texto de exemplo.</p>
+        <div class="chips"><span>4h</span><span>saída 8h</span></div>
+        <a class="go">Quero esse passeio</a>
+      </div>
+      <div class="card" data-y="3820" data-x="180" data-side="right" data-coord="24°50′S 47°40′W">
+        <div class="card-head"><span class="nm">Ilha Comprida</span><span class="co">24°50′S 47°40′W</span></div>
+        <div class="gallery" role="button" tabindex="0" aria-label="Ver fotos: Ilha Comprida"><img src="img/ilhas/ilha-comprida-1.svg" alt="Boqueirão Sul" class="on"><img src="img/ilhas/ilha-comprida-2.svg" alt="Pôr do sol"><img src="img/ilhas/ilha-comprida-3.svg" alt="Dunas"><span class="zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span></div>
+        <p>Boqueirão Sul e o encontro do rio com o mar. Texto de exemplo.</p>
+        <div class="chips"><span>3h</span><span>pôr do sol</span></div>
+        <a class="go">Quero esse passeio</a>
+      </div>
+    </section>
+
+    <section class="dock">
+      <!-- borda de areia: areia molhada, espuma e areia seca com contorno irregular -->
+      <svg class="shore" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
+        <path class="wet" d="M0,70 L0,22 C90,6 170,30 290,20 C400,11 470,-2 590,12 C700,25 780,30 880,14 C930,6 970,10 1000,8 L1000,70Z"/>
+        <path class="foam" d="M0,22 C90,6 170,30 290,20 C400,11 470,-2 590,12 C700,25 780,30 880,14 C930,6 970,10 1000,8"/>
+        <path class="sand" d="M0,130 L0,34 C110,20 190,44 310,34 C420,25 500,14 610,26 C720,38 800,42 900,28 C945,22 975,24 1000,22 L1000,130Z"/>
+      </svg>
+      <div class="eyebrow">Fim da rota</div>
+      <h3>Pronto para<br>embarcar?</h3>
+      <p>Mande uma mensagem com a data e o número de pessoas. A gente responde com horários e valores.</p>
+      <a class="btn">Reservar pelo WhatsApp →</a>
+      <div class="info">
+        <div><b>Embarque</b>Cais de Cananéia (exemplo)</div>
+        <div><b>Horário</b>Todos os dias, 8h às 17h</div>
+        <div><b>Instagram</b>@seuperfil</div>
+      </div>
+    </section>
+    <!-- camada só do barco, por cima do mar e da areia, alinhada ao mapa pelo JS (geom) -->
+    <svg id="boatLayer" class="boat-layer" viewBox="0 0 1000 4810" aria-hidden="true"><g id="boat"><use href="#boatShape"/></g></svg>
+    <footer><span>© 2026 Nome da empresa</span><span>CNPJ · Cadastur</span></footer>
+  </div>
+</div>
+
+<!-- visualizador de fotos em tela cheia -->
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Fotos da ilha" aria-hidden="true">
+  <button class="lb-x" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button class="lb-prev" aria-label="Foto anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <figure><img alt=""><figcaption><b></b><span></span></figcaption></figure>
+  <button class="lb-next" aria-label="Próxima foto"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+
+<script src="js/golfinhos.js"></script>
+<script>
+const sc=document.getElementById('scr'), sea=document.getElementById('sea'),
+      route=document.getElementById('route'), wake=document.getElementById('wake'), glow=document.getElementById('wakeGlow'),
+      boat=document.getElementById('boat'), cards=[...sea.querySelectorAll('.card')],
+      prog=document.getElementById('prog'), dots=[...prog.children];
+/* ---- reservas pelo WhatsApp ----
+   Coloque aqui o número da empresa com DDI e DDD, só dígitos (ex.: 5513999999999).
+   Vazio, o link abre o WhatsApp para a pessoa escolher o contato. */
+const WHATSAPP_NUMERO='';
+const fab=document.getElementById('fab');
+function linkWhats(msg){ return 'https://wa.me/'+WHATSAPP_NUMERO+'?text='+encodeURIComponent(msg); }
+document.querySelectorAll('.btn, #fab').forEach(a=>a.href=linkWhats('Olá! Quero reservar um passeio de barco. Data: __ Número de pessoas: __'));
+document.querySelectorAll('.card').forEach(c=>{
+  const nome=c.querySelector('.card-head .nm').textContent;
+  c.querySelector('.go').href=linkWhats('Olá! Quero reservar o passeio para a '+nome+'. Data: __ Número de pessoas: __');
+});
+document.querySelectorAll('.btn, #fab, .card .go').forEach(a=>{ a.target='_blank'; a.rel='noopener'; });
+
+/* nome da ilha em branco, mostrado no lugar do card enquanto ele está fechado */
+const labels=cards.map(c=>{
+  const l=document.createElement('div'); l.className='isle-roll';
+  const nm=document.createElement('span'); nm.className='nm'; nm.textContent=c.querySelector('.card-head .nm').textContent;
+  const co=document.createElement('span'); co.className='co'; co.textContent=c.dataset.coord;
+  l.append(nm,co); l.setAttribute('aria-hidden','true');
+  sea.appendChild(l); return l;
+});
+/* ondas: faixas de cristas espalhadas pelo mar, todas passam juntas a cada 5s */
+(function(){
+  const g=document.getElementById('swell'), ns='http://www.w3.org/2000/svg';
+  /* linha irregular, de borda a borda, com curvas de tamanhos diferentes (como o rascunho) */
+  function front(y0,seed){
+    const pts=[];
+    for(let x=-2020;x<=3020;x+=20){   /* passa das bordas do mapa: em telas largas a onda vai de ponta a ponta */
+      const y=y0+Math.sin(x/140+seed)*22+Math.sin(x/53+seed*2.3)*8+Math.sin(x/310+seed*.7)*30;
+      pts.push([x,y]);
+    }
+    /* suaviza (Catmull-Rom -> Bézier) */
+    let d=`M${pts[0][0]},${pts[0][1].toFixed(1)}`;
+    for(let i=0;i<pts.length-1;i++){
+      const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+      d+=` C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0]},${p2[1].toFixed(1)}`;
+    }
+    return d;
+  }
+  for(let y=150,k=0;y<4810;y+=500,k++){
+    /* um grupo por onda: duração sorteada entre 5 e 7s e um atraso negativo para cada uma começar em outra fase */
+    const wg=document.createElementNS(ns,'g'), dur=5+Math.random()*2;
+    wg.style.setProperty('--dur',dur.toFixed(2)+'s');
+    wg.style.setProperty('--delay',(-Math.random()*dur).toFixed(2)+'s');
+    [[0,'#55DDE0',.55,3.5],[-14,'#F2E1BB',.18,1.5]].forEach(([dy,c,o,w])=>{
+      const p=document.createElementNS(ns,'path');
+      p.setAttribute('d',front(y+dy,k*1.9));
+      p.setAttribute('fill','none');p.setAttribute('stroke',c);p.setAttribute('stroke-opacity',o);
+      p.setAttribute('stroke-width',w);p.setAttribute('stroke-linecap','round');
+      wg.appendChild(p);
+    });
+    g.appendChild(wg);
+  }
+})();
+/* rota: no celular ela sai mais abaixo (y=620) para dar espaço ao título "Três ilhas, um caminho.";
+   as ilhas ficam no mesmo lugar. No computador a saída continua em y=470 (o barco aparece logo na primeira tela). */
+const routeDone=document.getElementById('routeDone');
+const ROUTE_D=route.getAttribute('d');
+const ROUTE_D_MOBILE=ROUTE_D.replace(/^M500,470 C500,[\d.]+ 180,[\d.]+ 180,1420/,'M500,620 C500,1180 180,860 180,1420');
+let L=0, START_Y=470;
+function setRoute(mobile){
+  const d=mobile?ROUTE_D_MOBILE:ROUTE_D;
+  if(L && route.getAttribute('d')===d) return;
+  [route,glow,wake,routeDone].forEach(p=>p.setAttribute('d',d));
+  L=route.getTotalLength(); START_Y=mobile?620:470;
+  [wake,glow,routeDone].forEach(p=>p.style.strokeDasharray=L);
+}
+setRoute(matchMedia('(max-width:819px)').matches);
+/* borda do mar: ondas maiores, com a altura mudando o tempo todo */
+(function(){
+  const back=document.getElementById('edgeBack'), front=document.getElementById('edgeFront'), line=document.getElementById('edgeLine');
+  function wave(t,base,ph){
+    const a1=16+12*Math.sin(t*.33+ph), a2=6+5*Math.sin(t*.57+ph*2+1), a3=10+9*Math.sin(t*.21+ph+2);
+    let pts=[];
+    for(let x=0;x<=1000;x+=20){
+      const env=.65+.35*Math.sin(x/230+t*.4+ph);
+      const y=base+env*(Math.sin(x/125-t*.9+ph)*a1+Math.sin(x/61+t*1.25+ph)*a2)+Math.sin(x/290+t*.45+ph)*a3;
+      /* limite suave: a crista arredonda em vez de achatar nas bordas */
+      const ys=50+45*Math.tanh((y-50)/45);
+      pts.push(x+','+ys.toFixed(1));
+    }
+    return pts;
+  }
+  function draw(ms){
+    const t=ms/1000;
+    const b=wave(t*.8,48,2.1), f=wave(t,60,0);
+    back.setAttribute('d','M0,100 L'+b.join(' L')+' L1000,100Z');
+    /* a frente desce além da borda da faixa (mesma cor do mar) para cobrir a última linha de pixels,
+       senão a onda clara de trás aparece ali como uma linha reta */
+    front.setAttribute('d','M0,160 L'+f.join(' L')+' L1000,160Z');
+    line.setAttribute('d','M'+f.join(' L'));
+  }
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ draw(0); }
+  else {
+    /* relógio próprio: congela enquanto a página rola e continua de onde parou */
+    let clock=0, last=null, lastScroll=-1e9;
+    document.getElementById('scr').addEventListener('scroll',()=>{lastScroll=performance.now();},{passive:true});
+    (function loop(now){
+      const scrolling=now-lastScroll<180;
+      if(last!==null && !scrolling) clock+=now-last;
+      last=now;
+      if(!scrolling) draw(clock);
+      requestAnimationFrame(loop);
+    })(performance.now());
+  }
+})();const shade=document.getElementById('shade');
+const map=document.getElementById('map'), boatLayer=document.getElementById('boatLayer'), END_Y=4845, vig=document.getElementById('vig'), vigRect=document.getElementById('vigRect'), dock=document.querySelector('.dock');
+/* medidas do mapa: escala (px por unidade do mapa), origem e se está no layout de celular */
+let G=null;
+function geom(){
+  const mobile=matchMedia('(max-width:819px)').matches;   /* mesma regra do CSS (a largura sem a barra de rolagem errava entre 820 e ~835px) */
+  setRoute(mobile);
+  /* no celular mostra só a faixa do mapa onde a rota passa, assim as paradas ficam maiores */
+  const vb=mobile?'80 0 840 4810':'0 0 1000 4810';
+  if(map.getAttribute('viewBox')!==vb) map.setAttribute('viewBox',vb);
+  const v=map.viewBox.baseVal, mr=map.getBoundingClientRect(), sr=sea.getBoundingClientRect();
+  G={mobile,k:mr.width/v.width,x0:v.x,mapLeft:mr.left-sr.left,mapTop:mr.top-sr.top,seaW:sr.width,
+     shoreH:document.querySelector('.shore').getBoundingClientRect().height};
+  /* a camada do barco copia posição, tamanho e enquadramento do mapa */
+  const scr=sc.getBoundingClientRect();
+  if(boatLayer.getAttribute('viewBox')!==vb) boatLayer.setAttribute('viewBox',vb);
+  Object.assign(boatLayer.style,{left:(mr.left-scr.left)+'px',top:(mr.top-scr.top+sc.scrollTop)+'px',width:mr.width+'px',height:mr.height+'px'});
+}
+function up(){
+  if(!G) geom();
+  const vh=sc.clientHeight, k=G.k;
+  shade.style.opacity=Math.min(.6,sc.scrollTop/vh*.6);
+  /* desktop: barco no centro da tela (card centralizado junto); celular: mais acima, para não ficar atrás do painel */
+  const anchor=vh*(G.mobile?.34:.5);
+  /* só começa a andar quando o mar cobriu todo o topo */
+  const covered=Math.max(0,sc.scrollTop-sea.offsetTop-G.mapTop);
+  /* em telas altas o ponto de partida já está acima do centro: o barco desce suavemente até a âncora */
+  const anchorEff=Math.min(anchor,START_Y*k+covered*.5);
+  /* a rota termina um pouco depois da borda do mar: o barco para em cima da faixa de areia */
+  /* ponto final: centro do barco logo acima da borda do bloco bege (popa na areia molhada, proa na areia seca),
+     calculado pela altura real da faixa de areia para ficar igual em qualquer tela */
+  const endY=Math.min(END_Y,4810-G.shoreH*.1/k);
+  /* telas altas e estreitas: a página acaba antes do barco chegar na areia; no último meio-tela de rolagem
+     o barco desce na tela o que faltar, para terminar sempre na faixa de areia */
+  const remaining=Math.max(0,sc.scrollHeight-vh-sc.scrollTop);
+  const short=endY*k-(covered+remaining+anchorEff);
+  const extra=short>0 ? short*Math.min(1,Math.max(0,1-remaining/(vh*.5))) : 0;
+  const targetY=Math.min(endY,(covered+anchorEff+extra)/k);
+  /* a rota sempre desce, então acha o ponto da rota nessa altura */
+  let lo=0,hi=L;
+  for(let i=0;i<24;i++){const m=(lo+hi)/2; if(route.getPointAtLength(m).y<targetY) lo=m; else hi=m;}
+  const l=lo, raw=covered>0?l/L:0, pt=route.getPointAtLength(l),
+        a=route.getPointAtLength(Math.max(0,l-3)), b=route.getPointAtLength(Math.min(L,l+3));
+  const ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI+90;
+  /* vinheta acompanha o barco; o raio cobre até os cantos da tela */
+  vig.setAttribute('cx',pt.x); vig.setAttribute('cy',pt.y);
+  vig.setAttribute('r',Math.hypot(sc.clientWidth,vh)*.4185/k);   /* 10% menor que antes (.465) */
+  /* só aparece depois que o topo está todo coberto (quando o barco começa a andar), surgindo aos poucos em 1/4 de tela de rolagem */
+  vigRect.setAttribute('opacity',Math.min(1,covered/(vh*.25)).toFixed(3));
+  boat.setAttribute('transform',`translate(${pt.x},${pt.y}) rotate(${ang}) scale(.81)`);
+  [wake,glow,routeDone].forEach(w=>w.style.strokeDashoffset=L-l);
+  document.querySelectorAll('.pin').forEach(g=>g.classList.toggle('on',pt.y>+g.dataset.y-10));
+  /* distâncias em px (não em unidades do mapa), para o card aparecer no mesmo ponto em qualquer tela */
+  const d=cards.map(c=>(pt.y-(+c.dataset.y))*k);
+  /* só fica aberto o card da parada mais perto do barco: abre ao chegar perto (como antes)
+     e fecha quando o barco passa da metade do caminho até a próxima (ou da última até a areia) */
+  let near=0; d.forEach((v,i)=>{ if(Math.abs(v)<Math.abs(d[near])) near=i; });
+  const ys=cards.map(c=>+c.dataset.y), half=i=>(i<ys.length-1 ? ys[i+1]-ys[i] : ys[i]-ys[i-1])/2*k;
+  /* fecha na mesma distância em que abre (depois da marca), assim dá para ver o card fechar e o nome aparecer no lugar */
+  /* distância (fração da altura da tela) em que o card abre antes da marca e fecha depois dela; era .35 / .2 */
+  const win=vh*(G.mobile?.12:.2);
+  let active = (d[near]>-win && d[near]<Math.min(win,half(near))) ? near : -1;
+  /* celular: some o painel quando a seção final chega nele, para não cobrir o "Pronto para embarcar?" */
+  if(G.mobile && active>=0 && dock.getBoundingClientRect().top < cards[active].getBoundingClientRect().top+40) active=-1;
+  /* botão flutuante do WhatsApp: some quando a seção final (que tem o próprio botão de reserva) entra na tela,
+     assim não cobre o rodapé */
+  const scTop=sc.getBoundingClientRect().top;
+  fab.classList.toggle('off',dock.getBoundingClientRect().top-scTop < vh*.8);
+  const fr=fab.classList.contains('off')?null:fab.getBoundingClientRect();
+  const hits=(a,b)=>!(a.right<b.left||a.left>b.right||a.bottom<b.top||a.top>b.bottom);
+  cards.forEach((c,i)=>{
+    c.classList.toggle('show',i===active);
+    c.inert=i!==active;   /* card fechado: fora do Tab e dos leitores de tela */
+    /* card fechado: só o nome da ilha. No celular ele some perto do topo (pontinhos 01/02/03)
+       e quando passa embaixo do botão do WhatsApp */
+    const lr=labels[i].getBoundingClientRect();
+    const underDots=G.mobile && lr.top < scTop+64;
+    const underFab=G.mobile && fr && hits(lr,fr);
+    labels[i].classList.toggle('on',i!==active && !underDots && !underFab);
+    dots[i].classList.toggle('on',d[i]>-vh*.05);
+  });
+  /* pontinhos 01/02/03: somem quando a faixa de areia chega na altura deles (senão ficam em cima do "Pronto para embarcar?") */
+  const sandTop=document.querySelector('.shore').getBoundingClientRect().top, pr=prog.getBoundingClientRect();
+  prog.classList.toggle('on',raw>0.02&&raw<1.02 && sandTop>pr.bottom+16);
+}
+/* posiciona cada card ao lado do pino dele, centralizado na altura do pino */
+function layoutCards(){
+  geom();
+  cards.forEach((c,i)=>{
+    const k=G.k, px=G.mapLeft+(+c.dataset.x-G.x0)*k, py=G.mapTop+(+c.dataset.y)*k, right=c.dataset.side==='right', lb=labels[i];
+    lb.style.top=py+'px';
+    if(G.mobile){
+      c.style.left=c.style.top=c.style.width='';
+      /* celular: o nome fica ao lado da marca, do lado de dentro da tela */
+      const g=34;
+      lb.style.width='';
+      lb.style.left=right?(px+g)+'px':''; lb.style.right=right?'':(G.seaW-px+g)+'px';
+      lb.style.maxWidth=(right?G.seaW-px-g-12:px-g-12)+'px';
+      return;
+    }
+    const w=Math.round(G.seaW*.4);   /* card ocupa 40% da largura da tela */
+    const gap=140*k+24;   /* folga para o arco da rota passar sem encostar no card */
+    let left=right ? px+gap : px-gap-w;
+    left=Math.max(64,Math.min(left,G.seaW-w-24));                /* não passa da tela nem cobre os pontinhos 01/02/03 */
+    c.style.width=w+'px';
+    c.style.left=left+'px';
+    c.style.top=(py-c.offsetHeight/2)+'px';
+    /* desktop: o rolo fechado ocupa o lugar do card, com a mesma largura, centralizado na marca */
+    lb.style.left=left+'px'; lb.style.right=''; lb.style.width=w+'px'; lb.style.maxWidth='';
+  });
+}
+function relayout(){layoutCards();up();}
+relayout(); addEventListener('resize',relayout);
+document.fonts&&document.fonts.ready.then(relayout);
+sc.addEventListener('scroll',up,{passive:true});
+
+/* golfinhos: aparecem de vez em quando na parte visível do mar, longe do barco, das marcas, dos cards e do título */
+(function(){
+  let lastScroll=-1e9;
+  sc.addEventListener('scroll',()=>{lastScroll=performance.now();},{passive:true});
+  /* converte um retângulo da tela para unidades do mapa */
+  function toMap(r,pad=0){
+    const mr=map.getBoundingClientRect(), v=map.viewBox.baseVal, k=G.k;
+    return {x0:v.x+(r.left-pad-mr.left)/k, y0:(r.top-pad-mr.top)/k, x1:v.x+(r.right+pad-mr.left)/k, y1:(r.bottom+pad-mr.top)/k};
+  }
+  function getView(){
+    const v=map.viewBox.baseVal, s=sc.getBoundingClientRect(), r=toMap({left:s.left,top:s.top,right:s.left+sc.clientWidth,bottom:s.top+sc.clientHeight});
+    return {x0:Math.max(v.x,r.x0), y0:Math.max(0,r.y0), x1:Math.min(v.x+v.width,r.x1), y1:Math.min(4810,r.y1)};
+  }
+  function getAvoid(){
+    const b=toMap(boat.getBoundingClientRect());
+    const list=[{x:(b.x0+b.x1)/2, y:(b.y0+b.y1)/2, r:90}];
+    document.querySelectorAll('.pin .dot').forEach(d=>list.push({x:+d.getAttribute('cx'),y:+d.getAttribute('cy'),r:60}));
+    document.querySelectorAll('.card.show, .isle-roll.on').forEach(c=>list.push(toMap(c.getBoundingClientRect(),24)));
+    list.push(toMap(document.querySelector('.sea-intro').getBoundingClientRect()));
+    const sh=document.querySelector('.shore').getBoundingClientRect();   /* faixa de areia e tudo abaixo dela */
+    list.push(toMap({left:sh.left,top:sh.top,right:sh.right,bottom:sh.top+1e5}));
+    return list;
+  }
+  function isPaused(){
+    return performance.now()-lastScroll<180 || sc.scrollTop-sea.offsetTop<=0 || document.hidden;
+  }
+  window.__dolphins=Golfinhos.start({layer:document.getElementById('dolphins'),getView,getAvoid,isPaused});
+})();
+
+/* fotos dos cards: trocam sozinhas a cada 4,5 s enquanto o card está na tela; clique abre o visualizador */
+(function(){
+  const lb=document.getElementById('lb'), lbImg=lb.querySelector('img'), lbTitle=lb.querySelector('b'), lbCount=lb.querySelector('figcaption span');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const galleries=[...document.querySelectorAll('.gallery')].map(el=>{
+    const imgs=[...el.querySelectorAll('img')], title=el.closest('.card').querySelector('.card-head .nm').textContent;
+    const dots=document.createElement('div'); dots.className='dots';
+    const g={el,imgs,title,i:0,hover:false,last:0,dots:[]};
+    imgs.forEach((im,n)=>{
+      const b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label',`Foto ${n+1} de ${imgs.length}`);
+      b.addEventListener('click',e=>{e.stopPropagation(); show(g,n);});
+      dots.appendChild(b); g.dots.push(b);
+    });
+    el.appendChild(dots);
+    el.addEventListener('mouseenter',()=>g.hover=true);
+    el.addEventListener('mouseleave',()=>g.hover=false);
+    el.addEventListener('click',()=>openLb(g));
+    el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openLb(g); } });
+    show(g,0);
+    return g;
+  });
+  function show(g,n){
+    g.i=(n+g.imgs.length)%g.imgs.length; g.last=performance.now();
+    g.imgs.forEach((im,k)=>im.classList.toggle('on',k===g.i));
+    g.dots.forEach((d,k)=>d.classList.toggle('on',k===g.i));
+  }
+  if(!reduce) setInterval(()=>{
+    if(document.hidden||lb.classList.contains('open')) return;
+    const now=performance.now();
+    galleries.forEach(g=>{
+      if(g.hover||!g.el.closest('.card').classList.contains('show')||now-g.last<4000) return;
+      show(g,g.i+1);
+    });
+  },500);
+
+  /* visualizador */
+  let cur=null, back=null;
+  function paint(){
+    const im=cur.imgs[cur.i];
+    lbImg.src=im.src; lbImg.alt=im.alt;
+    lbTitle.textContent=cur.title+(im.alt?' · '+im.alt:'');
+    lbCount.textContent=`${cur.i+1} / ${cur.imgs.length}`;
+  }
+  function openLb(g){
+    cur=g; back=document.activeElement; paint();
+    lb.classList.add('open'); lb.setAttribute('aria-hidden','false');
+    lb.querySelector('.lb-x').focus();
+  }
+  function closeLb(){
+    lb.classList.remove('open'); lb.setAttribute('aria-hidden','true');
+    if(back&&back!==document.body&&back.focus) back.focus({preventScroll:true}); else document.activeElement.blur();
+  }
+  function step(d){ show(cur,cur.i+d); paint(); }   /* o card acompanha a foto escolhida */
+  lb.querySelector('.lb-x').onclick=closeLb;
+  lb.querySelector('.lb-prev').onclick=()=>step(-1);
+  lb.querySelector('.lb-next').onclick=()=>step(1);
+  lb.addEventListener('click',e=>{ if(e.target===lb||e.target.tagName==='FIGURE') closeLb(); });
+  addEventListener('keydown',e=>{
+    if(!lb.classList.contains('open')) return;
+    if(e.key==='Escape') closeLb();
+    else if(e.key==='ArrowLeft') step(-1);
+    else if(e.key==='ArrowRight') step(1);
+    else if(e.key==='Tab'){   /* mantém o foco dentro do visualizador */
+      const f=[...lb.querySelectorAll('button')], i=f.indexOf(document.activeElement);
+      e.preventDefault(); f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus();
+    }
+  });
+  /* arrastar para o lado no celular */
+  let x0=null;
+  lb.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});
+  lb.addEventListener('touchend',e=>{
+    if(x0===null) return; const dx=e.changedTouches[0].clientX-x0; x0=null;
+    if(Math.abs(dx)>40) step(dx<0?1:-1);
+  });
+  window.__galleries=galleries;
+})();
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
+  sc.dataset.theme=b.dataset.t;
+});
+</script>
+</body>
+</html>

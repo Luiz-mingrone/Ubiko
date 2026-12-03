@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modelo v2: mapa enrolado</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#151E3F;--cream:#F2E1BB;--wine:#220C10;--ocean:#154566;--aqua:#55DDE0;
+        --paper:#F0DBAA;--paperShade:#E0C48C;--ink:#5b3a1e;--line:#b58c55}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--ocean);color:var(--cream);font-family:Sora,sans-serif;padding:36px 32px 60px}
+  h1{margin:0 0 6px;font-size:26px;font-weight:700}
+  .sub{margin:0 0 30px;opacity:.75;font-weight:300;max-width:780px;line-height:1.5}
+  .row{display:flex;gap:60px;flex-wrap:wrap;align-items:flex-start}
+  .col h2{font-size:14px;font-weight:600;opacity:.7;margin:0 0 14px;letter-spacing:.08em;text-transform:uppercase}
+  button.toggle{display:block;margin:22px 0 0;background:var(--aqua);color:var(--navy);border:0;border-radius:999px;font:700 13px Sora;padding:10px 20px;cursor:pointer}
+
+  /* ---- o mapa ---- */
+  .map{position:relative;width:340px}
+  .map svg{display:block;overflow:visible}
+  /* fechado: um rolo só, com o nome */
+  .map .closed{position:relative;transition:opacity .18s}
+  .map .closed .name{position:absolute;left:52%;top:50%;transform:translate(-50%,-50%);font-weight:800;font-size:17px;color:#3b2412;white-space:nowrap}
+  /* aberto: rolo de cima, papel que desce, rolo de baixo */
+  .map .opened{position:absolute;left:0;top:0;width:100%;opacity:0;pointer-events:none;transition:opacity .12s}
+  .map .sheet{height:0;overflow:hidden;margin:-6px 14px;position:relative;z-index:0;
+              background:var(--paper);border-left:3px solid var(--ink);border-right:3px solid var(--ink);
+              transition:height .5s cubic-bezier(.3,.9,.3,1)}
+  .map .sheet .bg{position:absolute;inset:0;opacity:.55}
+  .map .roll{position:relative;z-index:1}
+  .map.open .closed{opacity:0}
+  .map.open .opened{opacity:1;pointer-events:auto;position:relative}
+  .map.open .sheet{height:var(--h,380px)}
+
+  /* conteúdo do card dentro do mapa */
+  .content{position:relative;padding:22px 22px 20px;color:var(--wine)}
+  .content .ph{height:140px;border-radius:10px;border:2px solid var(--ink);background:linear-gradient(#8fd3e6,#d9f1f2 55%,#e9d6a8 56%);position:relative;overflow:hidden}
+  .content .ph::after{content:"";position:absolute;left:0;right:0;top:52%;height:14%;background:#1d7f9a;opacity:.8}
+  .content .num{font-size:36px;font-weight:800;color:var(--ocean);line-height:1;margin-top:14px}
+  .content h4{margin:4px 0 6px;font-size:20px}
+  .content p{margin:0 0 8px;font-size:13px;font-weight:300;color:#5a3f3a;line-height:1.45}
+  .content .chips span{display:inline-block;font-size:11px;font-weight:600;background:var(--navy);color:var(--cream);border-radius:999px;padding:3px 9px;margin:0 4px 6px 0}
+  .content .go{font-size:12.5px;font-weight:700;color:var(--ocean)}
+
+  .note{margin-top:40px;max-width:780px;font-size:13px;opacity:.7;line-height:1.5}
+</style>
+</head>
+<body>
+  <h1>Mapa enrolado: estilo novo, animação do modelo A</h1>
+  <p class="sub">Desenho próprio no estilo da sua referência: ilustração chapada com contorno marrom, ponta enrolada à esquerda, borda recortada à direita e linhas de mapa bem leves. Sem fio e sem aspecto gasto. Clique em <b>Abrir / fechar</b>.</p>
+
+  <!-- peças do desenho, reaproveitadas -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <!-- rolo grosso (fechado) -->
+      <g id="rollBig">
+        <path d="M30,12 C120,7 230,10 316,8 L306,22 L320,32 L308,42 L322,54 L310,64 L318,74 C230,72 120,76 30,70 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M30,52 C120,56 230,54 312,56 L310,64 L318,74 C230,72 120,76 30,70 Z" fill="var(--paperShade)" opacity=".7"/>
+        <!-- linhas de mapa -->
+        <path d="M70,18 C80,32 64,44 86,60 M250,14 C238,26 262,34 248,48 C240,58 262,62 270,70" fill="none" stroke="var(--line)" stroke-width="1.6" opacity=".7"/>
+        <path d="M100,40 C150,30 190,52 240,38" fill="none" stroke="var(--line)" stroke-width="1.6" stroke-dasharray="5 5" opacity=".8"/>
+        <path d="M30,12 C120,7 230,10 316,8 L306,22 L320,32 L308,42 L322,54 L310,64 L318,74 C230,72 120,76 30,70 Z" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+        <!-- ponta enrolada -->
+        <ellipse cx="30" cy="41" rx="16" ry="29" fill="var(--paperShade)" stroke="var(--ink)" stroke-width="3"/>
+        <ellipse cx="32" cy="41" rx="10" ry="20" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>
+        <ellipse cx="34" cy="41" rx="5" ry="11" fill="var(--paperShade)" stroke="var(--ink)" stroke-width="2"/>
+      </g>
+      <!-- rolo fino (aberto: em cima e embaixo) -->
+      <g id="rollThin">
+        <path d="M22,4 L318,4 C324,4 326,26 318,26 L22,26 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M22,17 L320,17 C324,20 322,26 318,26 L22,26 Z" fill="var(--paperShade)" opacity=".7"/>
+        <ellipse cx="22" cy="15" rx="9" ry="12" fill="var(--paperShade)" stroke="var(--ink)" stroke-width="3"/>
+        <ellipse cx="23" cy="15" rx="4.5" ry="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>
+      </g>
+      <!-- fundo do papel aberto: linhas de mapa leves -->
+      <symbol id="mapBg" viewBox="0 0 300 400" preserveAspectRatio="none">
+        <path d="M20,40 C60,60 40,120 90,140 C140,160 120,230 170,250 M230,20 C210,80 260,110 240,170 M200,300 C240,320 230,370 280,390" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+        <path d="M40,330 C90,300 140,350 190,320" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 6"/>
+        <path d="M250,240 l10,10 M260,240 l-10,10" stroke="#a3333d" stroke-width="2.5"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="row">
+    <div class="col">
+      <h2>Na tela</h2>
+      <div class="map" id="m">
+        <div class="closed">
+          <svg width="340" height="82" viewBox="0 0 340 82"><use href="#rollBig"/></svg>
+          <div class="name">Ilha do Cardoso</div>
+        </div>
+        <div class="opened">
+          <svg class="roll" width="340" height="30" viewBox="0 0 340 30"><use href="#rollThin"/></svg>
+          <div class="sheet" style="--h:420px">
+            <svg class="bg" width="100%" height="100%"><use href="#mapBg"/></svg>
+            <div class="content">
+              <div class="ph"></div><div class="num">01</div><h4>Ilha do Cardoso</h4>
+              <p>Trilhas, cachoeira e a praia do Marujá. Texto de exemplo.</p>
+              <div class="chips"><span>6h</span><span>saída 9h</span><span>almoço incluso</span></div>
+              <div class="go">Quero esse passeio →</div>
+            </div>
+          </div>
+          <svg class="roll" width="340" height="30" viewBox="0 0 340 30"><use href="#rollThin"/></svg>
+        </div>
+      </div>
+      <button class="toggle" onclick="m.classList.toggle('open')">Abrir / fechar</button>
+    </div>
+    <div class="col">
+      <h2>Fechado (como fica no mar)</h2>
+      <div class="map"><div class="closed">
+        <svg width="340" height="82" viewBox="0 0 340 82"><use href="#rollBig"/></svg>
+        <div class="name">Ilha do Bom Abrigo</div>
+      </div></div>
+    </div>
+  </div>
+  <p class="note">No site, o card de hoje (fotos, número, texto, botões) fica dentro do papel. O tamanho do mapa aberto acompanha o tamanho atual do card em cada tela.</p>
+</body>
+</html>

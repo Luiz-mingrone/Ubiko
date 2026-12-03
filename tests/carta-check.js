@@ -1,0 +1,83 @@
+/* Teste da carta enrolada (rolo fechado + card de papel que se desenrola).
+   Rode na página site-tela-cheia.html carregando este arquivo. Resultado em window.__carta = {pass, fails}. */
+(async function(){
+  const fails=[], wait=ms=>new Promise(r=>setTimeout(r,ms)), near=(a,b,t)=>Math.abs(a-b)<=t;
+  const sc=document.getElementById('scr'), sea=document.getElementById('sea');
+  const cards=[...document.querySelectorAll('.card')], rolls=[...document.querySelectorAll('.isle-roll')];
+  const pins=[...document.querySelectorAll('.pin .dot')];
+  const done=()=>{ window.__carta={pass:fails.length===0,fails}; };
+  /* aberto = recorte em 0 ou negativo (negativo deixa a sombra aparecer) */
+  const insets=c=>{ const m=getComputedStyle(c).clipPath.match(/inset\(([^)]*)\)/); return m?m[1].split(/\s+/).map(parseFloat):null; };
+  const fullyOpen=c=>{ if(getComputedStyle(c).clipPath==='none') return true; const v=insets(c); return !!v && v.every(x=>x<=0); };
+
+  /* ---- estrutura ---- */
+  if(rolls.length!==3){ fails.push('3 .isle-roll (found '+rolls.length+')'); return done(); }
+  if(document.querySelector('.card .num')) fails.push('.card .num still present');
+  cards.forEach((c,i)=>{
+    const nm=c.querySelector('.card-head .nm'), co=c.querySelector('.card-head .co');
+    if(!nm||!co){ fails.push('card '+(i+1)+' missing .card-head .nm/.co'); return; }
+    if(rolls[i].querySelector('.nm')?.textContent!==nm.textContent) fails.push('roll '+(i+1)+' name');
+    if(!G.mobile && rolls[i].querySelector('.co')?.textContent!==c.dataset.coord) fails.push('roll '+(i+1)+' coord');
+    if(co.textContent!==c.dataset.coord) fails.push('card '+(i+1)+' head coord');
+    if(c.querySelector('.go')?.textContent.trim()!=='Quero esse passeio') fails.push('card '+(i+1)+' button text');
+  });
+
+  /* ---- paradas ---- */
+  const vh=sc.clientHeight;
+  for(const [i,c] of cards.entries()){
+    sc.scrollTop=(+c.dataset.y)*G.k-vh*(G.mobile?.34:.5)+sea.offsetTop+G.mapTop; up();
+    await wait(1000);
+    const r=c.getBoundingClientRect(), p=pins[i].getBoundingClientRect();
+    /* sombra do card aberto não pode ser cortada pelo recorte */
+    const iv=insets(c); if(iv && !iv.every(x=>x<=-20)) fails.push('stop '+(i+1)+' open card clips its own shadow ('+getComputedStyle(c).clipPath+')');
+    /* só o card aberto entra no Tab */
+    cards.forEach((x,j)=>{ const g=x.querySelector('.gallery'); g.focus(); const got=document.activeElement===g;
+      if(j!==i && got) fails.push('stop '+(i+1)+' closed card '+(j+1)+' takes keyboard focus');
+      g.blur(); });
+    /* Review Focus 1: abriu por inteiro e está na tela */
+    if(!c.classList.contains('show')||!fullyOpen(c)) fails.push('stop '+(i+1)+' card not fully open ('+getComputedStyle(c).clipPath+')');
+    if(r.top<0||r.bottom>vh) fails.push('stop '+(i+1)+' card out of view');
+    /* rolo desta ilha escondido; os outros visíveis (se na tela) */
+    rolls.forEach((ro,j)=>{
+      const rr=ro.getBoundingClientRect(), inView=rr.bottom>0&&rr.top<vh;
+      if(j===i && ro.classList.contains('on')) fails.push('stop '+(i+1)+' own roll still visible');
+      if(j!==i && inView && !ro.classList.contains('on') && !(G.mobile && rr.top<sc.getBoundingClientRect().top+64)) fails.push('stop '+(i+1)+' roll '+(j+1)+' hidden');
+    });
+    /* Review Focus 3: galeria clicável no card aberto */
+    const g=c.querySelector('.gallery').getBoundingClientRect(), hit=document.elementFromPoint(g.left+g.width/2,g.top+g.height/2);
+    if(!hit||!c.querySelector('.gallery').contains(hit)) fails.push('stop '+(i+1)+' gallery not clickable');
+  }
+  /* card fechado fica escondido de vez quando termina de fechar (o Chrome pode perder o recorte por alguns quadros;
+     com visibility:hidden não sobra nada para piscar) */
+  sc.scrollTop=0; up(); await wait(700);
+  cards.forEach((c,i)=>{ if(getComputedStyle(c).visibility!=='hidden') fails.push('closed card '+(i+1)+' still visible after closing'); });
+  /* Review Focus 3: card fechado não recebe clique */
+  cards.forEach((c,i)=>{ if(getComputedStyle(c).pointerEvents!=='none') fails.push('closed card '+(i+1)+' clickable'); });
+
+  /* ---- geometria do rolo fechado ---- */
+  for(const [i,ro] of rolls.entries()){
+    const c=cards[i];
+    sc.scrollTop=(+c.dataset.y)*G.k-vh*.5+sea.offsetTop+G.mapTop+ (G.mobile?0:0);
+    /* rola para longe da parada (meio do caminho até a próxima) para o rolo ficar fechado e na tela */
+    up();
+    const rr=ro.getBoundingClientRect(), p=pins[i].getBoundingClientRect(), pc=(p.top+p.bottom)/2;
+    if(!near((rr.top+rr.bottom)/2,pc,3)) fails.push('roll '+(i+1)+' not centered on pin ('+Math.round((rr.top+rr.bottom)/2-pc)+'px)');
+    if(!G.mobile){ const cr=c.getBoundingClientRect(); if(!near(rr.width,cr.width,2)) fails.push('roll '+(i+1)+' width != card width'); }
+    else if(!(rr.right<p.left||rr.left>p.right)) fails.push('roll '+(i+1)+' overlaps pin');
+    /* Review Focus 4: texto cabe no rolo */
+    if(ro.scrollWidth>ro.clientWidth+1) fails.push('roll '+(i+1)+' text overflows');
+    const n=ro.querySelector('.nm'); if(n.scrollWidth>n.clientWidth+1) fails.push('roll '+(i+1)+' name cut off');
+  }
+
+  /* Review Focus 2: liga/desliga rápido não trava a meio caminho */
+  const c0=cards[0];
+  sc.scrollTop=(+c0.dataset.y)*G.k-vh*(G.mobile?.34:.5)+sea.offsetTop+G.mapTop; up(); await wait(30);
+  c0.classList.remove('show'); await wait(150); c0.classList.add('show'); await wait(1000);
+  if(!fullyOpen(c0)) fails.push('rapid toggle left card half-open');
+
+  /* Review Focus 5: tema noturno mantém o papel */
+  const th=sc.dataset.theme; sc.dataset.theme=th==='day'?'night':'day'; await wait(30);
+  if(getComputedStyle(c0).backgroundColor!=='rgb(242, 225, 187)') fails.push('card not paper in other theme ('+getComputedStyle(c0).backgroundColor+')');
+  sc.dataset.theme=th;
+  done();
+})();

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modelo v5: ponta do rolo</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#151E3F;--cream:#F2E1BB;--ocean:#154566;--aqua:#55DDE0;
+        --rollHi:#FAF0D8;--rollMid:#EBD6A8;--rollLo:#C9AE78;--edge:#B99A62}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--ocean);color:var(--cream);font-family:Sora,sans-serif;padding:40px}
+  h1{margin:0 0 8px;font-size:24px;font-weight:700;letter-spacing:-.02em}
+  .sub{margin:0 0 44px;font-weight:300;line-height:1.6;opacity:.75;font-size:14px;max-width:640px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:48px 40px}
+  .opt h2{margin:0 0 4px;font-size:16px;font-weight:700} .opt h2 b{color:var(--aqua);margin-right:6px}
+  .opt p{margin:0 0 22px;font-size:13px;font-weight:300;opacity:.7;line-height:1.5;max-width:360px}
+  .zoom{margin-top:22px;width:340px;height:100px;overflow:hidden;border-radius:6px}
+  .zoom .roll{transform:scale(2);transform-origin:left top;filter:none}
+
+  .roll{position:relative;width:340px;height:50px;color:var(--navy);
+        background:linear-gradient(var(--rollHi) 0%,var(--rollMid) 45%,var(--rollLo) 100%);
+        filter:drop-shadow(0 12px 18px rgba(8,14,32,.35))}
+  .roll .lbl{position:absolute;inset:0 18px 0 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .nm{font-weight:700;font-size:18px;letter-spacing:-.015em;white-space:nowrap}
+  .co{font-size:11px;color:var(--ocean);font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.85}
+
+  /* A: pontas retas e uma emenda onde a última volta do papel termina */
+  .A{border-radius:3px}
+  .A::after{content:"";position:absolute;left:0;right:0;top:80%;height:1px;background:var(--edge);opacity:.8;
+            box-shadow:0 1px 0 rgba(255,250,235,.7)}
+  .A::before{content:"";position:absolute;right:-1px;top:64%;width:26px;height:36%;
+             background:linear-gradient(var(--rollMid),var(--rollLo));clip-path:polygon(0 0,100% 0,100% 100%,40% 100%);opacity:.0}
+
+  /* B: ponta arredondada com uma única espiral em traço fino */
+  .B{border-radius:25px 3px 3px 25px}
+  .B .lbl{left:44px}
+  .B svg{position:absolute;left:6px;top:5px;width:26px;height:40px}
+
+  /* C: ponta arredondada lisa, só com a sombra do volume, sem anéis */
+  .C{border-radius:25px 3px 3px 25px}
+  .C::before{content:"";position:absolute;left:0;top:0;bottom:0;width:30px;border-radius:25px 0 0 25px;
+             background:radial-gradient(ellipse at 70% 45%,rgba(255,250,235,.0) 40%,rgba(150,120,70,.35) 100%)}
+  .C .lbl{left:38px}
+</style>
+</head>
+<body>
+  <h1>Ponta do rolo: três caminhos</h1>
+  <p class="sub">Só muda a ponta esquerda; o resto do rolo e a animação continuam iguais. Embaixo de cada um, o mesmo rolo ampliado para ver o detalhe.</p>
+  <div class="grid">
+    <div class="opt">
+      <h2><b>A</b>Sem ponta, com emenda</h2>
+      <p>As duas pontas ficam retas. O que mostra que é papel enrolado é uma linha fina onde a última volta da folha termina. É o mais limpo e discreto.</p>
+      <div class="roll A"><div class="lbl"><span class="nm">Ilha do Cardoso</span><span class="co">25°08′S 47°58′W</span></div></div>
+      <div class="zoom"><div class="roll A"><div class="lbl"><span class="nm">Ilha do Cardoso</span><span class="co">25°08′S 47°58′W</span></div></div></div>
+    </div>
+    <div class="opt">
+      <h2><b>B</b>Espiral em traço fino</h2>
+      <p>A ponta esquerda continua arredondada, mas em vez de anéis cheios tem uma única espiral desenhada com uma linha fina.</p>
+      <div class="roll B"><svg viewBox="0 0 26 40"><path class="sp" fill="none" stroke="#B99A62" stroke-width="1.2" stroke-linecap="round"/></svg><div class="lbl"><span class="nm">Ilha do Cardoso</span><span class="co">25°08′S 47°58′W</span></div></div>
+      <div class="zoom"><div class="roll B"><svg viewBox="0 0 26 40"><path class="sp" fill="none" stroke="#B99A62" stroke-width="1.2" stroke-linecap="round"/></svg><div class="lbl"><span class="nm">Ilha do Cardoso</span><span class="co">25°08′S 47°58′W</span></div></div></div>
+    </div>
+    <div class="opt">
+      <h2><b>C</b>Ponta lisa</h2>
+      <p>A ponta esquerda fica arredondada e lisa, só com a sombra do volume, sem nenhum desenho.</p>
+      <div class="roll C"><div class="lbl"><span class="nm">Ilha do Cardoso</span><span class="co">25°08′S 47°58′W</span></div></div>
+      <div class="zoom"><div class="roll C"><div class="lbl"><span class="nm">Ilha do Cardoso</span><span class="co">25°08′S 47°58′W</span></div></div></div>
+    </div>
+  </div>
+<script>
+/* espiral de verdade (arquimediana), achatada para caber na ponta oval */
+let d="";for(let t=0;t<=5.2*Math.PI;t+=.12){const r=t/(5.2*Math.PI);const x=13+Math.cos(t)*r*11,y=20+Math.sin(t)*r*18;d+=(d?"L":"M")+x.toFixed(2)+","+y.toFixed(2);}
+document.querySelectorAll(".sp").forEach(p=>p.setAttribute("d",d));
+</script>
+</body>
+</html>
