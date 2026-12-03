@@ -216,9 +216,10 @@
     .sea .card .go{font-size:clamp(15px,1.1vw,19px)}
   }
 
-  /* celular e tablet em pé: card vira um painel fixo embaixo da tela */
+  /* celular e tablet em pé: card vira um painel fixo no topo da tela (o barco pode passar por baixo dele) */
   @media (max-width:819px){
-    .sea .card{position:fixed;left:16px;right:16px;top:auto;bottom:92px;width:auto;max-width:none;padding:20px 22px;border-radius:20px;pointer-events:none;z-index:4}
+    .screen .sea{z-index:auto}   /* sem camada própria no mar: assim o painel (z-index 4) fica por cima do barco */
+    .sea .card{position:fixed;left:16px;right:16px;top:56px;bottom:auto;width:auto;max-width:none;padding:20px 22px;border-radius:20px;pointer-events:none;z-index:4}
     .sea .card.show{pointer-events:auto}
     .sea .card .num{font-size:36px}
     .sea .card h4{font-size:22px;margin:6px 0}
@@ -633,8 +634,8 @@ function up(){
   /* distância (fração da altura da tela) em que o card abre antes da marca e fecha depois dela; era .35 / .2 */
   const win=vh*(G.mobile?.12:.2);
   let active = (d[near]>-win && d[near]<Math.min(win,half(near))) ? near : -1;
-  /* celular: some o painel quando a seção final chega nele, para não cobrir o "Pronto para embarcar?" */
-  if(G.mobile && active>=0 && dock.getBoundingClientRect().top < cards[active].getBoundingClientRect().top+40) active=-1;
+  /* celular: o painel (no topo da tela) some quando a seção final sobe até ele */
+  if(G.mobile && active>=0 && dock.getBoundingClientRect().top < cards[active].getBoundingClientRect().bottom) active=-1;
   /* botão flutuante do WhatsApp: some quando a seção final (que tem o próprio botão de reserva) entra na tela,
      assim não cobre o rodapé */
   const scTop=sc.getBoundingClientRect().top;

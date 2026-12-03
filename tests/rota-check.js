@@ -47,7 +47,7 @@
       if(r.bottom<0||r.top>sc.clientHeight) return;
       if(!(b.right<r.left||b.left>r.right||b.bottom<r.top||b.top>r.bottom)) labelHits++; });
     cards.forEach((c,i)=>{
-      if(!c.classList.contains('show')) return;
+      if(G.mobile || !c.classList.contains('show')) return;   /* celular: o barco pode passar por baixo do painel (pedido do cliente) */
       const r=c.getBoundingClientRect();
       if(r.bottom<0||r.top>sc.clientHeight) return;
       if(!(b.right<r.left||b.left>r.right||b.bottom<r.top||b.top>r.bottom)) hits.push({card:i+1,scroll:t});
