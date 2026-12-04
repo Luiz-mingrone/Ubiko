@@ -2,10 +2,10 @@
    atravessa o mar de um lado a outro, em um ângulo sorteado, com a sombra no mar.
    Tudo em unidades do mapa (viewBox do #map). */
 (function(){
-  const CLEAR=40;       /* folga mínima entre a trajetória e o que deve ser evitado (cards, título, barco) */
+  const CLEAR=40;       /* folga mínima entre a trajetória e o que deve ser evitado (cards, rolos, título) */
   const EDGE=90;        /* começa e termina fora da área visível */
   const TILT=30;        /* desvio máximo da horizontal, em graus */
-  const SPEED=[120,170];/* unidades do mapa por segundo */
+  const SPEED=[144,204];/* unidades do mapa por segundo (+20% sobre 120-170) */
   const FLAP_MS=1700;   /* ciclo da asa: duas batidas e um planeio */
   const SHADOW={x:18,y:26};
   const BODY='#F7EFDC', TIP='#151E3F', SHADE='#151E3F';
