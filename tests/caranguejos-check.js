@@ -26,6 +26,20 @@
       }
     });
   }
+  /* 6 patas e 2 garras visíveis (nenhuma classe da página pode esconder partes do caranguejo) */
+  crabs.forEach((c,i)=>{
+    const legs=[...c.el.querySelectorAll('svg path')].filter(p=>p.closest('g[class^="crab-leg"]'));
+    const shown=legs.filter(p=>{ const r=p.getBoundingClientRect(); return r.width>0&&r.height>0; }).length;
+    if(shown!==6) fails.push('crab '+(i+1)+' shows '+shown+' legs');
+    if(c.el.querySelectorAll('ellipse').length<3) fails.push('crab '+(i+1)+' claws');
+  });
+  /* perto do mar: pelo menos 2 na faixa entre a areia e o começo do texto */
+  {
+    const obs=K.obstacles().filter(o=>!o.boat), top=Math.min(...obs.map(o=>o.y0));
+    const nearSea=crabs.filter(c=>c.x>=0&&c.y<=top).length;
+    if(nearSea<2) fails.push('only '+nearSea+' crabs near the sea');
+    window.__crabsNearSea=nearSea;
+  }
   const moved=crabs.filter((c,i)=>Math.hypot(c.x-start[i][0],c.y-start[i][1])>5).length;
   if(moved<3) fails.push('only '+moved+' crabs moved in 4s');
   if(overlap) fails.push('crab over text '+overlap);

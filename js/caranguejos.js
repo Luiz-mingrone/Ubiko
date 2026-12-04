@@ -12,14 +12,15 @@
 
   const leg=(d,x)=>`<path d="${d.replace(/(-?\d+(?:\.\d+)?),/g,(m,n)=>(x*n)+',')}"/>`;
   const L1='M7,-3.5 L13,-7 L17,-4', L2='M8.5,0 L15,-1 L19,3', L3='M7.5,3.5 L13,6 L15.5,10.5';
-  const claw=s=>`<g class="${s>0?'cr':'cl'}"><path d="M${5*s},-5.5 L${9*s},-11" stroke="${DARK}" stroke-width="2" stroke-linecap="round"/>`+
+  /* classes com prefixo crab-: ".lb" já é o visualizador de fotos e escondia as patas */
+  const claw=s=>`<g class="${s>0?'crab-claw-r':'crab-claw-l'}"><path d="M${5*s},-5.5 L${9*s},-11" stroke="${DARK}" stroke-width="2" stroke-linecap="round"/>`+
     `<ellipse cx="${10.5*s}" cy="-13.5" rx="3.8" ry="2.9" transform="rotate(${-30*s} ${10.5*s} -13.5)" fill="${BODY}" stroke="${DARK}" stroke-width=".8"/>`+
     `<path d="M${9*s},-15.5 L${11.5*s},-13" stroke="${DARK}" stroke-width=".8" stroke-linecap="round"/></g>`;
   const SVG=`<svg viewBox="-22 -18 44 36" aria-hidden="true">
     <ellipse cx="1.5" cy="2.5" rx="11" ry="8" fill="${EYE}" opacity=".13"/>
     <g fill="none" stroke="${DARK}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <g class="la">${leg(L1,1)}${leg(L3,1)}${leg(L2,-1)}</g>
-      <g class="lb">${leg(L1,-1)}${leg(L3,-1)}${leg(L2,1)}</g>
+      <g class="crab-leg-a">${leg(L1,1)}${leg(L3,1)}${leg(L2,-1)}</g>
+      <g class="crab-leg-b">${leg(L1,-1)}${leg(L3,-1)}${leg(L2,1)}</g>
     </g>
     ${claw(1)}${claw(-1)}
     <g stroke="${DARK}" stroke-width="1" stroke-linecap="round"><path d="M-3,-6 L-3.6,-8.6"/><path d="M3,-6 L3.6,-8.6"/></g>
@@ -29,16 +30,16 @@
   </svg>`;
 
   const CSS=`
-  .crabs{position:absolute;left:0;right:0;top:calc(var(--shore,60px)*-.4);bottom:0;overflow:hidden;pointer-events:none;z-index:1}   /* acima da faixa de areia (.shore), que é posicionada e vem depois no HTML */
+  .crabs{position:absolute;left:0;right:0;top:calc(var(--shore,60px)*-.62);bottom:0;overflow:hidden;pointer-events:none;z-index:1}   /* acima da faixa de areia (.shore), que é posicionada e vem depois no HTML; começa na areia molhada */
   .crab{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform}
   .crab svg{display:block;width:100%;height:auto;overflow:visible}
-  .crab .la,.crab .lb{transform-origin:0 0}
-  .crab.walk .la{animation:crabLeg var(--step,.16s) ease-in-out infinite alternate}
-  .crab.walk .lb{animation:crabLeg var(--step,.16s) ease-in-out infinite alternate-reverse}
+  .crab .crab-leg-a,.crab .crab-leg-b{transform-origin:0 0}
+  .crab.walk .crab-leg-a{animation:crabLeg var(--step,.16s) ease-in-out infinite alternate}
+  .crab.walk .crab-leg-b{animation:crabLeg var(--step,.16s) ease-in-out infinite alternate-reverse}
   @keyframes crabLeg{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
-  .crab .cl,.crab .cr{transform-origin:0 -4px;transition:transform .22s ease-out}
-  .crab.wave .cr{transform:rotate(-16deg) translateY(-1.5px)}
-  .crab.wave .cl{transform:rotate(16deg) translateY(-1.5px)}`;
+  .crab .crab-claw-l,.crab .crab-claw-r{transform-origin:0 -4px;transition:transform .22s ease-out}
+  .crab.wave .crab-claw-r{transform:rotate(-16deg) translateY(-1.5px)}
+  .crab.wave .crab-claw-l{transform:rotate(16deg) translateY(-1.5px)}`;
 
   const rand=(a,b)=>a+Math.random()*(b-a);
   const norm=a=>((a%360)+540)%360-180;      /* -180..180 */
@@ -56,7 +57,8 @@
       const el=document.createElement('div'); el.className='crab'; el.innerHTML=SVG; box.appendChild(el);
       const w=rand(30,40)*(small?.85:1);
       el.style.width=w+'px';
-      crabs.push({el,w,h:w*36/44,r:w*.5,x:-99,y:-99,rot:rand(-20,20),state:'pause',t:rand(.2,2),tx:0,ty:0,trot:0,speed:0,check:0});
+      /* sea: os 3 primeiros preferem a faixa entre o mar e o texto */
+      crabs.push({el,w,h:w*36/44,r:w*.5,x:-99,y:-99,rot:rand(-20,20),state:'pause',t:rand(.2,2),tx:0,ty:0,trot:0,speed:0,check:0,sea:i<3});
     }
 
     /* obstáculos em px relativos à caixa dos caranguejos */
@@ -79,18 +81,33 @@
       for(let i=1;i<=n;i++){ const t=i/n; if(!free(c.x+(x-c.x)*t,c.y+(y-c.y)*t,c)) return false; }
       return true;
     }
+    /* faixa perto do mar: do topo da areia até o começo do texto */
+    function bandY(c){
+      const top=Math.min(...obs.filter(o=>!o.boat).map(o=>o.y0),H);
+      return top>c.r*2+14?top-c.r:H*.3;
+    }
     function place(c){
-      for(let i=0;i<300;i++){ const x=rand(0,W), y=rand(0,H); if(free(x,y,c)&&clearOfOthers(x,y,c)){ c.x=c.tx=x; c.y=c.ty=y; return true; } }
+      for(let i=0;i<300;i++){
+        const x=rand(0,W), y=c.sea&&i<200?rand(0,bandY(c)):rand(0,H);
+        if(free(x,y,c)&&clearOfOthers(x,y,c)){ c.x=c.tx=x; c.y=c.ty=y; return true; }
+      }
       c.x=c.y=-99; return false;
     }
-    /* anda de lado: o rumo fica quase na horizontal do caranguejo; o corpo só gira o necessário */
+    /* anda de lado: escolhe para onde ir (quase sempre na horizontal, de frente para o mar);
+       o corpo gira só o necessário para o movimento ficar de lado */
     function pickTarget(c,flee){
-      for(let i=0;i<40;i++){
-        const side=Math.random()<.5?0:180, dev=rand(-28,28), ang=norm(c.rot+side+dev)*Math.PI/180;
-        const d=flee?rand(70,150):rand(35,170);
+      const band=bandY(c);
+      for(let i=0;i<60;i++){
+        const wantUp=c.sea&&c.y>band&&i<30;     /* longe do mar: volta subindo */
+        let deg;
+        if(wantUp) deg=-90+rand(-55,55);
+        else if(!flee&&Math.random()<(c.sea?.06:.22)) deg=rand(-180,180);
+        else deg=(Math.random()<.5?0:180)+rand(-28,28);
+        const ang=deg*Math.PI/180, d=flee?rand(70,150):rand(35,170);
         const x=c.x+Math.cos(ang)*d, y=c.y+Math.sin(ang)*d;
         if(!free(x,y,c)||!clearOfOthers(x,y,c)) continue;
         if(!flee&&!pathFree(c,x,y)) continue;
+        if(c.sea&&!flee&&c.y<=band&&y>band&&i<45) continue;   /* já perto do mar: fica na faixa */
         const head=Math.atan2(y-c.y,x-c.x)*180/Math.PI;
         const a=norm(head-c.rot), b=norm(head+180-c.rot);
         c.trot=c.rot+(Math.abs(a)<Math.abs(b)?a:b);
