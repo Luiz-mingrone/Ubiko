@@ -57,8 +57,8 @@
       const el=document.createElement('div'); el.className='crab'; el.innerHTML=SVG; box.appendChild(el);
       const w=rand(30,40)*(small?.85:1);
       el.style.width=w+'px';
-      /* sea: os 3 primeiros preferem a faixa entre o mar e o texto */
-      crabs.push({el,w,h:w*36/44,r:w*.5,x:-99,y:-99,rot:rand(-20,20),state:'pause',t:rand(.2,2),tx:0,ty:0,trot:0,speed:0,check:0,sea:i<3});
+      /* sea: os 2 primeiros preferem a faixa entre o mar e o texto; os outros 3 andam soltos pela areia */
+      crabs.push({el,w,h:w*36/44,r:w*.5,x:-99,y:-99,rot:rand(-20,20),state:'pause',t:rand(.2,2),tx:0,ty:0,trot:0,speed:0,check:0,sea:i<2});
     }
 
     /* obstáculos em px relativos à caixa dos caranguejos */
