@@ -17,10 +17,11 @@
     'intro.eyebrow':'The route',
     'intro.h3':'Three islands,<br>one journey.',
     'card.go':'I want this tour',
-    'c1.p':'Trails, a waterfall and Marujá beach. Sample text.',
+    'c1.sub':'An encounter with the dolphins of Ilha do Cardoso',
+    'c1.p':'Praia do Pereirinha is one of Cananéia’s best-known tours, just a short boat crossing from the town centre. With a long stretch of sand, usually calm waters and lush green all around, it’s a great choice for a family day out. One of the highlights is the chance to spot Guiana dolphins, which are often seen in the area. Beyond the beach, the tour is a chance to see the preserved nature of Ilha do Cardoso up close.',
     'c1.chip2':'departs 9am','c1.chip3':'lunch included',
-    'c1.gal':'See photos: Ilha do Cardoso',
-    'c1.a1':'Marujá beach','c1.a2':'Waterfall on the trail','c1.a3':'Mangroves and channels',
+    'c1.gal':'See photos: Praia do Pereirinha',
+    'c1.a2':'Guiana dolphins','c1.a3':'Ilha do Cardoso forest',   /* "Praia do Pereirinha" é nome próprio */
     'c2.p':'Lighthouse, open sea and dolphins along the way. Sample text.',
     'c2.chip2':'departs 8am',
     'c2.gal':'See photos: Ilha do Bom Abrigo',
@@ -42,10 +43,10 @@
   const JS_TXT={
     pt:{wa:'Olá! Quero reservar um passeio de barco. Data: __ Número de pessoas: __',
         waIsle:'Olá! Quero reservar o passeio para a {nome}. Data: __ Número de pessoas: __',
-        photoN:'Foto {n} de {m}'},
+        photoN:'Foto {n} de {m}', more:'Ler mais', less:'Ler menos'},
     en:{wa:'Hi! I’d like to book a boat tour. Date: __ Number of people: __',
         waIsle:'Hi! I’d like to book the tour to {nome}. Date: __ Number of people: __',
-        photoN:'Photo {n} of {m}'}
+        photoN:'Photo {n} of {m}', more:'Read more', less:'Show less'}
   };
   const KEY='ubiko-lang';
   const PT={}, PT_ATTR=new Map();

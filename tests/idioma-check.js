@@ -23,7 +23,8 @@
   if(en.wa.some(u=>/Olá|Quero|Data:/.test(u))) fails.push('WhatsApp message still in Portuguese');
   const go=document.querySelector('.card .go');
   if(!go.querySelector('.x')) fails.push('X mark lost after switching');
-  if(!/Ilha do Cardoso/.test(decodeURIComponent(go.href))) fails.push('island name missing in EN WhatsApp message');
+  const nome=go.closest('.card').querySelector('.card-head .nm').textContent;
+  if(!decodeURIComponent(go.href).includes(nome)) fails.push('island name missing in EN WhatsApp message');
   if(document.querySelector('.lang button[data-lang="en"]').getAttribute('aria-pressed')!=='true') fails.push('EN not marked pressed');
   try{ if(localStorage.getItem('ubiko-lang')!=='en') fails.push('choice not saved'); }catch(e){}
 

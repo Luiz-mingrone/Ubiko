@@ -37,6 +37,9 @@
     /* Review Focus 1: abriu por inteiro e está na tela */
     if(!c.classList.contains('show')||!fullyOpen(c)) fails.push('stop '+(i+1)+' card not fully open ('+getComputedStyle(c).clipPath+')');
     if(r.top<0||r.bottom>vh) fails.push('stop '+(i+1)+' card out of view');
+    /* celular: o botão flutuante do WhatsApp não pode cobrir o card aberto */
+    const fb=document.getElementById('fab').getBoundingClientRect();
+    if(G.mobile && getComputedStyle(document.getElementById('fab')).visibility!=='hidden' && r.bottom>fb.top && r.right>fb.left) fails.push('stop '+(i+1)+' WhatsApp button covers the card');
     /* rolo desta ilha escondido; os outros visíveis (se na tela) */
     rolls.forEach((ro,j)=>{
       const rr=ro.getBoundingClientRect(), inView=rr.bottom>0&&rr.top<vh;
@@ -74,6 +77,23 @@
   sc.scrollTop=(+c0.dataset.y)*G.k-vh*(G.mobile?.34:.5)+sea.offsetTop+G.mapTop; up(); await wait(30);
   c0.classList.remove('show'); await wait(150); c0.classList.add('show'); await wait(1000);
   if(!fullyOpen(c0)) fails.push('rapid toggle left card half-open');
+
+  /* descrição longa: com "Ler mais" fechado ou aberto, o card cabe inteiro na tela e o texto todo é alcançável */
+  for(const [i,c] of cards.entries()){
+    const more=c.querySelector('.more');
+    if(!more||more.hidden) continue;
+    sc.scrollTop=(+c.dataset.y)*G.k-vh*(G.mobile?.34:.5)+sea.offsetTop+G.mapTop; up(); await wait(900);
+    const inView=()=>{ const r=c.getBoundingClientRect(); return r.top>=0&&r.bottom<=vh; };
+    if(!inView()) fails.push('card '+(i+1)+' with "more" collapsed out of view');
+    more.click(); await wait(900);
+    const p=c.querySelector('p');
+    if(!inView()) fails.push('card '+(i+1)+' expanded out of view');
+    if(more.getAttribute('aria-expanded')!=='true') fails.push('card '+(i+1)+' more aria-expanded');
+    if(getComputedStyle(p).webkitLineClamp!=='none'&&getComputedStyle(p).webkitLineClamp!=='') fails.push('card '+(i+1)+' still clamped when expanded');
+    if(p.scrollHeight>p.clientHeight+1&&getComputedStyle(p).overflowY!=='auto') fails.push('card '+(i+1)+' text cut but not scrollable');
+    more.click(); await wait(300);
+    if(c.classList.contains('expanded')) fails.push('card '+(i+1)+' did not collapse');
+  }
 
   /* Review Focus 5: tema noturno mantém o papel */
   const th=sc.dataset.theme; sc.dataset.theme=th==='day'?'night':'day'; await wait(30);
