@@ -37,6 +37,14 @@
     /* Review Focus 1: abriu por inteiro e está na tela */
     if(!c.classList.contains('show')||!fullyOpen(c)) fails.push('stop '+(i+1)+' card not fully open ('+getComputedStyle(c).clipPath+')');
     if(r.top<0||r.bottom>vh) fails.push('stop '+(i+1)+' card out of view');
+    /* nome da ilha numa linha só, sem estourar o card, e as coordenadas não encostam nele */
+    const nm=c.querySelector('.card-head .nm'), nr=nm.getBoundingClientRect(), lh=parseFloat(getComputedStyle(nm).lineHeight)||parseFloat(getComputedStyle(nm).fontSize)*1.3;
+    if(nr.height>lh*1.5) fails.push('stop '+(i+1)+' name wraps');
+    if(nm.scrollWidth>nm.clientWidth+1||nr.right>r.right-8) fails.push('stop '+(i+1)+' name overflows card');
+    if(G.mobile){ const co=c.querySelector('.card-head .co').getBoundingClientRect();
+      if(co.width && co.bottom>nr.top+2 && co.left<nr.right) fails.push('stop '+(i+1)+' coords overlap name');
+      if(parseFloat(getComputedStyle(nm).fontSize)<20) fails.push('stop '+(i+1)+' name too small'); }
+    if(c.querySelector('.chips')) fails.push('card '+(i+1)+' still has chips');
     /* celular: o botão flutuante do WhatsApp não pode cobrir o card aberto */
     const fb=document.getElementById('fab').getBoundingClientRect();
     if(G.mobile && getComputedStyle(document.getElementById('fab')).visibility!=='hidden' && r.bottom>fb.top && r.right>fb.left) fails.push('stop '+(i+1)+' WhatsApp button covers the card');

@@ -18,16 +18,13 @@
     'intro.h3':'Three islands,<br>one journey.',
     'card.go':'I want this tour',
     'c1.sub':'An encounter with the dolphins of Ilha do Cardoso',
-    'c1.p':'Praia do Pereirinha is one of Cananéia’s best-known tours, just a short boat crossing from the town centre. With a long stretch of sand, usually calm waters and lush green all around, it’s a great choice for a family day out. One of the highlights is the chance to spot Guiana dolphins, which are often seen in the area. Beyond the beach, the tour is a chance to see the preserved nature of Ilha do Cardoso up close.',
-    'c1.chip2':'departs 9am','c1.chip3':'lunch included',
+    'c1.p':'Praia do Pereirinha is one of Cananéia’s best-known tours, just a short boat crossing from town. One of the highlights is the chance to spot Guiana dolphins. Besides the long stretch of sand and usually calm waters, the place offers a close look at the preserved nature of Ilha do Cardoso.',
     'c1.gal':'See photos: Praia do Pereirinha',
     'c1.a2':'Guiana dolphins','c1.a3':'Ilha do Cardoso forest',   /* "Praia do Pereirinha" é nome próprio */
     'c2.p':'Lighthouse, open sea and dolphins along the way. Sample text.',
-    'c2.chip2':'departs 8am',
     'c2.gal':'See photos: Ilha do Bom Abrigo',
     'c2.a1':'Bom Abrigo lighthouse','c2.a2':'Dolphins along the way','c2.a3':'The island’s beach',
     'c3.p':'Boqueirão Sul, where the river meets the sea. Sample text.',
-    'c3.chip2':'sunset',
     'c3.gal':'See photos: Ilha Comprida',
     'c3.a2':'Sunset','c3.a3':'Dunes',   /* "Boqueirão Sul" é nome próprio: igual nos dois idiomas */
     'dock.eyebrow':'End of the route',
