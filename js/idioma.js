@@ -18,7 +18,7 @@
     'intro.h3':'Three islands,<br>one journey.',
     'card.go':'I want this tour',
     'c1.sub':'An encounter with the dolphins of Ilha do Cardoso',
-    'c1.p':'Praia do Pereirinha is one of Cananéia’s best-known tours, just a short boat crossing from town. One of the highlights is the chance to spot Guiana dolphins. Besides the long stretch of sand and usually calm waters, the place offers a close look at the preserved nature of Ilha do Cardoso.',
+    'c1.p':'Praia do Pereirinha is one of Cananéia’s best-known tours, famous for the chance to spot <b>Guiana dolphins</b>.<br>Besides the long stretch of sand and usually calm waters, the place offers a close look at the preserved nature of Ilha do Cardoso.',
     'c1.gal':'See photos: Praia do Pereirinha',
     'c1.a2':'Guiana dolphins','c1.a3':'Ilha do Cardoso forest',   /* "Praia do Pereirinha" é nome próprio */
     'c2.p':'Lighthouse, open sea and dolphins along the way. Sample text.',
