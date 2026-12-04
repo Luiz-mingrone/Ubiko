@@ -25,9 +25,10 @@
     'c2.sub':'Open sea, clear waters and untouched nature',
     'c2.gal':'See photos: Ilha do Bom Abrigo',
     'c2.a1':'Bom Abrigo lighthouse','c2.a2':'Dolphins along the way','c2.a3':'The island’s beach',
-    'c3.p':'Boqueirão Sul, where the river meets the sea. Sample text.',
-    'c3.gal':'See photos: Ilha Comprida',
-    'c3.a2':'Sunset','c3.a3':'Dunes',   /* "Boqueirão Sul" é nome próprio: igual nos dois idiomas */
+    'c3.p':'On the southern tip of Ilha do Cardoso, Marujá is a <b>caiçara community</b> (traditional coastal fishing folk) that keeps a simple seaside way of life. With beautiful views of <b>mangroves</b> and <b>Atlantic Forest</b> along the way, enjoy a <b>long beach</b>, <b>trails</b> through nature and the warm welcome of the locals. It’s the perfect getaway for anyone who wants to escape the routine, get a taste of caiçara culture and enjoy an unhurried day.',
+    'c3.sub':'Beach and caiçara tradition',
+    'c3.gal':'See photos: Marujá',
+    'c3.a2':'Mangroves','c3.a3':'Atlantic Forest trail',   /* "Praia do Marujá" é nome próprio: igual nos dois idiomas */
     'dock.eyebrow':'End of the route',
     'dock.h3':'Ready to<br>come aboard?',
     'dock.p':'Send us a message with the date and the number of people. We’ll reply with times and prices.',
@@ -40,7 +41,7 @@
   };
   const JS_TXT={
     pt:{wa:'Olá! Quero reservar um passeio de barco. Data: __ Número de pessoas: __',
-        waIsle:'Olá! Quero reservar o passeio para a {nome}. Data: __ Número de pessoas: __',
+        waIsle:'Olá! Quero reservar o passeio para {art} {nome}. Data: __ Número de pessoas: __',
         photoN:'Foto {n} de {m}', more:'Ler mais', less:'Ler menos'},
     en:{wa:'Hi! I’d like to book a boat tour. Date: __ Number of people: __',
         waIsle:'Hi! I’d like to book the tour to {nome}. Date: __ Number of people: __',
