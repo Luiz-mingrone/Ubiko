@@ -21,7 +21,8 @@
     'c1.p':'Praia do Pereirinha is one of Cananéia’s best-known tours, famous for the chance to spot <b>Guiana dolphins</b>.<br>Besides the long stretch of sand and usually calm waters, the place offers a close look at the preserved nature of Ilha do Cardoso.',
     'c1.gal':'See photos: Praia do Pereirinha',
     'c1.a2':'Guiana dolphins','c1.a3':'Ilha do Cardoso forest',   /* "Praia do Pereirinha" é nome próprio */
-    'c2.p':'Lighthouse, open sea and dolphins along the way. Sample text.',
+    'c2.p':'One of the most special places on the Cananéia coast. Its small <b>sheltered beach</b> and waters that, on good days, turn <b>crystal clear</b> make it a perfect spot to take in the scenery and relax. At the top of the island, the <b>lighthouse</b> completes the view and recalls the region’s seafaring history. The tour depends on <b>sea conditions</b>.',
+    'c2.sub':'Open sea, clear waters and untouched nature',
     'c2.gal':'See photos: Ilha do Bom Abrigo',
     'c2.a1':'Bom Abrigo lighthouse','c2.a2':'Dolphins along the way','c2.a3':'The island’s beach',
     'c3.p':'Boqueirão Sul, where the river meets the sea. Sample text.',
