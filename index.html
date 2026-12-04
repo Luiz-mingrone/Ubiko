@@ -53,6 +53,13 @@
   .photo .tag{position:absolute;top:86px;right:22px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;background:rgba(0,0,0,.3);padding:5px 9px;border-radius:6px;z-index:1}
   nav{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:22px 40px;z-index:2}
   .logo{border:1.5px dashed rgba(242,225,187,.7);padding:7px 12px;border-radius:8px;font-size:11px;letter-spacing:.18em}
+  /* troca de idioma: PT | EN */
+  .lang{display:flex;padding:3px;border:1.5px solid rgba(242,225,187,.55);border-radius:999px;background:rgba(21,30,63,.25)}
+  .lang button{font:700 12px/1 Sora,sans-serif;letter-spacing:.08em;color:#F2E1BB;background:none;border:0;border-radius:999px;
+               min-width:40px;min-height:30px;padding:0 10px;cursor:pointer;transition:background .2s,color .2s}
+  .lang button[aria-pressed="true"]{background:#F2E1BB;color:#151E3F}
+  .lang button:hover:not([aria-pressed="true"]){background:rgba(242,225,187,.15)}
+  .lang button:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
   nav .links{display:flex;gap:26px;font-size:13px;opacity:.85}
   .pill{background:var(--aqua);color:var(--navy);font-weight:700;font-size:13px;padding:10px 16px;border-radius:999px;text-decoration:none}
   .hero-txt{position:absolute;left:40px;bottom:120px;max-width:560px;z-index:2}
@@ -386,21 +393,23 @@
 
 <div class="frame">
   <div class="progress" id="prog"><i>01</i><i>02</i><i>03</i></div>
-  <a class="fab" id="fab" data-wa aria-label="Reservar pelo WhatsApp" title="Reservar pelo WhatsApp">
+  <a class="fab" id="fab" data-wa aria-label="Reservar pelo WhatsApp" title="Reservar pelo WhatsApp" data-i18n-attr="aria-label:fab;title:fab">
     <!-- balão de conversa com telefone -->
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.2 7.6c-.3-.6-.6-.6-.9-.6h-.7c-.3 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.7 5.8 5 2.8 1.1 3.4.9 4 .8.6-.1 2-.8 2.3-1.6.3-.8.3-1.5.2-1.6-.1-.2-.3-.2-.7-.4l-2.2-1.1c-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.2Z" fill="currentColor" transform="translate(1.3 1.2) scale(.9)"/></svg>
   </a>
 
   <div class="screen" id="scr" data-theme="day">
     <section class="hero">
-      <div class="photo"><span class="tag">foto do local aqui</span></div>
-      <nav><div class="logo">SEU LOGO</div></nav>
+      <div class="photo"><span class="tag" data-i18n="hero.tag">foto do local aqui</span></div>
+      <nav><div class="logo" data-i18n="hero.logo">SEU LOGO</div>
+        <div class="lang" role="group" aria-label="Idioma" data-i18n-attr="aria-label:lang"><button type="button" data-lang="pt" lang="pt-BR" aria-label="Português">PT</button><button type="button" data-lang="en" lang="en" aria-label="English">EN</button></div>
+      </nav>
       <div class="hero-txt">
-        <h1>Cananéia<br><span>vista do mar.</span></h1>
-        <p>Passeios de barco pelas ilhas.</p>
-        <a class="btn">Reservar pelo WhatsApp →</a>
+        <h1 data-i18n="hero.h1">Cananéia<br><span>vista do mar.</span></h1>
+        <p data-i18n="hero.p">Passeios de barco pelas ilhas.</p>
+        <a class="btn" data-i18n="btn.book">Reservar pelo WhatsApp →</a>
       </div>
-      <div class="scroll-hint">role para navegar<br>↓</div>
+      <div class="scroll-hint" data-i18n="hero.hint">role para navegar<br>↓</div>
       <div class="shade" id="shade"></div>
     </section>
 
@@ -410,7 +419,7 @@
         <path id="edgeFront" fill="#154566"/>
         <path id="edgeLine" fill="none" stroke="#55DDE0" stroke-opacity=".55" stroke-width="2.5"/>
       </svg>
-      <div class="sea-intro"><div class="eyebrow">A rota</div><h3>Três ilhas,<br>um caminho.</h3></div>
+      <div class="sea-intro"><div class="eyebrow" data-i18n="intro.eyebrow">A rota</div><h3 data-i18n="intro.h3">Três ilhas,<br>um caminho.</h3></div>
       <svg id="map" viewBox="0 0 1000 4810">
         <rect x="-2000" width="5000" height="4810" class="seafill"/>        <g class="swell" id="swell"></g>
         <g id="dolphins" pointer-events="none"></g>
@@ -440,24 +449,24 @@
       <!-- coordenadas aproximadas: conferir antes de publicar -->
       <div class="card" data-y="1420" data-x="180" data-side="right" data-coord="25°08′S 47°58′W">
         <div class="card-head"><span class="nm">Ilha do Cardoso</span><span class="co">25°08′S 47°58′W</span></div>
-        <div class="gallery" role="button" tabindex="0" aria-label="Ver fotos: Ilha do Cardoso"><img src="img/ilhas/cardoso-1.svg" alt="Praia do Marujá" class="on"><img src="img/ilhas/cardoso-2.svg" alt="Cachoeira na trilha"><img src="img/ilhas/cardoso-3.svg" alt="Mangue e canais"><span class="zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span></div>
-        <p>Trilhas, cachoeira e a praia do Marujá. Texto de exemplo.</p>
-        <div class="chips"><span>6h</span><span>saída 9h</span><span>almoço incluso</span></div>
-        <a class="go">Quero esse passeio</a>
+        <div class="gallery" role="button" tabindex="0" aria-label="Ver fotos: Ilha do Cardoso" data-i18n-attr="aria-label:c1.gal"><img src="img/ilhas/cardoso-1.svg" alt="Praia do Marujá" data-i18n-attr="alt:c1.a1" class="on"><img src="img/ilhas/cardoso-2.svg" alt="Cachoeira na trilha" data-i18n-attr="alt:c1.a2"><img src="img/ilhas/cardoso-3.svg" alt="Mangue e canais" data-i18n-attr="alt:c1.a3"><span class="zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span></div>
+        <p data-i18n="c1.p">Trilhas, cachoeira e a praia do Marujá. Texto de exemplo.</p>
+        <div class="chips"><span>6h</span><span data-i18n="c1.chip2">saída 9h</span><span data-i18n="c1.chip3">almoço incluso</span></div>
+        <a class="go"><span data-i18n="card.go">Quero esse passeio</span></a>
       </div>
       <div class="card" data-y="2620" data-x="820" data-side="left" data-coord="25°07′S 47°52′W">
         <div class="card-head"><span class="nm">Ilha do Bom Abrigo</span><span class="co">25°07′S 47°52′W</span></div>
-        <div class="gallery" role="button" tabindex="0" aria-label="Ver fotos: Ilha do Bom Abrigo"><img src="img/ilhas/bom-abrigo-1.svg" alt="Farol do Bom Abrigo" class="on"><img src="img/ilhas/bom-abrigo-2.svg" alt="Golfinhos no caminho"><img src="img/ilhas/bom-abrigo-3.svg" alt="Praia da ilha"><span class="zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span></div>
-        <p>Farol, mar aberto e golfinhos pelo caminho. Texto de exemplo.</p>
-        <div class="chips"><span>4h</span><span>saída 8h</span></div>
-        <a class="go">Quero esse passeio</a>
+        <div class="gallery" role="button" tabindex="0" aria-label="Ver fotos: Ilha do Bom Abrigo" data-i18n-attr="aria-label:c2.gal"><img src="img/ilhas/bom-abrigo-1.svg" alt="Farol do Bom Abrigo" data-i18n-attr="alt:c2.a1" class="on"><img src="img/ilhas/bom-abrigo-2.svg" alt="Golfinhos no caminho" data-i18n-attr="alt:c2.a2"><img src="img/ilhas/bom-abrigo-3.svg" alt="Praia da ilha" data-i18n-attr="alt:c2.a3"><span class="zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span></div>
+        <p data-i18n="c2.p">Farol, mar aberto e golfinhos pelo caminho. Texto de exemplo.</p>
+        <div class="chips"><span>4h</span><span data-i18n="c2.chip2">saída 8h</span></div>
+        <a class="go"><span data-i18n="card.go">Quero esse passeio</span></a>
       </div>
       <div class="card" data-y="3820" data-x="180" data-side="right" data-coord="24°50′S 47°40′W">
         <div class="card-head"><span class="nm">Ilha Comprida</span><span class="co">24°50′S 47°40′W</span></div>
-        <div class="gallery" role="button" tabindex="0" aria-label="Ver fotos: Ilha Comprida"><img src="img/ilhas/ilha-comprida-1.svg" alt="Boqueirão Sul" class="on"><img src="img/ilhas/ilha-comprida-2.svg" alt="Pôr do sol"><img src="img/ilhas/ilha-comprida-3.svg" alt="Dunas"><span class="zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span></div>
-        <p>Boqueirão Sul e o encontro do rio com o mar. Texto de exemplo.</p>
-        <div class="chips"><span>3h</span><span>pôr do sol</span></div>
-        <a class="go">Quero esse passeio</a>
+        <div class="gallery" role="button" tabindex="0" aria-label="Ver fotos: Ilha Comprida" data-i18n-attr="aria-label:c3.gal"><img src="img/ilhas/ilha-comprida-1.svg" alt="Boqueirão Sul" class="on"><img src="img/ilhas/ilha-comprida-2.svg" alt="Pôr do sol" data-i18n-attr="alt:c3.a2"><img src="img/ilhas/ilha-comprida-3.svg" alt="Dunas" data-i18n-attr="alt:c3.a3"><span class="zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span></div>
+        <p data-i18n="c3.p">Boqueirão Sul e o encontro do rio com o mar. Texto de exemplo.</p>
+        <div class="chips"><span>3h</span><span data-i18n="c3.chip2">pôr do sol</span></div>
+        <a class="go"><span data-i18n="card.go">Quero esse passeio</span></a>
       </div>
     </section>
 
@@ -468,30 +477,31 @@
         <path class="foam" d="M0,22 C90,6 170,30 290,20 C400,11 470,-2 590,12 C700,25 780,30 880,14 C930,6 970,10 1000,8"/>
         <path class="sand" d="M0,130 L0,34 C110,20 190,44 310,34 C420,25 500,14 610,26 C720,38 800,42 900,28 C945,22 975,24 1000,22 L1000,130Z"/>
       </svg>
-      <div class="eyebrow">Fim da rota</div>
-      <h3>Pronto para<br>embarcar?</h3>
-      <p>Mande uma mensagem com a data e o número de pessoas. A gente responde com horários e valores.</p>
-      <a class="btn">Reservar pelo WhatsApp →</a>
+      <div class="eyebrow" data-i18n="dock.eyebrow">Fim da rota</div>
+      <h3 data-i18n="dock.h3">Pronto para<br>embarcar?</h3>
+      <p data-i18n="dock.p">Mande uma mensagem com a data e o número de pessoas. A gente responde com horários e valores.</p>
+      <a class="btn" data-i18n="btn.book">Reservar pelo WhatsApp →</a>
       <div class="info">
-        <div><b>Embarque</b>Cais de Cananéia (exemplo)</div>
-        <div><b>Horário</b>Todos os dias, 8h às 17h</div>
+        <div data-i18n="info.board"><b>Embarque</b>Cais de Cananéia (exemplo)</div>
+        <div data-i18n="info.hours"><b>Horário</b>Todos os dias, 8h às 17h</div>
         <div><b>Instagram</b>@seuperfil</div>
       </div>
     </section>
     <!-- camada só do barco, por cima do mar e da areia, alinhada ao mapa pelo JS (geom) -->
     <svg id="boatLayer" class="boat-layer" viewBox="0 0 1000 4810" aria-hidden="true"><g id="boat"><use href="#boatShape"/></g><g id="gulls" pointer-events="none"></g></svg>
-    <footer><span>© 2026 Nome da empresa</span><span>CNPJ · Cadastur</span></footer>
+    <footer><span data-i18n="foot.name">© 2026 Nome da empresa</span><span>CNPJ · Cadastur</span></footer>
   </div>
 </div>
 
 <!-- visualizador de fotos em tela cheia -->
-<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Fotos da ilha" aria-hidden="true">
-  <button class="lb-x" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <button class="lb-prev" aria-label="Foto anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Fotos da ilha" data-i18n-attr="aria-label:lb" aria-hidden="true">
+  <button class="lb-x" aria-label="Fechar" data-i18n-attr="aria-label:lb.close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button class="lb-prev" aria-label="Foto anterior" data-i18n-attr="aria-label:lb.prev"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <figure><img alt=""><figcaption><b></b><span></span></figcaption></figure>
-  <button class="lb-next" aria-label="Próxima foto"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button class="lb-next" aria-label="Próxima foto" data-i18n-attr="aria-label:lb.next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
 </div>
 
+<script src="js/idioma.js"></script>
 <script src="js/golfinhos.js"></script>
 <script src="js/gaivotas.js"></script>
 <script src="js/caranguejos.js"></script>
@@ -506,11 +516,15 @@ const sc=document.getElementById('scr'), sea=document.getElementById('sea'),
 const WHATSAPP_NUMERO='';
 const fab=document.getElementById('fab');
 function linkWhats(msg){ return 'https://wa.me/'+WHATSAPP_NUMERO+'?text='+encodeURIComponent(msg); }
-document.querySelectorAll('.btn, #fab').forEach(a=>a.href=linkWhats('Olá! Quero reservar um passeio de barco. Data: __ Número de pessoas: __'));
-document.querySelectorAll('.card').forEach(c=>{
-  const nome=c.querySelector('.card-head .nm').textContent;
-  c.querySelector('.go').href=linkWhats('Olá! Quero reservar o passeio para a '+nome+'. Data: __ Número de pessoas: __');
-});
+/* a mensagem pronta segue o idioma escolhido (js/idioma.js) */
+function setWhats(){
+  document.querySelectorAll('.btn, #fab').forEach(a=>a.href=linkWhats(Idioma.t('wa')));
+  document.querySelectorAll('.card').forEach(c=>{
+    const nome=c.querySelector('.card-head .nm').textContent;
+    c.querySelector('.go').href=linkWhats(Idioma.t('waIsle',{nome}));
+  });
+}
+setWhats(); document.addEventListener('langchange',setWhats);
 
 /* mapa do tesouro: ilha e ondas a tinta, um X no botão e a rota tracejada que sai do topo,
    desce pela margem ao lado da foto, cruza o card e termina no X. A rota é refeita quando o card muda de tamanho. */
@@ -785,6 +799,7 @@ function layoutCards(){
 }
 function relayout(){layoutCards();up();}
 relayout(); addEventListener('resize',relayout);
+document.addEventListener('langchange',relayout);   /* textos em outro idioma mudam a altura dos cards */
 document.fonts&&document.fonts.ready.then(relayout);
 sc.addEventListener('scroll',up,{passive:true});
 
@@ -840,7 +855,9 @@ sc.addEventListener('scroll',up,{passive:true});
     const dots=document.createElement('div'); dots.className='dots';
     const g={el,imgs,title,i:0,hover:false,last:0,dots:[]};
     imgs.forEach((im,n)=>{
-      const b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label',`Foto ${n+1} de ${imgs.length}`);
+      const b=document.createElement('button'); b.type='button';
+      const label=()=>b.setAttribute('aria-label',Idioma.t('photoN',{n:n+1,m:imgs.length}));
+      label(); document.addEventListener('langchange',label);
       b.addEventListener('click',e=>{e.stopPropagation(); show(g,n);});
       dots.appendChild(b); g.dots.push(b);
     });

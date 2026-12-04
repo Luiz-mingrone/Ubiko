@@ -1,0 +1,93 @@
+/* Português / inglês.
+   - O texto em português fica no próprio HTML; aqui só está o inglês.
+   - Elementos traduzidos: data-i18n="chave" (troca o conteúdo, aceita <br> e <span>)
+     e data-i18n-attr="atributo:chave;outro:chave" (alt, aria-label, title).
+   - Textos montados pelo JS (mensagens do WhatsApp, rótulos das bolinhas) ficam em JS_TXT, nos dois idiomas.
+   - Escolha: ?lang=en no endereço > escolha salva no navegador > português.
+   - Ao trocar, dispara o evento "langchange" no document. */
+(function(){
+  const EN={
+    'doc.title':'Ubiko · Boat tours in Cananéia',
+    'hero.tag':'your photo here',
+    'hero.logo':'YOUR LOGO',
+    'hero.h1':'Cananéia<br><span>from the sea.</span>',
+    'hero.p':'Boat tours to the islands.',
+    'btn.book':'Book on WhatsApp →',
+    'hero.hint':'scroll to sail<br>↓',
+    'intro.eyebrow':'The route',
+    'intro.h3':'Three islands,<br>one journey.',
+    'card.go':'I want this tour',
+    'c1.p':'Trails, a waterfall and Marujá beach. Sample text.',
+    'c1.chip2':'departs 9am','c1.chip3':'lunch included',
+    'c1.gal':'See photos: Ilha do Cardoso',
+    'c1.a1':'Marujá beach','c1.a2':'Waterfall on the trail','c1.a3':'Mangroves and channels',
+    'c2.p':'Lighthouse, open sea and dolphins along the way. Sample text.',
+    'c2.chip2':'departs 8am',
+    'c2.gal':'See photos: Ilha do Bom Abrigo',
+    'c2.a1':'Bom Abrigo lighthouse','c2.a2':'Dolphins along the way','c2.a3':'The island’s beach',
+    'c3.p':'Boqueirão Sul, where the river meets the sea. Sample text.',
+    'c3.chip2':'sunset',
+    'c3.gal':'See photos: Ilha Comprida',
+    'c3.a2':'Sunset','c3.a3':'Dunes',   /* "Boqueirão Sul" é nome próprio: igual nos dois idiomas */
+    'dock.eyebrow':'End of the route',
+    'dock.h3':'Ready to<br>come aboard?',
+    'dock.p':'Send us a message with the date and the number of people. We’ll reply with times and prices.',
+    'info.board':'<b>Boarding</b>Cananéia pier (example)',
+    'info.hours':'<b>Hours</b>Every day, 8am to 5pm',
+    'foot.name':'© 2026 Company name',
+    'fab':'Book on WhatsApp',
+    'lb':'Island photos','lb.close':'Close','lb.prev':'Previous photo','lb.next':'Next photo',
+    'lang':'Language'
+  };
+  const JS_TXT={
+    pt:{wa:'Olá! Quero reservar um passeio de barco. Data: __ Número de pessoas: __',
+        waIsle:'Olá! Quero reservar o passeio para a {nome}. Data: __ Número de pessoas: __',
+        photoN:'Foto {n} de {m}'},
+    en:{wa:'Hi! I’d like to book a boat tour. Date: __ Number of people: __',
+        waIsle:'Hi! I’d like to book the tour to {nome}. Date: __ Number of people: __',
+        photoN:'Photo {n} of {m}'}
+  };
+  const KEY='ubiko-lang';
+  const PT={}, PT_ATTR=new Map();
+  let lang='pt';
+
+  /* guarda o português que está no HTML, para poder voltar a ele */
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ PT[el.dataset.i18n]=el.innerHTML; });
+  document.querySelectorAll('[data-i18n-attr]').forEach(el=>{
+    PT_ATTR.set(el,el.dataset.i18nAttr.split(';').map(p=>{ const [a,k]=p.split(':'); return [a,k,el.getAttribute(a)]; }));
+  });
+  PT['doc.title']=document.title;
+
+  function apply(){
+    const en=lang==='en';
+    document.documentElement.lang=en?'en':'pt-BR';
+    document.title=en?EN['doc.title']:PT['doc.title'];
+    document.querySelectorAll('[data-i18n]').forEach(el=>{
+      const k=el.dataset.i18n, v=en&&k in EN?EN[k]:PT[k];
+      if(el.innerHTML!==v) el.innerHTML=v;
+    });
+    PT_ATTR.forEach((list,el)=>list.forEach(([a,k,pt])=>el.setAttribute(a,en&&k in EN?EN[k]:pt)));
+    document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
+    document.dispatchEvent(new CustomEvent('langchange',{detail:{lang}}));
+  }
+  function set(l){
+    l=l==='en'?'en':'pt';
+    if(l===lang&&document.documentElement.dataset.langReady) return;
+    lang=l; document.documentElement.dataset.langReady='1';
+    try{ localStorage.setItem(KEY,lang); }catch(e){}
+    apply();
+  }
+  function t(key,vars){
+    let s=JS_TXT[lang][key]||JS_TXT.pt[key]||'';
+    for(const k in vars||{}) s=s.replace('{'+k+'}',vars[k]);
+    return s;
+  }
+
+  document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>set(b.dataset.lang)));
+  let start=new URLSearchParams(location.search).get('lang');
+  if(!start){ try{ start=localStorage.getItem(KEY); }catch(e){} }
+  lang=start==='en'?'en':'pt';
+  document.documentElement.dataset.langReady='1';
+  apply();
+  window.Idioma={get lang(){return lang},set,t};
+})();
