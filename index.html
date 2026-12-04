@@ -24,7 +24,9 @@
 
   .frame{position:relative;max-width:980px;margin:0 auto 40px;padding:0 10px}
   .screen{position:relative;height:640px;overflow-y:auto;border-radius:18px;box-shadow:0 24px 60px rgba(21,30,63,.35);background:var(--navy)}
-  .screen::-webkit-scrollbar{width:8px}.screen::-webkit-scrollbar-thumb{background:rgba(85,221,224,.4);border-radius:8px}
+  /* sem barra de rolagem visível (a rolagem continua funcionando) */
+  html,body,.screen{scrollbar-width:none;-ms-overflow-style:none}
+  html::-webkit-scrollbar,body::-webkit-scrollbar,.screen::-webkit-scrollbar{display:none;width:0;height:0}
 
   /* ---- temas ---- */
   .screen[data-theme=night]{
