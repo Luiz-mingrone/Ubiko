@@ -1,0 +1,36 @@
+/* Teste dos caranguejos na areia. Rode na página carregando este arquivo.
+   Resultado em window.__crabs = {pass, fails, moved, walkedSideways}. */
+(async function(){
+  const fails=[], wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const sc=document.getElementById('scr');
+  sc.scrollTop=sc.scrollHeight; if(window.up) up(); await wait(600);
+  const K=window.Caranguejos;
+  if(!K){ window.__crabs={pass:false,fails:['window.Caranguejos missing']}; return; }
+  const crabs=K.crabs;
+  if(crabs.length!==5) fails.push('expected 5 crabs, found '+crabs.length);
+  const start=crabs.map(c=>[c.x,c.y]);
+  let overlap=0, outside=0, sideways=0, steps=0;
+  for(let i=0;i<40;i++){
+    await wait(100);
+    const obs=K.obstacles().filter(o=>!o.boat), b=K.box.getBoundingClientRect();
+    crabs.forEach(c=>{
+      if(c.x<0) return;
+      const r=c.el.getBoundingClientRect(), cx=(r.left+r.right)/2-b.left, cy=(r.top+r.bottom)/2-b.top;
+      /* o texto (com folga) nunca fica sob o corpo do caranguejo */
+      if(obs.some(o=>cx>o.x0+6&&cx<o.x1-6&&cy>o.y0+6&&cy<o.y1-6)) overlap++;
+      if(cx<0||cx>b.width||cy<0||cy>b.height) outside++;
+      if(c.state==='walk'){ steps++;
+        /* anda de lado: direção do movimento quase na horizontal do corpo */
+        const head=Math.atan2(c.ty-c.y,c.tx-c.x)*180/Math.PI, d=Math.abs(((head-c.rot)%180+270)%180-90);
+        if(d<35) sideways++;
+      }
+    });
+  }
+  const moved=crabs.filter((c,i)=>Math.hypot(c.x-start[i][0],c.y-start[i][1])>5).length;
+  if(moved<3) fails.push('only '+moved+' crabs moved in 4s');
+  if(overlap) fails.push('crab over text '+overlap);
+  if(outside) fails.push('crab outside sand '+outside);
+  if(steps&&sideways/steps<.95) fails.push('not walking sideways '+sideways+'/'+steps);
+  if(document.documentElement.scrollWidth>innerWidth||sc.scrollWidth>sc.clientWidth) fails.push('hscroll');
+  window.__crabs={pass:fails.length===0,fails,moved,walkedSideways:sideways+'/'+steps};
+})();

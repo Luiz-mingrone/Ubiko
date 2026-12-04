@@ -4,8 +4,8 @@
     {
       "name": "esbocos",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "5517", "--bind", "127.0.0.1"],
-      "port": 5517
+      "runtimeArgs": ["-m", "http.server", "5518", "--bind", "127.0.0.1"],
+      "port": 5518
     }
   ]
 }
