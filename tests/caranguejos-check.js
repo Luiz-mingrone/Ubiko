@@ -31,6 +31,20 @@
   if(overlap) fails.push('crab over text '+overlap);
   if(outside) fails.push('crab outside sand '+outside);
   if(steps&&sideways/steps<.95) fails.push('not walking sideways '+sideways+'/'+steps);
+  /* camadas: nada da página (faixa de areia, blocos) pode ficar por cima de um caranguejo,
+     nem na beira da areia, onde a faixa .shore se sobrepõe */
+  const shore=document.querySelector('.shore'), b=K.box.getBoundingClientRect(), probe=crabs[0];
+  const old=[probe.x,probe.y,probe.state]; probe.state='pause'; probe.t=99;
+  shore.style.pointerEvents='auto'; probe.el.style.pointerEvents='auto';
+  let covered=0;
+  for(const [fx,fy] of [[.3,0],[.5,0],[.7,0],[.5,.5]]){
+    probe.x=b.width*fx; probe.y=probe.r+8+(b.height-2*probe.r-16)*fy;
+    probe.el.style.transform=`translate(${probe.x-probe.w/2}px,${probe.y-probe.h/2}px) rotate(${probe.rot}deg)`;
+    const r=probe.el.getBoundingClientRect(), hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);
+    if(!probe.el.contains(hit)) covered++;
+  }
+  shore.style.pointerEvents=''; probe.el.style.pointerEvents=''; [probe.x,probe.y]=old; probe.state='pause'; probe.t=.5;
+  if(covered) fails.push('crab covered by another layer at '+covered+' spots');
   if(document.documentElement.scrollWidth>innerWidth||sc.scrollWidth>sc.clientWidth) fails.push('hscroll');
   window.__crabs={pass:fails.length===0,fails,moved,walkedSideways:sideways+'/'+steps};
 })();

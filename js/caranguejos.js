@@ -29,7 +29,7 @@
   </svg>`;
 
   const CSS=`
-  .crabs{position:absolute;left:0;right:0;top:calc(var(--shore,60px)*-.4);bottom:0;overflow:hidden;pointer-events:none;z-index:0}
+  .crabs{position:absolute;left:0;right:0;top:calc(var(--shore,60px)*-.4);bottom:0;overflow:hidden;pointer-events:none;z-index:1}   /* acima da faixa de areia (.shore), que é posicionada e vem depois no HTML */
   .crab{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform}
   .crab svg{display:block;width:100%;height:auto;overflow:visible}
   .crab .la,.crab .lb{transform-origin:0 0}
