@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ubiko · Passeios de barco em Cananéia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
 <style>
   :root{
     --navy:#151E3F; --cream:#F2E1BB; --wine:#220C10; --ocean:#154566; --aqua:#55DDE0;
@@ -266,6 +266,31 @@
   }
   @media (prefers-reduced-motion:reduce){ .sea .card,.isle-roll{transition:none} }
 
+  /* ---- estilo "mapa do tesouro" (opção B de esbocos/card-mapa-opcoes.html) ----
+     título em letra de mapa antigo, rota tracejada que termina num X no botão,
+     ilha e ondas desenhadas a tinta, etiquetas tracejadas. Os desenhos são postos pelo JS (mapaTesouro). */
+  .sea .card{background-image:none}
+  .sea .card>*{position:relative;z-index:1}
+  .sea .card .map-deco{position:absolute;pointer-events:none;z-index:0}
+  .sea .card .map-route{left:0;top:0;width:100%;height:100%;overflow:visible}
+  .sea .card .map-route path{fill:none;stroke:#8E2F22;stroke-width:1.6;stroke-dasharray:5 5;opacity:.45}
+  .sea .card .map-isle{right:-6px;bottom:-4px;width:clamp(110px,9vw,150px);opacity:.4}
+  .sea .card .map-waves{right:0;bottom:100%;margin-bottom:2px;width:clamp(56px,4.6vw,80px);opacity:.3}
+  .card-head .nm,.isle-roll .nm{font-family:"IM Fell English",Georgia,serif;font-weight:400;letter-spacing:0;color:#2a1410}
+  .card-head .nm{font-size:clamp(28px,2.4vw,42px)}
+  .isle-roll .nm{font-size:clamp(19px,1.6vw,28px)}
+  .card-head .co,.isle-roll .co{font-family:"IM Fell English",Georgia,serif;font-style:italic;font-size:clamp(14px,1.1vw,18px);color:#6b3b26;opacity:1}
+  .sea .card p{color:#4a3028}
+  .sea .card .gallery{border:1.5px solid #2a1410;padding:4px;background:#F2E1BB;border-radius:0}
+  .sea .card .gallery img{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)}
+  .sea .card .chips span{background:none;color:#6b3b26;border:1.5px dashed #6b3b26;border-radius:3px}
+  .sea .card .go{color:#8E2F22;display:inline-flex;align-items:center;gap:.5em}
+  .sea .card .go .x{width:1em;height:1em;flex:none}
+  @media (max-width:819px){
+    .sea .card .map-waves{display:none}
+    .isle-roll .nm{font-size:17px}
+  }
+
   /* ---- fotos no card: passam sozinhas, clique abre em tela cheia ---- */
   .card:not(.show){pointer-events:none}
   .gallery{position:relative;aspect-ratio:16/9;max-height:34vh;width:100%;border-radius:14px;overflow:hidden;cursor:zoom-in;
@@ -482,6 +507,42 @@ document.querySelectorAll('.card').forEach(c=>{
   const nome=c.querySelector('.card-head .nm').textContent;
   c.querySelector('.go').href=linkWhats('Olá! Quero reservar o passeio para a '+nome+'. Data: __ Número de pessoas: __');
 });
+
+/* mapa do tesouro: ilha e ondas a tinta, um X no botão e a rota tracejada que sai do topo,
+   desce pela margem ao lado da foto, cruza o card e termina no X. A rota é refeita quando o card muda de tamanho. */
+(function mapaTesouro(){
+  const NS='http://www.w3.org/2000/svg';
+  const ISLE='<g fill="none" stroke="#2a1410" stroke-width="1.3" stroke-linecap="round"><path d="M30,70 C22,52 40,34 62,38 C74,22 104,24 112,42 C130,44 138,64 124,76 C116,92 86,94 72,86 C56,96 34,88 30,70Z"/><path d="M24,74 C14,54 34,26 62,30 M118,36 C138,40 146,64 132,82" stroke-dasharray="2 4" opacity=".7"/><path d="M60,58 l6,-10 l6,10 M70,62 l7,-12 l7,12" stroke-width="1"/></g>';
+  const WAVES='<g fill="none" stroke="#2a1410" stroke-width="1.2" stroke-linecap="round"><path d="M2,10 q6,-6 12,0 t12,0"/><path d="M40,24 q6,-6 12,0 t12,0"/><path d="M10,34 q6,-6 12,0 t12,0"/></g>';
+  const svg=(cls,vb,inner)=>{ const s=document.createElementNS(NS,'svg'); s.setAttribute('class','map-deco '+cls); if(vb) s.setAttribute('viewBox',vb); s.setAttribute('aria-hidden','true'); s.innerHTML=inner; return s; };
+  document.querySelectorAll('.sea .card').forEach(c=>{
+    const route=svg('map-route','','<path/>');
+    c.prepend(route, svg('map-isle','0 0 150 110',ISLE));
+    c.querySelector('.card-head').prepend(svg('map-waves','0 0 110 40',WAVES));   /* logo acima das coordenadas */
+    const go=c.querySelector('.go');
+    go.insertAdjacentHTML('afterbegin','<svg class="x" viewBox="0 0 16 16" aria-hidden="true"><path d="M3,3 L13,13 M13,3 L3,13" stroke="#8E2F22" stroke-width="2.6" stroke-linecap="round"/></svg>');
+    /* a rota só passa pelas margens e pelo vão entre a foto e o texto: nunca risca o texto */
+    const draw=()=>{
+      const W=c.clientWidth, H=c.clientHeight, g=c.querySelector('.gallery'), x=go.querySelector('.x'), head=c.querySelector('.card-head'), p=c.querySelector('p');
+      if(!W||!H) return;
+      const cr=c.getBoundingClientRect(), xr=x.getBoundingClientRect();
+      const m=Math.max(9,g.offsetLeft*.45), R=W-m;                  /* meio das margens esquerda e direita */
+      const y0=head.offsetTop+head.offsetHeight*.55;
+      const gb=g.offsetTop+g.offsetHeight, yg=(gb+p.offsetTop)/2;     /* vão entre a foto e o texto */
+      const yb=(go.offsetTop+go.offsetHeight+H)/2;                    /* margem de baixo */
+      const ex=xr.left-cr.left+xr.width/2, ey=xr.bottom-cr.top+2;     /* chega no X por baixo */
+      const r=Math.min(26,(yg-y0)/3);
+      route.setAttribute('viewBox',`0 0 ${W} ${H}`);
+      route.firstChild.setAttribute('d',
+        `M${m},${y0} C${m-4},${y0+(yg-y0)*.35} ${m+4},${y0+(yg-y0)*.65} ${m},${yg-r} Q${m},${yg} ${m+r},${yg}`+
+        ` C${W*.4},${yg-3} ${W*.6},${yg+3} ${R-r},${yg} Q${R},${yg} ${R},${yg+r}`+
+        ` C${R+4},${yg+(yb-yg)*.4} ${R-4},${yg+(yb-yg)*.7} ${R},${yb-r} Q${R},${yb} ${R-r},${yb}`+
+        ` C${(R+ex)*.5},${yb+3} ${ex+30},${yb-2} ${ex+12},${yb} Q${ex},${yb} ${ex},${ey}`);
+    };
+    new ResizeObserver(draw).observe(c);
+    document.fonts&&document.fonts.ready.then(draw);
+  });
+})();
 document.querySelectorAll('.btn, #fab, .card .go').forEach(a=>{ a.target='_blank'; a.rel='noopener'; });
 
 /* nome da ilha em branco, mostrado no lugar do card enquanto ele está fechado */

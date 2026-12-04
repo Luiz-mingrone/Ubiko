@@ -49,7 +49,7 @@
   }
   /* card fechado fica escondido de vez quando termina de fechar (o Chrome pode perder o recorte por alguns quadros;
      com visibility:hidden não sobra nada para piscar) */
-  sc.scrollTop=0; up(); await wait(700);
+  sc.scrollTop=0; up(); await wait(1000);   /* 0,5s de animação + o atraso do primeiro quadro (chegou a ~700ms no celular) */
   cards.forEach((c,i)=>{ if(getComputedStyle(c).visibility!=='hidden') fails.push('closed card '+(i+1)+' still visible after closing'); });
   /* Review Focus 3: card fechado não recebe clique */
   cards.forEach((c,i)=>{ if(getComputedStyle(c).pointerEvents!=='none') fails.push('closed card '+(i+1)+' clickable'); });

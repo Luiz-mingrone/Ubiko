@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Card das ilhas · opções de mapa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#151E3F;--cream:#F2E1BB;--wine:#220C10;--ocean:#154566;--aqua:#55DDE0}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Sora,system-ui,sans-serif;color:var(--cream);
+       background:radial-gradient(ellipse at 30% 20%,#1d4a6b 0%,#154566 35%,#151E3F 100%) fixed}
+  header{max-width:1100px;margin:0 auto;padding:40px 24px 8px}
+  header h1{margin:0 0 6px;font-size:26px;font-weight:700}
+  header p{margin:0;opacity:.75;font-weight:300;max-width:680px;line-height:1.5}
+  .grid{max-width:1100px;margin:0 auto;padding:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:48px 40px}
+  .opt>h2{margin:0 0 4px;font-size:15px;font-weight:700;color:var(--aqua);letter-spacing:.04em}
+  .opt>small{display:block;margin:0 0 16px;opacity:.7;font-weight:300;font-size:13px;line-height:1.45;min-height:38px}
+
+  /* ---------- base comum (igual ao card de hoje) ---------- */
+  .card{position:relative;background:#F2E1BB;color:#220C10;padding:30px 32px;border-radius:4px;box-shadow:0 18px 40px rgba(8,14,32,.35);overflow:hidden}
+  .card>*{position:relative;z-index:1}
+  .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 16px}
+  .nm{font-weight:700;letter-spacing:-.015em;color:#151E3F;font-size:28px;line-height:1.1}
+  .co{font-size:12px;color:#154566;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.85}
+  .gallery{position:relative;aspect-ratio:16/9;border-radius:3px;overflow:hidden;margin-bottom:14px}
+  .gallery img{width:100%;height:100%;object-fit:cover;display:block}
+  .card p{margin:0 0 16px;font-size:15px;line-height:1.55;color:#5a3f3a;font-weight:300}
+  .chips span{display:inline-block;font-size:12.5px;font-weight:600;background:#151E3F;color:#F2E1BB;border-radius:999px;padding:5px 12px;margin:0 4px 6px 0}
+  .go{display:inline-block;margin-top:6px;font-size:15px;font-weight:700;color:#154566}
+  .deco{position:absolute;pointer-events:none;z-index:0}
+
+  /* ---------- A · Carta náutica ---------- */
+  .A .card{padding:40px 42px}
+  /* moldura com graduação alternada (como a borda das cartas náuticas) */
+  .A .card::before{content:"";position:absolute;inset:12px;z-index:0;border:1px solid rgba(21,69,102,.7);
+    background:
+      repeating-linear-gradient(90deg,rgba(21,69,102,.75) 0 18px,transparent 18px 36px) top/100% 5px no-repeat,
+      repeating-linear-gradient(90deg,rgba(21,69,102,.75) 0 18px,transparent 18px 36px) bottom/100% 5px no-repeat,
+      repeating-linear-gradient(0deg,rgba(21,69,102,.75) 0 18px,transparent 18px 36px) left/5px 100% no-repeat,
+      repeating-linear-gradient(0deg,rgba(21,69,102,.75) 0 18px,transparent 18px 36px) right/5px 100% no-repeat}
+  .A .card::after{content:"";position:absolute;inset:19px;z-index:0;border:1px solid rgba(21,69,102,.45)}
+  /* quadrícula de latitude/longitude bem leve */
+  .A .grid-lines{inset:19px;background:
+      linear-gradient(rgba(21,69,102,.07) 1px,transparent 1px) 0 0/100% 25%,
+      linear-gradient(90deg,rgba(21,69,102,.07) 1px,transparent 1px) 0 0/25% 100%}
+  .A .rose{right:22px;top:58px;width:150px;opacity:.13}
+  .A .nm{font-size:27px}
+  .A .co{position:absolute;left:auto;right:30px;top:21px;font-size:10px;letter-spacing:.08em;background:#F2E1BB;padding:0 6px;opacity:1}
+  .A .gallery{outline:1px solid rgba(21,69,102,.5);outline-offset:3px}
+
+  /* ---------- B · Mapa do tesouro ---------- */
+  .B .card{background:#F0DBAE}
+  .B .nm{font-family:"IM Fell English",serif;font-weight:400;font-size:34px;letter-spacing:0;color:#2a1410}
+  .B .co{font-family:"IM Fell English",serif;font-style:italic;font-size:14px;color:#6b3b26}
+  .B .card p{font-family:Sora;color:#4a3028}
+  .B .gallery{border:1.5px solid #2a1410;padding:4px;background:#F0DBAE;border-radius:0}
+  .B .chips span{background:none;color:#6b3b26;border:1.5px dashed #6b3b26;border-radius:3px;font-weight:600}
+  .B .go{color:#8E2F22;display:inline-flex;align-items:center;gap:8px}
+  .B .go svg{width:16px;height:16px}
+  .B .route{left:0;top:0;width:100%;height:100%}
+  .B .isle{right:-6px;bottom:-4px;width:140px;opacity:.4}
+  .B .waves{right:24px;top:18px;width:90px;opacity:.3}
+  .B .card-head{padding-right:60px}
+
+  /* ---------- C · Pergaminho dobrado ---------- */
+  .C .card{background:
+      radial-gradient(ellipse at 18% 22%,rgba(150,95,40,.16),transparent 38%),
+      radial-gradient(ellipse at 85% 78%,rgba(150,95,40,.18),transparent 34%),
+      radial-gradient(ellipse at 70% 15%,rgba(255,248,225,.5),transparent 40%),
+      linear-gradient(160deg,#F3DFB2,#E6C88E);
+    box-shadow:inset 0 0 50px rgba(110,62,20,.38),inset 0 0 6px rgba(110,62,20,.45),0 18px 40px rgba(8,14,32,.35)}
+  /* vincos da dobra: 1 vertical e 2 horizontais, cada um com lado claro e lado escuro */
+  .C .folds{inset:0;background:
+      linear-gradient(90deg,transparent calc(50% - 1px),rgba(110,62,20,.22) calc(50% - 1px),rgba(110,62,20,.22) 50%,rgba(255,250,230,.55) 50%,rgba(255,250,230,.55) calc(50% + 1px),transparent calc(50% + 1px)),
+      linear-gradient(transparent calc(33.3% - 1px),rgba(110,62,20,.2) calc(33.3% - 1px),rgba(110,62,20,.2) 33.3%,rgba(255,250,230,.5) 33.3%,rgba(255,250,230,.5) calc(33.3% + 1px),transparent calc(33.3% + 1px)),
+      linear-gradient(transparent calc(66.6% - 1px),rgba(110,62,20,.2) calc(66.6% - 1px),rgba(110,62,20,.2) 66.6%,rgba(255,250,230,.5) 66.6%,rgba(255,250,230,.5) calc(66.6% + 1px),transparent calc(66.6% + 1px))}
+  .C .nm{font-family:Fraunces,serif;font-weight:700;font-size:31px;color:#3a2010;letter-spacing:-.01em}
+  .C .co{font-family:Fraunces,serif;font-size:13px;color:#6b4326}
+  .C .card p{color:#4b3020}
+  .C .gallery{border-radius:2px;box-shadow:0 0 0 1px rgba(80,45,15,.35)}
+  .C .gallery img{filter:sepia(.18) saturate(.92)}
+  .C .chips span{background:#3a2010;color:#F3DFB2}
+  .C .go{color:#7a2e1d}
+
+  /* ---------- D · Carimbos e selo ---------- */
+  .D .card{padding-top:34px}
+  .D .lat{inset:0;background:repeating-linear-gradient(0deg,transparent 0 46px,rgba(21,69,102,.09) 46px 47px)}
+  .D .seal{right:22px;top:20px;width:66px;z-index:2}
+  .D .card-head{padding-right:76px;flex-direction:column;align-items:flex-start;gap:4px}
+  .D .co::before{content:"⌖ ";font-size:13px}
+  .D .gallery{overflow:visible;border-radius:0}
+  .D .gallery img{border-radius:0}
+  /* marcas de corte nos cantos da foto */
+  .D .gallery::before,.D .gallery::after{content:"";position:absolute;width:18px;height:18px;border:2px solid #220C10;pointer-events:none}
+  .D .gallery::before{left:-7px;top:-7px;border-right:0;border-bottom:0}
+  .D .gallery::after{right:-7px;bottom:-7px;border-left:0;border-top:0}
+  .D .xmark{right:18px;bottom:16px;width:30px;z-index:2}
+  .D .chips span{background:none;color:#8E2F22;border:1.5px solid #8E2F22;border-radius:2px;text-transform:uppercase;letter-spacing:.08em;font-size:11px;padding:4px 9px;transform:rotate(-2deg)}
+  .D .chips span:nth-child(2){transform:rotate(1.5deg)}
+  .D .chips span:nth-child(3){transform:rotate(-1deg)}
+  .D .go{border-bottom:2px solid #154566;padding-bottom:2px}
+
+  footer{max-width:1100px;margin:0 auto;padding:8px 24px 48px;opacity:.6;font-size:12px;font-weight:300}
+</style>
+</head>
+<body>
+<header>
+  <h1>Card das ilhas: 4 caminhos para parecer mapa de pirata</h1>
+  <p>Todos mantêm o que você já aprovou: só papel, sem bastões, bordas retas, a mesma animação de desenrolar e as cores do site. Muda o quanto cada um "fala" de mapa, do mais sóbrio (A) ao mais temático (B).</p>
+</header>
+
+<div class="grid">
+  <section class="opt A">
+    <h2>A · Carta náutica</h2>
+    <small>Moldura com graduação alternada, como nas cartas de navegação, quadrícula de latitude e rosa dos ventos de fundo. A coordenada vai na moldura. O mais sóbrio e profissional.</small>
+    <div class="card">
+      <div class="deco grid-lines"></div>
+      <svg class="deco rose" viewBox="-50 -50 100 100"><g fill="#151E3F"><circle r="44" fill="none" stroke="#151E3F" stroke-width="1"/><circle r="38" fill="none" stroke="#151E3F" stroke-width=".6"/>
+        <path d="M0,-48 L6,-6 L0,0Z"/><path d="M0,-48 L-6,-6 L0,0Z" opacity=".45"/><path d="M48,0 L6,6 L0,0Z"/><path d="M48,0 L6,-6 L0,0Z" opacity=".45"/>
+        <path d="M0,48 L-6,6 L0,0Z"/><path d="M0,48 L6,6 L0,0Z" opacity=".45"/><path d="M-48,0 L-6,-6 L0,0Z"/><path d="M-48,0 L-6,6 L0,0Z" opacity=".45"/>
+        <g transform="rotate(45)"><path d="M0,-30 L4,-4 L0,0Z"/><path d="M0,-30 L-4,-4 L0,0Z" opacity=".45"/><path d="M30,0 L4,4 L0,0Z"/><path d="M30,0 L4,-4 L0,0Z" opacity=".45"/><path d="M0,30 L-4,4 L0,0Z"/><path d="M0,30 L4,4 L0,0Z" opacity=".45"/><path d="M-30,0 L-4,-4 L0,0Z"/><path d="M-30,0 L-4,4 L0,0Z" opacity=".45"/></g></g></svg>
+      <div class="card-head"><span class="nm">Ilha do Cardoso</span><span class="co">25°08′S 47°58′W</span></div>
+      <div class="gallery"><img src="../img/ilhas/cardoso-1.svg" alt=""></div>
+      <p>Trilhas, cachoeira e a praia do Marujá. Texto de exemplo.</p>
+      <div class="chips"><span>6h</span><span>saída 9h</span><span>almoço incluso</span></div>
+      <a class="go">Quero esse passeio</a>
+    </div>
+  </section>
+
+  <section class="opt B">
+    <h2>B · Mapa do tesouro</h2>
+    <small>Título em letra de mapa antigo, uma rota tracejada que atravessa o card e termina num X no botão, silhueta de ilha e ondas desenhadas a tinta. O mais "pirata".</small>
+    <div class="card">
+      <svg class="deco isle" viewBox="0 0 150 110"><g fill="none" stroke="#2a1410" stroke-width="1.3" stroke-linecap="round"><path d="M30,70 C22,52 40,34 62,38 C74,22 104,24 112,42 C130,44 138,64 124,76 C116,92 86,94 72,86 C56,96 34,88 30,70Z"/><path d="M24,74 C14,54 34,26 62,30 M118,36 C138,40 146,64 132,82" stroke-dasharray="2 4" opacity=".7"/><path d="M60,58 l6,-10 l6,10 M70,62 l7,-12 l7,12" stroke-width="1"/></g></svg>
+      <svg class="deco waves" viewBox="0 0 110 40"><g fill="none" stroke="#2a1410" stroke-width="1.2" stroke-linecap="round"><path d="M2,10 q6,-6 12,0 t12,0"/><path d="M40,24 q6,-6 12,0 t12,0"/><path d="M10,34 q6,-6 12,0 t12,0"/></g></svg>
+      <svg class="deco route" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M3,14 C1,40 2,60 4,62 S96,58 97,72 S60,86 9,93.5" fill="none" stroke="#8E2F22" stroke-width=".5" stroke-dasharray="1.6 1.6" vector-effect="non-scaling-stroke" style="stroke-width:1.6;opacity:.45"/></svg>
+      <div class="card-head"><span class="nm">Ilha do Cardoso</span><span class="co">25°08′S 47°58′W</span></div>
+      <div class="gallery"><img src="../img/ilhas/cardoso-1.svg" alt=""></div>
+      <p>Trilhas, cachoeira e a praia do Marujá. Texto de exemplo.</p>
+      <div class="chips"><span>6h</span><span>saída 9h</span><span>almoço incluso</span></div>
+      <a class="go"><svg viewBox="0 0 16 16"><path d="M3,3 L13,13 M13,3 L3,13" stroke="#8E2F22" stroke-width="2.6" stroke-linecap="round"/></svg>Quero esse passeio</a>
+    </div>
+  </section>
+
+  <section class="opt C">
+    <h2>C · Pergaminho dobrado</h2>
+    <small>Papel mais quente, com manchas suaves, bordas escurecidas e os vincos de um mapa que foi dobrado e guardado. Título em serifa. Cara de objeto antigo, sem exagero.</small>
+    <div class="card">
+      <div class="deco folds"></div>
+      <div class="card-head"><span class="nm">Ilha do Cardoso</span><span class="co">25°08′S 47°58′W</span></div>
+      <div class="gallery"><img src="../img/ilhas/cardoso-1.svg" alt=""></div>
+      <p>Trilhas, cachoeira e a praia do Marujá. Texto de exemplo.</p>
+      <div class="chips"><span>6h</span><span>saída 9h</span><span>almoço incluso</span></div>
+      <a class="go">Quero esse passeio</a>
+    </div>
+  </section>
+
+  <section class="opt D">
+    <h2>D · Carimbos e selo</h2>
+    <small>Mantém o papel limpo de hoje e coloca os detalhes de mapa nos elementos: selo com o número da ilha, marcas de canto na foto, etiquetas como carimbo e um X no canto.</small>
+    <div class="card">
+      <div class="deco lat"></div>
+      <svg class="deco seal" viewBox="0 0 66 66"><circle cx="33" cy="33" r="30" fill="#8E2F22"/><circle cx="33" cy="33" r="24" fill="none" stroke="#F2E1BB" stroke-width="1" opacity=".55" stroke-dasharray="2 2.5"/><text x="33" y="41" text-anchor="middle" font-family="IM Fell English SC,serif" font-size="24" fill="#F2E1BB">I</text></svg>
+      <div class="card-head"><span class="nm">Ilha do Cardoso</span><span class="co">25°08′S 47°58′W</span></div>
+      <div class="gallery"><img src="../img/ilhas/cardoso-1.svg" alt=""></div>
+      <p>Trilhas, cachoeira e a praia do Marujá. Texto de exemplo.</p>
+      <div class="chips"><span>6h</span><span>saída 9h</span><span>almoço incluso</span></div>
+      <a class="go">Quero esse passeio</a>
+      <svg class="deco xmark" viewBox="0 0 30 30"><path d="M5,5 L25,25 M25,5 L5,25" stroke="#8E2F22" stroke-width="4" stroke-linecap="round" opacity=".8"/></svg>
+    </div>
+  </section>
+</div>
+<footer>Dá para misturar: por exemplo, a moldura do A com o título e o X do B.</footer>
+</body>
+</html>
