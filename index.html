@@ -163,8 +163,6 @@
        display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
   .progress{position:absolute;left:24px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:14px;opacity:0;transition:opacity .4s}
   .progress.on{opacity:1}
-  .progress i{display:block;width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(242,225,187,.45);color:rgba(242,225,187,.6);font:700 10px/23px Sora,sans-serif;text-align:center;font-style:normal;transition:all .3s}
-  .progress i.on{background:var(--aqua);border-color:var(--aqua);color:var(--navy)}
 
   /* ---- tela cheia: sem moldura, ocupa a janela inteira como o site real ---- */
   html,body{height:100%;overflow:hidden;background:var(--navy)}
@@ -360,6 +358,35 @@
     .lb .lb-prev{left:calc(50% - 64px)} .lb .lb-next{right:calc(50% - 64px)}
     .lb img{max-height:70vh;width:min(92vw,calc(70vh * 1.6))}
   }
+
+  /* ---- revisão de interface (dez/2026) ---- */
+  /* 1. botão de reserva do card: botão de verdade (44px), na cor principal; o X do mapa fica ao lado, como desenho */
+  .sea .card .go{display:inline-flex;align-items:center;gap:10px;margin-top:4px;text-decoration:none;font-size:clamp(15px,1.1vw,18px)}
+  .sea .card .go .x{width:1.05em;height:1.05em}
+  .sea .card .go span{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;
+                      background:#154566;color:#F2E1BB;font-weight:700;box-shadow:0 2px 0 rgba(21,30,63,.25);transition:background .2s}
+  .sea .card .go span::after{content:"→";margin-left:.5em}
+  .sea .card .go:hover span{background:#0f3550}
+  .sea .card .go:focus-visible{outline:none}
+  .sea .card .go:focus-visible span{outline:3px solid #154566;outline-offset:3px}
+  /* 3. duração e horário de saída, logo abaixo do subtítulo */
+  .sea .card .sub:has(+ .meta){margin-bottom:6px}
+  .sea .card .meta{font:600 clamp(13px,.95vw,15px)/1.3 Sora,sans-serif;color:#154566;margin:0 0 clamp(12px,1vw,18px)}
+  /* 4. tablet em pé: o card não passa de 560px, para as linhas não ficarem longas demais */
+  @media (min-width:600px) and (max-width:819px){
+    .sea .card{left:0;right:0;width:min(560px,calc(100% - 20px));margin:0 auto}
+  }
+  /* 5. marcadores 01/02/03: botões que levam até cada ilha (também pelo teclado) */
+  .progress{pointer-events:none}
+  .progress.on,.progress:focus-within{opacity:1;pointer-events:auto}
+  .progress button{position:relative;display:block;width:26px;height:26px;padding:0;border-radius:50%;background:none;cursor:pointer;
+                   border:1.5px solid rgba(242,225,187,.45);color:rgba(242,225,187,.6);font:700 10px/23px Sora,sans-serif;text-align:center;transition:all .3s}
+  .progress button::before{content:"";position:absolute;inset:-9px}   /* área de toque de 44px */
+  .progress button.on{background:var(--aqua);border-color:var(--aqua);color:var(--navy)}
+  .progress button:hover{border-color:var(--aqua);color:#F2E1BB}
+  .progress button.on:hover{color:var(--navy)}
+  .progress button:focus-visible{outline:2px solid var(--aqua);outline-offset:3px}
+  .sea .card:focus{outline:none}
 </style>
 </head>
 <body>
@@ -410,7 +437,7 @@
 </header>
 
 <div class="frame">
-  <div class="progress" id="prog"><i>01</i><i>02</i><i>03</i></div>
+  <div class="progress" id="prog" role="navigation" aria-label="Ilhas" data-i18n-attr="aria-label:prog"><button type="button" aria-label="Ir para Praia do Pereirinha" data-i18n-attr="aria-label:prog1">01</button><button type="button" aria-label="Ir para Ilha do Bom Abrigo" data-i18n-attr="aria-label:prog2">02</button><button type="button" aria-label="Ir para Marujá" data-i18n-attr="aria-label:prog3">03</button></div>
   <a class="fab" id="fab" data-wa aria-label="Reservar pelo WhatsApp" title="Reservar pelo WhatsApp" data-i18n-attr="aria-label:fab;title:fab">
     <!-- balão de conversa com telefone -->
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.2 7.6c-.3-.6-.6-.6-.9-.6h-.7c-.3 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.7 5.8 5 2.8 1.1 3.4.9 4 .8.6-.1 2-.8 2.3-1.6.3-.8.3-1.5.2-1.6-.1-.2-.3-.2-.7-.4l-2.2-1.1c-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.2Z" fill="currentColor" transform="translate(1.3 1.2) scale(.9)"/></svg>
@@ -469,6 +496,8 @@
       <div class="card" data-y="1420" data-x="180" data-side="right" data-coord="25°04′S 47°55′W">
         <div class="card-head"><span class="nm">Praia do Pereirinha</span><span class="co">25°04′S 47°55′W</span></div>
         <div class="sub" data-i18n="c1.sub">Um encontro com os botos da Ilha do Cardoso</div>
+        <!-- duração e saída: exemplo, trocar pelos dados reais -->
+        <div class="meta" data-i18n="c1.meta">Cerca de 4 h · saída às 9 h (exemplo)</div>
         <div class="gallery" role="button" tabindex="0" aria-label="Ver fotos: Praia do Pereirinha" data-i18n-attr="aria-label:c1.gal"><img src="img/ilhas/cardoso-1.svg" alt="Praia do Pereirinha" class="on"><img src="img/ilhas/cardoso-2.svg" alt="Botos-cinza" data-i18n-attr="alt:c1.a2"><img src="img/ilhas/cardoso-3.svg" alt="Mata da Ilha do Cardoso" data-i18n-attr="alt:c1.a3"><span class="zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span></div>
         <p data-i18n="c1.p">A Praia do Pereirinha é um dos passeios mais conhecidos de Cananéia, famoso pela possibilidade de avistar os <b>Botos-cinza</b>.<br>Além da extensa faixa de areia e águas geralmente tranquilas o local oferece a oportunidade de conhecer de perto a natureza preservada da Ilha do Cardoso.</p>
         <a class="go"><span data-i18n="card.go">Quero esse passeio</span></a>
@@ -476,6 +505,8 @@
       <div class="card" data-y="2620" data-x="820" data-side="left" data-coord="25°07′S 47°52′W">
         <div class="card-head"><span class="nm">Ilha do Bom Abrigo</span><span class="co">25°07′S 47°52′W</span></div>
         <div class="sub" data-i18n="c2.sub">Mar aberto, águas claras e natureza preservada</div>
+        <!-- duração e saída: exemplo, trocar pelos dados reais -->
+        <div class="meta" data-i18n="c2.meta">Cerca de 4 h · saída às 9 h (exemplo)</div>
         <div class="gallery" role="button" tabindex="0" aria-label="Ver fotos: Ilha do Bom Abrigo" data-i18n-attr="aria-label:c2.gal"><img src="img/ilhas/bom-abrigo-1.svg" alt="Farol do Bom Abrigo" data-i18n-attr="alt:c2.a1" class="on"><img src="img/ilhas/bom-abrigo-2.svg" alt="Golfinhos no caminho" data-i18n-attr="alt:c2.a2"><img src="img/ilhas/bom-abrigo-3.svg" alt="Praia da ilha" data-i18n-attr="alt:c2.a3"><span class="zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span></div>
         <p data-i18n="c2.p">Um dos destinos mais especiais do litoral de Cananéia. Sua pequena <b>praia abrigada</b> e as águas que, em dias de boas condições, ficam <b>cristalinas</b> fazem do lugar um cenário perfeito para apreciar a paisagem e relaxar. No alto da ilha, o <b>farol</b> completa o visual e remete à história da navegação na região. A realização do passeio depende das <b>condições do mar</b>.</p>
         <a class="go"><span data-i18n="card.go">Quero esse passeio</span></a>
@@ -484,6 +515,8 @@
       <div class="card" data-y="3820" data-x="180" data-side="right" data-coord="25°16′S 48°00′W" data-art="o">
         <div class="card-head"><span class="nm">Marujá</span><span class="co">25°16′S 48°00′W</span></div>
         <div class="sub" data-i18n="c3.sub">Praia e tradição caiçara</div>
+        <!-- duração e saída: exemplo, trocar pelos dados reais -->
+        <div class="meta" data-i18n="c3.meta">Cerca de 4 h · saída às 9 h (exemplo)</div>
         <div class="gallery" role="button" tabindex="0" aria-label="Ver fotos: Marujá" data-i18n-attr="aria-label:c3.gal"><img src="img/ilhas/ilha-comprida-1.svg" alt="Praia do Marujá" class="on"><img src="img/ilhas/ilha-comprida-2.svg" alt="Manguezal" data-i18n-attr="alt:c3.a2"><img src="img/ilhas/ilha-comprida-3.svg" alt="Trilha na Mata Atlântica" data-i18n-attr="alt:c3.a3"><span class="zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span></div>
         <p data-i18n="c3.p">Localizado ao sul da Ilha do Cardoso, o Marujá é uma <b>comunidade caiçara</b> que conserva o jeito simples de viver à beira-mar. Com belas paisagens de <b>manguezais</b> e <b>Mata Atlântica</b> pelo caminho, aproveite uma <b>praia extensa</b>, <b>trilhas</b> em meio à natureza e a hospitalidade dos moradores locais. É um destino ideal para quem quer fugir da rotina, conhecer um pouco da cultura caiçara e aproveitar um dia sem pressa.</p>
         <a class="go"><span data-i18n="card.go">Quero esse passeio</span></a>
@@ -884,6 +917,16 @@ relayout(); addEventListener('resize',relayout);
 document.addEventListener('langchange',relayout);   /* textos em outro idioma mudam a altura dos cards */
 document.fonts&&document.fonts.ready.then(relayout);
 sc.addEventListener('scroll',up,{passive:true});
+/* marcadores 01/02/03: rolam até a ilha e levam o foco para o card aberto (para quem usa teclado ou leitor de tela) */
+dots.forEach((b,i)=>b.addEventListener('click',()=>{
+  const c=cards[i], smooth=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const top=(+c.dataset.y)*G.k-sc.clientHeight*(G.mobile?.34:.5)+sea.offsetTop+G.mapTop;
+  c.tabIndex=-1;
+  let done=false; const land=()=>{ if(done) return; done=true; up(); c.focus({preventScroll:true}); };
+  if(Math.abs(sc.scrollTop-top)<2){ land(); return; }
+  sc.addEventListener('scrollend',land,{once:true}); setTimeout(land,smooth?1200:100);
+  sc.scrollTo({top,behavior:smooth?'smooth':'auto'});
+}));
 
 /* golfinhos: aparecem de vez em quando na parte visível do mar, longe do barco, das marcas, dos cards e do título */
 (function(){

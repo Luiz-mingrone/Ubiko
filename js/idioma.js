@@ -17,6 +17,8 @@
     'intro.eyebrow':'The route',
     'intro.h3':'Three islands,<br>one journey.',
     'card.go':'I want this tour',
+    'c1.meta':'About 4 h · departs at 9 am (example)','c2.meta':'About 4 h · departs at 9 am (example)','c3.meta':'About 4 h · departs at 9 am (example)',
+    'prog':'Islands','prog1':'Go to Praia do Pereirinha','prog2':'Go to Ilha do Bom Abrigo','prog3':'Go to Marujá',
     'c1.sub':'An encounter with the dolphins of Ilha do Cardoso',
     'c1.p':'Praia do Pereirinha is one of Cananéia’s best-known tours, famous for the chance to spot <b>Guiana dolphins</b>.<br>Besides the long stretch of sand and usually calm waters, the place offers a close look at the preserved nature of Ilha do Cardoso.',
     'c1.gal':'See photos: Praia do Pereirinha',

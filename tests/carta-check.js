@@ -45,6 +45,12 @@
       if(co.width && co.bottom>nr.top+2 && co.left<nr.right) fails.push('stop '+(i+1)+' coords overlap name');
       if(parseFloat(getComputedStyle(nm).fontSize)<20) fails.push('stop '+(i+1)+' name too small'); }
     if(c.querySelector('.chips')) fails.push('card '+(i+1)+' still has chips');
+    /* revisão de interface: botão de reserva com 44px, linha de duração, card estreito no tablet */
+    const gb=c.querySelector('.go span').getBoundingClientRect();
+    if(gb.height<44) fails.push('stop '+(i+1)+' booking button under 44px ('+Math.round(gb.height)+')');
+    if(gb.right>r.right-8) fails.push('stop '+(i+1)+' booking button overflows card');
+    if(!c.querySelector('.sub + .meta')?.textContent.trim()) fails.push('card '+(i+1)+' missing duration line');
+    if(innerWidth>=600 && G.mobile && r.width>561) fails.push('stop '+(i+1)+' card wider than 560px on tablet ('+Math.round(r.width)+')');
     /* celular: o botão flutuante do WhatsApp não pode cobrir o card aberto */
     const fb=document.getElementById('fab').getBoundingClientRect();
     if(G.mobile && getComputedStyle(document.getElementById('fab')).visibility!=='hidden' && r.bottom>fb.top && r.right>fb.left) fails.push('stop '+(i+1)+' WhatsApp button covers the card');
@@ -101,6 +107,16 @@
     if(p.scrollHeight>p.clientHeight+1&&getComputedStyle(p).overflowY!=='auto') fails.push('card '+(i+1)+' text cut but not scrollable');
     more.click(); await wait(300);
     if(c.classList.contains('expanded')) fails.push('card '+(i+1)+' did not collapse');
+  }
+
+  /* marcadores 01/02/03: são botões e levam até a ilha, com o foco no card aberto */
+  const pb=[...document.querySelectorAll('#prog button')];
+  if(pb.length!==3) fails.push('3 island marker buttons (found '+pb.length+')');
+  else {
+    sc.scrollTop=0; up(); await wait(300);
+    pb[1].click(); await wait(1500);
+    if(!cards[1].classList.contains('show')) fails.push('marker 02 did not open card 2');
+    if(document.activeElement!==cards[1]) fails.push('marker 02 did not focus card 2');
   }
 
   /* Review Focus 5: tema noturno mantém o papel */

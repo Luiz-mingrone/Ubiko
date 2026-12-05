@@ -22,6 +22,7 @@ e abra `http://localhost:5517/`.
 - Número de WhatsApp da empresa em `WHATSAPP_NUMERO`, no script de `index.html`.
 - Logo, fotos reais das ilhas (`img/ilhas/`), textos dos passeios e dados do rodapé.
 - Conferir as coordenadas das ilhas (`data-coord` em cada card).
+- Duração e horário de saída de cada passeio: a linha abaixo do subtítulo (`.meta` em cada card) ainda diz "Cerca de 4 h · saída às 9 h (exemplo)". Trocar também em `js/idioma.js` (`c1.meta`, `c2.meta`, `c3.meta`).
 
 ## Pastas
 
