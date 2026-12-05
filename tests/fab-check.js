@@ -3,16 +3,18 @@
 (async function(){
   const fails=[], wait=ms=>new Promise(r=>setTimeout(r,ms));
   const sc=document.getElementById('scr'), sea=document.getElementById('sea'), fab=document.getElementById('fab');
-  const hb=document.querySelector('.hero .btn'), card=document.querySelector('.sea .card');
+  const hb=document.querySelector('.hero .btn'), card=document.querySelector('.sea .card'), txt=fab.querySelector('.fab-txt');
+  const edge=document.querySelector('svg.sea-edge');
   const vis=el=>getComputedStyle(el).visibility!=='hidden';
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const go=y=>{ sc.scrollTop=y; up(); };
   const route=()=>(+card.dataset.y)*G.k-sc.clientHeight*(G.mobile?.34:.5)+sea.offsetTop+G.mapTop;
-  const running=()=>fab.getAnimations({subtree:true}).filter(a=>a.playState==='running').length;
-  const clean=tag=>{
-    if(fab.style.width||fab.style.height||fab.style.transform) fails.push(tag+': inline styles left on fab ('+fab.getAttribute('style')+')');
-    const w=fab.getBoundingClientRect().width; if(w<55||w>63) fails.push(tag+': fab width '+Math.round(w));
-  };
+  /* rolagem em que a onda alcança o botão verde (o Hero fica parado; o mar sobe 1 px por px rolado) */
+  const edgeAt=()=>{ const y0=sc.scrollTop; return y0+sea.getBoundingClientRect().top-edge.getBoundingClientRect().height*.5-hb.getBoundingClientRect().bottom; };
+  go(0); const T=edgeAt(), past=T+40, before=Math.max(0,T-40);
+  const running=()=>fab.getAnimations({subtree:true}).concat(hb.getAnimations()).filter(a=>a.playState==='running' && !(a instanceof CSSTransition)).length;   /* o esmaecer de .off é CSS e não conta */
+  const width=()=>fab.getBoundingClientRect().width;
+  const restW=tag=>{ const w=width(); if(w<55||w>63) fails.push(tag+': fab width '+Math.round(w)); };
   const onlyGreen=tag=>{
     if(!vis(hb)) fails.push(tag+': green button hidden');
     if(vis(fab)) fails.push(tag+': fab visible in hero');
@@ -23,25 +25,58 @@
     if(vis(hb)) fails.push(tag+': green button still visible');
     if(!vis(fab)) fails.push(tag+': fab hidden in route');
     if(running()) fails.push(tag+': animation still running');
-    clean(tag);
+    restW(tag);
   };
 
-  go(0); await wait(700); onlyGreen('top');
-  go(route()); await wait(50);
+  await wait(700); onlyGreen('top');
+  /* passar da onda devagar: anima */
+  go(past); await wait(50);
   if(!reduced && !running()) fails.push('no animation on switch');
+  if(!reduced && txt.style.fontSize!==getComputedStyle(hb).fontSize) fails.push('label font not copied ('+txt.style.fontSize+')');
   await wait(700); onlyFab('route');
-  go(0); await wait(700); onlyGreen('back to top');
-  /* ida e volta rápidas: a última direção vence */
-  go(route()); await wait(150); go(0); await wait(150); go(route()); await wait(800); onlyFab('rapid toggle');
-  /* seção final e depois direto para o topo */
+  go(route()); await wait(300); onlyFab('card 1');
+  go(before); await wait(700); onlyGreen('back to top');
+  /* ida e volta rápidas: a última direção vence, terminando na Rota e no Hero */
+  go(past); await wait(150); go(before); await wait(150); go(past); await wait(800); onlyFab('rapid toggle to route');
+  go(before); await wait(150); go(past); await wait(150); go(before); await wait(800); onlyGreen('rapid toggle to hero');
+  /* voltar no meio da animação: continua do tamanho em que estava (não pula para o fim) */
+  if(!reduced){
+    go(past); await wait(100);
+    const w1=width(); go(before); const w2=width();
+    if(Math.abs(w2-w1)>5) fails.push('reverse jumps ('+Math.round(w1)+' to '+Math.round(w2)+'px)');
+    await wait(800); onlyGreen('after reverse');
+  }
+  /* o cálculo dos cards usa o lugar de descanso do botão fixo, não o lugar dele no meio da animação */
+  if(typeof fabRest!=='function') fails.push('no fabRest()');
+  else if(!reduced){
+    go(past); await wait(700); const r0=fabRest();
+    go(before); await wait(700); go(past); await wait(20);
+    fab.getAnimations().forEach(a=>{ a.pause(); a.currentTime=150; });
+    const r1=fabRest(); fab.getAnimations().forEach(a=>a.play());
+    if(Math.abs(r1-r0)>1) fails.push('fabRest moves mid-animation ('+Math.round(r0)+' vs '+Math.round(r1)+')');
+    await wait(700);
+  }
+  /* seção final e depois direto para o topo (tecla Home): troca sem voo, não sai de um canto vazio */
   go(sc.scrollHeight); await wait(700);
   if(vis(fab)) fails.push('fab visible in the final section');
-  go(0); await wait(700); onlyGreen('final then top');
+  go(0); await wait(30);
+  if(running()) fails.push('big jump to top animates');
+  await wait(700); onlyGreen('final then top');
+  go(route()); await wait(30);
+  if(running()) fails.push('big jump to route animates');
+  await wait(700); onlyFab('top then route');
+  go(0); await wait(700);
+  /* movimento reduzido: um some e o outro aparece com um esmaecer rápido */
+  setFabMode(false,'fade'); await wait(40);
+  if(!hb.getAnimations().length||!fab.getAnimations().length) fails.push('fade: not both buttons fading');
+  if(!vis(hb)||!vis(fab)) fails.push('fade: both buttons should show while fading');
+  await wait(400); onlyFab('after fade');
+  setFabMode(true,'fade'); await wait(400); onlyGreen('fade back');
   /* foco do teclado passa de um botão para o outro (não volta para o começo da página) */
-  hb.focus(); go(route()); await wait(700);
+  hb.focus(); go(past); await wait(700);
   if(document.activeElement!==fab) fails.push('focus lost going to route ('+document.activeElement.tagName+')');
-  fab.focus(); go(0); await wait(700);
+  fab.focus(); go(before); await wait(700);
   if(document.activeElement!==hb) fails.push('focus lost going to hero ('+document.activeElement.tagName+')');
-  hb.blur();
+  hb.blur(); go(0);
   window.__fab={pass:fails.length===0,fails};
 })();

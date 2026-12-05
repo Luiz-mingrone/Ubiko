@@ -13,7 +13,7 @@
   for(let i=0;i<50&&!window.__barco;i++) await new Promise(r=>setTimeout(r,200));
   const B=window.__barco||{pass:false,fails:['barco-check did not finish']};
   delete window.__fab; const s5=document.createElement('script'); s5.src='tests/fab-check.js?'+Date.now(); document.body.appendChild(s5);
-  for(let i=0;i<60&&!window.__fab;i++) await new Promise(r=>setTimeout(r,200));
+  for(let i=0;i<150&&!window.__fab;i++) await new Promise(r=>setTimeout(r,200));
   const F=window.__fab||{pass:false,fails:['fab-check did not finish']};
   const R=window.__rota, C=window.__carta||{pass:false,fails:['carta-check did not finish']}, I=window.__idioma||{pass:false,fails:['idioma-check did not finish']};
   if(lang0) Idioma.set(lang0);

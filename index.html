@@ -405,6 +405,7 @@
   /* ---- botão do WhatsApp: no Hero só o verde; na Rota o verde vira o botão fixo ---- */
   .fab{overflow:hidden}
   .fab.hero-mode{visibility:hidden;opacity:0;pointer-events:none;transition:none}
+  .fab.flying{transition:none}
   .hero .btn.gone{visibility:hidden}
   .fab .fab-txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;opacity:0;pointer-events:none}
   #boatLayer .boat-hit{fill:transparent;pointer-events:all;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -594,30 +595,55 @@ const fab=document.getElementById('fab');
    o botão fixo sai do lugar e do formato do verde e encolhe até o canto (e o contrário na volta). */
 const heroBtn=document.querySelector('.hero .btn'), fabTxt=fab.querySelector('.fab-txt'), fabIcon=fab.querySelector('svg'),
       seaEdge=document.querySelector('svg.sea-edge'), REDUCED=matchMedia('(prefers-reduced-motion: reduce)');
-let fabInHero=null;
-function setFabMode(inHero,animate){
+let fabInHero=null, flight=null, fabFocus=false, lastEdgeGap=null;
+/* mode: 'none' (troca direta), 'fly' (o verde vira o botão fixo) ou 'fade' (movimento reduzido: um some, o outro aparece) */
+function setFabMode(inHero,mode){
   fabInHero=inHero;
   /* quem usa teclado não perde o lugar: o foco passa para o botão que fica visível */
-  const keep=document.activeElement===(inHero?fab:heroBtn), show=inHero?heroBtn:fab;
-  const refocus=()=>{ if(keep) show.focus({preventScroll:true}); };
-  [fab,fabTxt,fabIcon].forEach(e=>e.getAnimations().forEach(a=>a.cancel()));   /* a última direção vence */
-  if(!animate){ fab.classList.toggle('hero-mode',inHero); heroBtn.classList.toggle('gone',!inHero); refocus(); return; }
-  const b=heroBtn.getBoundingClientRect(), f=fab.getBoundingClientRect();
-  const pill={transform:`translate(${b.right-f.right}px,${b.bottom-f.bottom}px)`,width:b.width+'px',height:b.height+'px',borderRadius:'999px',opacity:1};
-  const dot={transform:'none',width:f.width+'px',height:f.height+'px',borderRadius:'50%',opacity:1};
-  fabTxt.textContent=heroBtn.textContent; fabTxt.style.font=getComputedStyle(heroBtn).font;
-  const opt={duration:500,easing:'cubic-bezier(.2,.8,.2,1)'};
-  fab.classList.remove('hero-mode'); heroBtn.classList.add('gone');
-  if(!inHero){
-    fab.animate([pill,dot],opt); refocus();
-    fabTxt.animate([{opacity:1},{opacity:0,offset:.4},{opacity:0}],opt);
-    fabIcon.animate([{opacity:0},{opacity:0,offset:.5},{opacity:1}],opt);
-  } else {
-    const a=fab.animate([dot,pill],opt);
-    fabTxt.animate([{opacity:0},{opacity:0,offset:.6},{opacity:1}],opt);
-    fabIcon.animate([{opacity:1},{opacity:0,offset:.5},{opacity:0}],opt);
-    a.onfinish=()=>{ if(fabInHero){ fab.classList.add('hero-mode'); heroBtn.classList.remove('gone'); refocus(); } };
+  fabFocus=fabFocus||document.activeElement===fab||document.activeElement===heroBtn;
+  const settle=()=>{
+    flight=null; fab.classList.remove('flying');
+    fab.classList.toggle('hero-mode',fabInHero); heroBtn.classList.toggle('gone',!fabInHero);
+    if(fabFocus) (fabInHero?heroBtn:fab).focus({preventScroll:true});
+    fabFocus=false;
+  };
+  /* voltou no meio da animação: ela volta do ponto em que está, sem pular */
+  if(flight && flight.mode===mode && flight.anims[0].playState==='running'){
+    flight.anims.forEach(a=>a.reverse());
+    if(!inHero && fabFocus) fab.focus({preventScroll:true});
+    return;
   }
+  [fab,fabTxt,fabIcon,heroBtn].forEach(e=>e.getAnimations().forEach(a=>a.cancel()));   /* a última direção vence */
+  flight=null;
+  if(mode==='none'){ settle(); return; }
+  /* as animações são escritas no sentido Hero → Rota; na volta tocam ao contrário */
+  const opt={duration:mode==='fly'?500:180,easing:mode==='fly'?'cubic-bezier(.2,.8,.2,1)':'linear',direction:inHero?'reverse':'normal'};
+  let anims;
+  if(mode==='fly'){
+    const b=heroBtn.getBoundingClientRect(), f=fab.getBoundingClientRect(), cs=getComputedStyle(heroBtn);
+    const pill={transform:`translate(${b.right-f.right}px,${b.bottom-f.bottom}px)`,width:b.width+'px',height:b.height+'px',borderRadius:'999px',opacity:1};
+    const dot={transform:'none',width:f.width+'px',height:f.height+'px',borderRadius:'50%',opacity:1};
+    fabTxt.textContent=heroBtn.textContent;
+    ['fontFamily','fontSize','fontWeight','letterSpacing'].forEach(p=>fabTxt.style[p]=cs[p]);
+    heroBtn.classList.add('gone');
+    anims=[fab.animate([pill,dot],opt),
+           fabTxt.animate([{opacity:1},{opacity:0,offset:.4},{opacity:0}],opt),
+           fabIcon.animate([{opacity:0},{opacity:0,offset:.5},{opacity:1}],opt)];
+  } else {
+    heroBtn.classList.remove('gone');
+    anims=[fab.animate([{opacity:0},{opacity:1}],opt), heroBtn.animate([{opacity:1},{opacity:0}],opt)];
+  }
+  fab.classList.remove('hero-mode'); fab.classList.add('flying');
+  if(!inHero && fabFocus) fab.focus({preventScroll:true});
+  flight={mode,anims};
+  anims[0].onfinish=settle;
+}
+/* onde o botão fixo fica parado (topo, em px a partir do topo de #scr), mesmo no meio da animação */
+let fabH=0;
+function fabRest(){
+  if(!fab.getAnimations().length) fabH=fab.offsetHeight;
+  const op=fab.offsetParent, r=op.getBoundingClientRect();
+  return r.top+op.clientTop+op.clientHeight-parseFloat(getComputedStyle(fab).bottom)-fabH-sc.getBoundingClientRect().top;
 }
 function linkWhats(msg){ return 'https://wa.me/'+WHATSAPP_NUMERO+'?text='+encodeURIComponent(msg); }
 /* a mensagem pronta segue o idioma escolhido (js/idioma.js) */
@@ -897,10 +923,13 @@ function up(){
   const scTop=sc.getBoundingClientRect().top;
   fab.classList.toggle('off',dock.getBoundingClientRect().top-scTop < vh*.8);
   /* no Hero (antes da onda alcançar o botão verde) o botão fixo fica escondido */
-  const inHero=sea.getBoundingClientRect().top-seaEdge.getBoundingClientRect().height*.5 > heroBtn.getBoundingClientRect().bottom;
-  if(fabInHero===null) setFabMode(inHero,false);
-  else if(inHero!==fabInHero) setFabMode(inHero,!REDUCED.matches && !fab.classList.contains('off'));
-  const fr=fab.classList.contains('off')?null:fab.getBoundingClientRect();
+  const edgeGap=sea.getBoundingClientRect().top-seaEdge.getBoundingClientRect().height*.5-heroBtn.getBoundingClientRect().bottom;
+  const inHero=edgeGap>0;
+  /* só anima quando se rola até a troca; num salto grande (tecla Home, link, marcador) a troca é direta */
+  const jump=lastEdgeGap===null||Math.abs(edgeGap-lastEdgeGap)>vh*.5; lastEdgeGap=edgeGap;
+  if(fabInHero===null) setFabMode(inHero,'none');
+  else if(inHero!==fabInHero) setFabMode(inHero,(jump||fab.classList.contains('off'))?'none':REDUCED.matches?'fade':'fly');
+  const fr=(fab.classList.contains('off')||fab.classList.contains('hero-mode'))?null:fab.getBoundingClientRect();
   const hits=(a,b)=>!(a.right<b.left||a.left>b.right||a.bottom<b.top||a.top>b.bottom);
   cards.forEach((c,i)=>{
     c.classList.toggle('show',i===active);
@@ -949,7 +978,7 @@ function fitCards(){
   const vh=sc.clientHeight, mobile=matchMedia('(max-width:819px)').matches;
   /* celular: painel começa em 56px e termina acima do botão flutuante do WhatsApp;
      computador: 16px de folga em cima e embaixo */
-  const fabTop=fab.getBoundingClientRect().top-sc.getBoundingClientRect().top;
+  const fabTop=fabRest();
   const budget=mobile?fabTop-12-56:vh-32;
   cards.forEach(c=>{
     const p=c.querySelector('p');
