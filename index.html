@@ -597,8 +597,11 @@ const heroBtn=document.querySelector('.hero .btn'), fabTxt=fab.querySelector('.f
 let fabInHero=null;
 function setFabMode(inHero,animate){
   fabInHero=inHero;
+  /* quem usa teclado não perde o lugar: o foco passa para o botão que fica visível */
+  const keep=document.activeElement===(inHero?fab:heroBtn), show=inHero?heroBtn:fab;
+  const refocus=()=>{ if(keep) show.focus({preventScroll:true}); };
   [fab,fabTxt,fabIcon].forEach(e=>e.getAnimations().forEach(a=>a.cancel()));   /* a última direção vence */
-  if(!animate){ fab.classList.toggle('hero-mode',inHero); heroBtn.classList.toggle('gone',!inHero); return; }
+  if(!animate){ fab.classList.toggle('hero-mode',inHero); heroBtn.classList.toggle('gone',!inHero); refocus(); return; }
   const b=heroBtn.getBoundingClientRect(), f=fab.getBoundingClientRect();
   const pill={transform:`translate(${b.right-f.right}px,${b.bottom-f.bottom}px)`,width:b.width+'px',height:b.height+'px',borderRadius:'999px',opacity:1};
   const dot={transform:'none',width:f.width+'px',height:f.height+'px',borderRadius:'50%',opacity:1};
@@ -606,14 +609,14 @@ function setFabMode(inHero,animate){
   const opt={duration:500,easing:'cubic-bezier(.2,.8,.2,1)'};
   fab.classList.remove('hero-mode'); heroBtn.classList.add('gone');
   if(!inHero){
-    fab.animate([pill,dot],opt);
+    fab.animate([pill,dot],opt); refocus();
     fabTxt.animate([{opacity:1},{opacity:0,offset:.4},{opacity:0}],opt);
     fabIcon.animate([{opacity:0},{opacity:0,offset:.5},{opacity:1}],opt);
   } else {
     const a=fab.animate([dot,pill],opt);
     fabTxt.animate([{opacity:0},{opacity:0,offset:.6},{opacity:1}],opt);
     fabIcon.animate([{opacity:1},{opacity:0,offset:.5},{opacity:0}],opt);
-    a.onfinish=()=>{ if(fabInHero){ fab.classList.add('hero-mode'); heroBtn.classList.remove('gone'); } };
+    a.onfinish=()=>{ if(fabInHero){ fab.classList.add('hero-mode'); heroBtn.classList.remove('gone'); refocus(); } };
   }
 }
 function linkWhats(msg){ return 'https://wa.me/'+WHATSAPP_NUMERO+'?text='+encodeURIComponent(msg); }

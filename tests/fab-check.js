@@ -37,5 +37,11 @@
   go(sc.scrollHeight); await wait(700);
   if(vis(fab)) fails.push('fab visible in the final section');
   go(0); await wait(700); onlyGreen('final then top');
+  /* foco do teclado passa de um botão para o outro (não volta para o começo da página) */
+  hb.focus(); go(route()); await wait(700);
+  if(document.activeElement!==fab) fails.push('focus lost going to route ('+document.activeElement.tagName+')');
+  fab.focus(); go(0); await wait(700);
+  if(document.activeElement!==hb) fails.push('focus lost going to hero ('+document.activeElement.tagName+')');
+  hb.blur();
   window.__fab={pass:fails.length===0,fails};
 })();
