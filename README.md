@@ -12,6 +12,11 @@ python -m http.server 5517
 
 e abra `http://localhost:5517/`.
 
+## Cores
+
+- **Cor principal: azul oceano `#154566`.** É a cor da marca: favicon, ícones e onde for preciso uma cor só.
+- Paleta completa: azul-marinho `#151E3F`, areia `#F2E1BB`, marrom-escuro `#220C10`, azul oceano `#154566`, azul claro `#55DDE0`.
+
 ## Antes de publicar de verdade
 
 - Número de WhatsApp da empresa em `WHATSAPP_NUMERO`, no script de `index.html`.
