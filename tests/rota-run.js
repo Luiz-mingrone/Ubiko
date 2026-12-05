@@ -9,7 +9,10 @@
   for(let i=0;i<200&&!window.__carta;i++) await new Promise(r=>setTimeout(r,200));
   delete window.__idioma; const s3=document.createElement('script'); s3.src='tests/idioma-check.js?'+Date.now(); document.body.appendChild(s3);
   for(let i=0;i<50&&!window.__idioma;i++) await new Promise(r=>setTimeout(r,200));
+  delete window.__barco; const s4=document.createElement('script'); s4.src='tests/barco-check.js?'+Date.now(); document.body.appendChild(s4);
+  for(let i=0;i<50&&!window.__barco;i++) await new Promise(r=>setTimeout(r,200));
+  const B=window.__barco||{pass:false,fails:['barco-check did not finish']};
   const R=window.__rota, C=window.__carta||{pass:false,fails:['carta-check did not finish']}, I=window.__idioma||{pass:false,fails:['idioma-check did not finish']};
   if(lang0) Idioma.set(lang0);
-  window.__rotaSummary=JSON.stringify({vp:innerWidth+'x'+innerHeight,pass:R.pass&&C.pass&&I.pass,fails:R.fails,carta:C.fails,idioma:I.fails,shape:R.shape,cardH:R.stops.map(s=>s.cardH),end:R.end});
+  window.__rotaSummary=JSON.stringify({vp:innerWidth+'x'+innerHeight,pass:R.pass&&C.pass&&I.pass&&B.pass,fails:R.fails,carta:C.fails,idioma:I.fails,barco:B.fails,shape:R.shape,cardH:R.stops.map(s=>s.cardH),end:R.end});
 })();

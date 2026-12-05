@@ -387,6 +387,10 @@
   .progress button.on:hover{color:var(--navy)}
   .progress button:focus-visible{outline:2px solid var(--aqua);outline-offset:3px}
   .sea .card:focus{outline:none}
+  /* barco: clique troca a cor (surpresa, sem dica). Só o círculo invisível em volta dele recebe o clique;
+     a sombra mantém o tom areia visível quando o barco para na areia */
+  #boat{fill:var(--boat,#FFFFFF);filter:drop-shadow(0 2px 4px rgba(8,14,32,.55))}
+  #boat .boat-hit{fill:transparent;pointer-events:all;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
@@ -406,7 +410,7 @@
     </symbol>
     <g id="boatShape">
       <!-- isotipo Ubiko (500x500 original, centralizado e reduzido) -->
-      <g transform="scale(.3) translate(-249,-252)" fill="#ffffff">
+      <g transform="scale(.3) translate(-249,-252)">   <!-- cor herdada do #boat (troca ao clicar) -->
         <g transform="matrix(1.067267,0,0,1.067267,-16.832114,-28.518793)">
           <path d="M156.949,211.325C180.753,170.971 211.281,134.988 249.687,104.128C249.879,103.973 250.154,103.982 250.336,104.147C288.636,138.909 340.956,212.913 340.956,212.913C340.956,212.913 305.826,245.798 305.826,272.542C305.826,308.235 280.839,337.213 250.061,337.213C219.284,337.213 194.296,308.235 194.296,272.542C194.296,244.775 157.265,211.443 156.949,211.325Z"/>
         </g>
@@ -541,7 +545,7 @@
       </div>
     </section>
     <!-- camada só do barco, por cima do mar e da areia, alinhada ao mapa pelo JS (geom) -->
-    <svg id="boatLayer" class="boat-layer" viewBox="0 0 1000 4810" aria-hidden="true"><g id="boat"><use href="#boatShape"/></g><g id="gulls" pointer-events="none"></g></svg>
+    <svg id="boatLayer" class="boat-layer" viewBox="0 0 1000 4810" aria-hidden="true"><g id="boat"><use href="#boatShape"/><circle class="boat-hit" r="70"/></g><g id="gulls" pointer-events="none"></g></svg>
     <footer><span data-i18n="foot.name">© 2026 Nome da empresa</span><span>CNPJ · Cadastur</span></footer>
   </div>
 </div>
@@ -789,6 +793,8 @@ function geom(){
   /* a camada do barco copia posição, tamanho e enquadramento do mapa */
   const scr=sc.getBoundingClientRect();
   if(boatLayer.getAttribute('viewBox')!==vb) boatLayer.setAttribute('viewBox',vb);
+  /* área de toque do barco: pelo menos 56px de diâmetro na tela (raio em unidades do mapa; o barco tem escala .81) */
+  boat.querySelector('.boat-hit').setAttribute('r',Math.max(40,28/(G.k*.81)).toFixed(1));
   Object.assign(boatLayer.style,{left:(mr.left-scr.left)+'px',top:(mr.top-scr.top+sc.scrollTop)+'px',width:mr.width+'px',height:mr.height+'px'});
 }
 function up(){
@@ -917,6 +923,13 @@ relayout(); addEventListener('resize',relayout);
 document.addEventListener('langchange',relayout);   /* textos em outro idioma mudam a altura dos cards */
 document.fonts&&document.fonts.ready.then(relayout);
 sc.addEventListener('scroll',up,{passive:true});
+/* barco: cada clique passa para a próxima cor; toda visita começa no branco (nada é guardado) */
+const BOAT_COLORS=['#FFFFFF','#F2E1BB','#F58A55','#FFD166','#55DDE0'];
+let boatColor=0;
+boat.querySelector('.boat-hit').addEventListener('click',()=>{
+  boatColor=(boatColor+1)%BOAT_COLORS.length;
+  boat.style.setProperty('--boat',BOAT_COLORS[boatColor]);
+});
 /* marcadores 01/02/03: rolam até a ilha e levam o foco para o card aberto (para quem usa teclado ou leitor de tela) */
 dots.forEach((b,i)=>b.addEventListener('click',()=>{
   const c=cards[i], smooth=!matchMedia('(prefers-reduced-motion: reduce)').matches;
