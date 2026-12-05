@@ -389,8 +389,8 @@
   .sea .card:focus{outline:none}
   /* barco: clique troca a cor (surpresa, sem dica). Só o círculo invisível em volta dele recebe o clique;
      a sombra mantém o tom areia visível quando o barco para na areia */
-  #boat{fill:var(--boat,#FFFFFF);filter:drop-shadow(0 2px 4px rgba(8,14,32,.55))}
-  #boat .boat-hit{fill:transparent;pointer-events:all;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+  #boat{fill:var(--boat,#FFFFFF);filter:drop-shadow(0 0 1.2px #151E3F) drop-shadow(0 0 1.2px #151E3F) drop-shadow(0 2px 4px rgba(8,14,32,.5))}
+  #boatLayer .boat-hit{fill:transparent;pointer-events:all;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
@@ -545,7 +545,7 @@
       </div>
     </section>
     <!-- camada só do barco, por cima do mar e da areia, alinhada ao mapa pelo JS (geom) -->
-    <svg id="boatLayer" class="boat-layer" viewBox="0 0 1000 4810" aria-hidden="true"><g id="boat"><use href="#boatShape"/><circle class="boat-hit" r="70"/></g><g id="gulls" pointer-events="none"></g></svg>
+    <svg id="boatLayer" class="boat-layer" viewBox="0 0 1000 4810" aria-hidden="true"><g id="boat"><use href="#boatShape"/></g><g id="boatHit"><circle class="boat-hit" r="64"/></g><g id="gulls" pointer-events="none"></g></svg>
     <footer><span data-i18n="foot.name">© 2026 Nome da empresa</span><span>CNPJ · Cadastur</span></footer>
   </div>
 </div>
@@ -565,7 +565,7 @@
 <script>
 const sc=document.getElementById('scr'), sea=document.getElementById('sea'),
       route=document.getElementById('route'), wake=document.getElementById('wake'), glow=document.getElementById('wakeGlow'),
-      boat=document.getElementById('boat'), cards=[...sea.querySelectorAll('.card')],
+      boat=document.getElementById('boat'), boatHit=document.getElementById('boatHit'), cards=[...sea.querySelectorAll('.card')],
       prog=document.getElementById('prog'), dots=[...prog.children];
 /* ---- reservas pelo WhatsApp ----
    Coloque aqui o número da empresa com DDI e DDD, só dígitos (ex.: 5513999999999).
@@ -793,8 +793,9 @@ function geom(){
   /* a camada do barco copia posição, tamanho e enquadramento do mapa */
   const scr=sc.getBoundingClientRect();
   if(boatLayer.getAttribute('viewBox')!==vb) boatLayer.setAttribute('viewBox',vb);
-  /* área de toque do barco: pelo menos 56px de diâmetro na tela (raio em unidades do mapa; o barco tem escala .81) */
-  boat.querySelector('.boat-hit').setAttribute('r',Math.max(40,28/(G.k*.81)).toFixed(1));
+  /* área de toque do barco: cobre o logo inteiro em qualquer rotação (meia diagonal ~62 unidades do logo)
+     e tem pelo menos 56px de diâmetro na tela. Fica fora do #boat para não mudar o tamanho medido do barco */
+  boatHit.firstChild.setAttribute('r',Math.max(64,28/(G.k*.81)).toFixed(1));
   Object.assign(boatLayer.style,{left:(mr.left-scr.left)+'px',top:(mr.top-scr.top+sc.scrollTop)+'px',width:mr.width+'px',height:mr.height+'px'});
 }
 function up(){
@@ -829,6 +830,7 @@ function up(){
   /* só aparece depois que o topo está todo coberto (quando o barco começa a andar), surgindo aos poucos em 1/4 de tela de rolagem */
   vigRect.setAttribute('opacity',Math.min(1,covered/(vh*.25)).toFixed(3));
   boat.setAttribute('transform',`translate(${pt.x},${pt.y}) rotate(${ang}) scale(.81)`);
+  boatHit.setAttribute('transform',boat.getAttribute('transform'));
   [wake,glow,routeDone].forEach(w=>w.style.strokeDashoffset=L-l);
   document.querySelectorAll('.pin').forEach(g=>g.classList.toggle('on',pt.y>+g.dataset.y-10));
   /* distâncias em px (não em unidades do mapa), para o card aparecer no mesmo ponto em qualquer tela */
@@ -926,7 +928,7 @@ sc.addEventListener('scroll',up,{passive:true});
 /* barco: cada clique passa para a próxima cor; toda visita começa no branco (nada é guardado) */
 const BOAT_COLORS=['#FFFFFF','#F2E1BB','#F58A55','#FFD166','#55DDE0'];
 let boatColor=0;
-boat.querySelector('.boat-hit').addEventListener('click',()=>{
+boatHit.firstChild.addEventListener('click',()=>{
   boatColor=(boatColor+1)%BOAT_COLORS.length;
   boat.style.setProperty('--boat',BOAT_COLORS[boatColor]);
 });
