@@ -390,6 +390,18 @@
   /* barco: clique troca a cor (surpresa, sem dica). Só o círculo invisível em volta dele recebe o clique;
      a sombra mantém o tom areia visível quando o barco para na areia */
   #boat{fill:var(--boat,#FFFFFF);filter:drop-shadow(0 0 1.2px #151E3F) drop-shadow(0 0 1.2px #151E3F) drop-shadow(0 2px 4px rgba(8,14,32,.5))}
+  /* ---- hero: nome grande e centralizado, na letra de mapa antigo dos cards ---- */
+  .hero-txt{left:var(--gut);right:var(--gut);top:50%;transform:translateY(-50%);max-width:none;
+            display:flex;flex-direction:column;align-items:center;text-align:center}
+  .screen .hero h1{font-family:"IM Fell English",Georgia,serif;font-weight:400;text-transform:uppercase;
+                   font-size:clamp(44px,14vw,200px);line-height:.92;letter-spacing:.06em;margin:0 0 .16em;
+                   padding-left:.06em;   /* o espaçamento entre letras sobra à direita; isto recentraliza */
+                   text-shadow:0 2px 28px rgba(10,16,34,.5)}
+  .screen .hero p{font-size:clamp(17px,1.9vw,24px);font-weight:300;line-height:1.4;max-width:30ch;text-wrap:balance;margin:0 0 clamp(24px,3.2vh,36px);
+                  opacity:1;text-shadow:0 1px 14px rgba(10,16,34,.6)}
+  /* escurece o centro (onde está o texto), não mais a esquerda */
+  .photo::after{background:radial-gradient(ellipse 75% 50% at 50% 50%,rgba(21,30,63,.5) 0%,rgba(21,30,63,.18) 65%,rgba(21,30,63,0) 100%),
+                linear-gradient(transparent 70%,var(--sea1))}
   #boatLayer .boat-hit{fill:transparent;pointer-events:all;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
@@ -454,8 +466,8 @@
         <div class="lang" role="group" aria-label="Idioma" data-i18n-attr="aria-label:lang"><button type="button" data-lang="pt" lang="pt-BR" aria-label="Português">PT</button><button type="button" data-lang="en" lang="en" aria-label="English">EN</button></div>
       </nav>
       <div class="hero-txt">
-        <h1 data-i18n="hero.h1">Cananéia<br><span>vista do mar.</span></h1>
-        <p data-i18n="hero.p">Passeios de barco pelas ilhas.</p>
+        <h1>Cananéia</h1>   <!-- nome próprio: igual nos dois idiomas, sem data-i18n -->
+        <p data-i18n="hero.p">Conheça a história, a natureza e a beleza</p>
         <a class="btn" data-i18n="btn.book">Reservar pelo WhatsApp →</a>
       </div>
       <div class="scroll-hint" data-i18n="hero.hint">role para navegar<br>↓</div>
