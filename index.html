@@ -402,6 +402,11 @@
   /* escurece o centro (onde está o texto), não mais a esquerda */
   .photo::after{background:radial-gradient(ellipse 75% 50% at 50% 50%,rgba(21,30,63,.5) 0%,rgba(21,30,63,.18) 65%,rgba(21,30,63,0) 100%),
                 linear-gradient(transparent 70%,var(--sea1))}
+  /* ---- botão do WhatsApp: no Hero só o verde; na Rota o verde vira o botão fixo ---- */
+  .fab{overflow:hidden}
+  .fab.hero-mode{visibility:hidden;opacity:0;pointer-events:none;transition:none}
+  .hero .btn.gone{visibility:hidden}
+  .fab .fab-txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;opacity:0;pointer-events:none}
   #boatLayer .boat-hit{fill:transparent;pointer-events:all;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
@@ -455,6 +460,7 @@
 <div class="frame">
   <div class="progress" id="prog" role="navigation" aria-label="Ilhas" data-i18n-attr="aria-label:prog"><button type="button" aria-label="Ir para Praia do Pereirinha" data-i18n-attr="aria-label:prog1">01</button><button type="button" aria-label="Ir para Ilha do Bom Abrigo" data-i18n-attr="aria-label:prog2">02</button><button type="button" aria-label="Ir para Marujá" data-i18n-attr="aria-label:prog3">03</button></div>
   <a class="fab" id="fab" data-wa aria-label="Reservar pelo WhatsApp" title="Reservar pelo WhatsApp" data-i18n-attr="aria-label:fab;title:fab">
+    <span class="fab-txt" aria-hidden="true"></span>   <!-- texto do botão verde, só durante a animação -->
     <!-- balão de conversa com telefone -->
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.2 7.6c-.3-.6-.6-.6-.9-.6h-.7c-.3 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.7 5.8 5 2.8 1.1 3.4.9 4 .8.6-.1 2-.8 2.3-1.6.3-.8.3-1.5.2-1.6-.1-.2-.3-.2-.7-.4l-2.2-1.1c-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.2Z" fill="currentColor" transform="translate(1.3 1.2) scale(.9)"/></svg>
   </a>
@@ -584,6 +590,32 @@ const sc=document.getElementById('scr'), sea=document.getElementById('sea'),
    Vazio, o link abre o WhatsApp para a pessoa escolher o contato. */
 const WHATSAPP_NUMERO='';
 const fab=document.getElementById('fab');
+/* botão fixo x botão verde do Hero: um só de cada vez. A troca acontece quando a onda do mar alcança o botão verde;
+   o botão fixo sai do lugar e do formato do verde e encolhe até o canto (e o contrário na volta). */
+const heroBtn=document.querySelector('.hero .btn'), fabTxt=fab.querySelector('.fab-txt'), fabIcon=fab.querySelector('svg'),
+      seaEdge=document.querySelector('svg.sea-edge'), REDUCED=matchMedia('(prefers-reduced-motion: reduce)');
+let fabInHero=null;
+function setFabMode(inHero,animate){
+  fabInHero=inHero;
+  [fab,fabTxt,fabIcon].forEach(e=>e.getAnimations().forEach(a=>a.cancel()));   /* a última direção vence */
+  if(!animate){ fab.classList.toggle('hero-mode',inHero); heroBtn.classList.toggle('gone',!inHero); return; }
+  const b=heroBtn.getBoundingClientRect(), f=fab.getBoundingClientRect();
+  const pill={transform:`translate(${b.right-f.right}px,${b.bottom-f.bottom}px)`,width:b.width+'px',height:b.height+'px',borderRadius:'999px',opacity:1};
+  const dot={transform:'none',width:f.width+'px',height:f.height+'px',borderRadius:'50%',opacity:1};
+  fabTxt.textContent=heroBtn.textContent; fabTxt.style.font=getComputedStyle(heroBtn).font;
+  const opt={duration:500,easing:'cubic-bezier(.2,.8,.2,1)'};
+  fab.classList.remove('hero-mode'); heroBtn.classList.add('gone');
+  if(!inHero){
+    fab.animate([pill,dot],opt);
+    fabTxt.animate([{opacity:1},{opacity:0,offset:.4},{opacity:0}],opt);
+    fabIcon.animate([{opacity:0},{opacity:0,offset:.5},{opacity:1}],opt);
+  } else {
+    const a=fab.animate([dot,pill],opt);
+    fabTxt.animate([{opacity:0},{opacity:0,offset:.6},{opacity:1}],opt);
+    fabIcon.animate([{opacity:1},{opacity:0,offset:.5},{opacity:0}],opt);
+    a.onfinish=()=>{ if(fabInHero){ fab.classList.add('hero-mode'); heroBtn.classList.remove('gone'); } };
+  }
+}
 function linkWhats(msg){ return 'https://wa.me/'+WHATSAPP_NUMERO+'?text='+encodeURIComponent(msg); }
 /* a mensagem pronta segue o idioma escolhido (js/idioma.js) */
 function setWhats(){
@@ -861,6 +893,10 @@ function up(){
      assim não cobre o rodapé */
   const scTop=sc.getBoundingClientRect().top;
   fab.classList.toggle('off',dock.getBoundingClientRect().top-scTop < vh*.8);
+  /* no Hero (antes da onda alcançar o botão verde) o botão fixo fica escondido */
+  const inHero=sea.getBoundingClientRect().top-seaEdge.getBoundingClientRect().height*.5 > heroBtn.getBoundingClientRect().bottom;
+  if(fabInHero===null) setFabMode(inHero,false);
+  else if(inHero!==fabInHero) setFabMode(inHero,!REDUCED.matches && !fab.classList.contains('off'));
   const fr=fab.classList.contains('off')?null:fab.getBoundingClientRect();
   const hits=(a,b)=>!(a.right<b.left||a.left>b.right||a.bottom<b.top||a.top>b.bottom);
   cards.forEach((c,i)=>{
