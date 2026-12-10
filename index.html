@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ubiko · Passeios de barco em Cananéia</title>
-<!-- favicon: logo Ubiko em azul oceano #154566 (cor principal) -->
+<!-- favicon: logo Ubiko em azul oceano #1D4E9E (cor principal) -->
 <link rel="icon" href="img/icones/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="img/icones/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/icones/apple-touch-icon.png">
@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
 <style>
   :root{
-    --navy:#151E3F; --cream:#F2E1BB; --wine:#220C10; --ocean:#154566; --aqua:#55DDE0;
+    --navy:#13213D; --cream:#E9D3A8; --wine:#13213D; --ocean:#1D4E9E; --aqua:#F0905F;
   }
   *{box-sizing:border-box}
   body{margin:0;background:#e9e6df;color:var(--wine);font-family:Sora,system-ui,"Segoe UI",sans-serif}
@@ -27,23 +27,23 @@
   .swatches i{width:22px;height:22px;border-radius:6px;display:inline-block;border:1px solid rgba(0,0,0,.1)}
 
   .frame{position:relative;max-width:980px;margin:0 auto 40px;padding:0 10px}
-  .screen{position:relative;height:640px;overflow-y:auto;border-radius:18px;box-shadow:0 24px 60px rgba(21,30,63,.35);background:var(--navy)}
+  .screen{position:relative;height:640px;overflow-y:auto;border-radius:18px;box-shadow:0 24px 60px rgba(19,33,61,.35);background:var(--navy)}
   /* sem barra de rolagem visível (a rolagem continua funcionando) */
   html,body,.screen{scrollbar-width:none;-ms-overflow-style:none}
   html::-webkit-scrollbar,body::-webkit-scrollbar,.screen::-webkit-scrollbar{display:none;width:0;height:0}
 
   /* ---- temas ---- */
   .screen[data-theme=night]{
-    --sea1:#151E3F; --sea2:#154566; --land:#F2E1BB; --contour:rgba(85,221,224,.22); --shallow:rgba(85,221,224,.0);
-    --route:rgba(242,225,187,.35); --wake:#55DDE0;
-    --cardBg:rgba(21,30,63,.62); --cardTx:#F2E1BB; --cardSub:rgba(242,225,187,.72); --cardBorder:rgba(85,221,224,.28);
-    --chipBg:rgba(85,221,224,.12); --chipTx:#55DDE0; --accent:#55DDE0; --pin:#55DDE0; --pinTx:#151E3F;
+    --sea1:#13213D; --sea2:#1D4E9E; --land:#E9D3A8; --contour:rgba(240,144,95,.22); --shallow:rgba(240,144,95,.0);
+    --route:rgba(233,211,168,.35); --wake:#FBF7EF;
+    --cardBg:rgba(19,33,61,.62); --cardTx:#E9D3A8; --cardSub:rgba(233,211,168,.72); --cardBorder:rgba(240,144,95,.28);
+    --chipBg:rgba(240,144,95,.12); --chipTx:#F0905F; --accent:#F0905F; --pin:#F0905F; --pinTx:#13213D;
   }
   .screen[data-theme=day]{
-    --sea1:#154566; --sea2:#1a5a80; --land:#F2E1BB; --contour:rgba(242,225,187,.18); --shallow:rgba(85,221,224,.45);
-    --route:rgba(242,225,187,.6); --wake:#55DDE0;
-    --cardBg:#F2E1BB; --cardTx:#220C10; --cardSub:#5a3f3a; --cardBorder:transparent;
-    --chipBg:#154566; --chipTx:#F2E1BB; --accent:#154566; --pin:#220C10; --pinTx:#F2E1BB;
+    --sea1:#1D4E9E; --sea2:#2E64B8; --land:#E9D3A8; --contour:rgba(233,211,168,.18); --shallow:rgba(251,247,239,.22);
+    --route:rgba(233,211,168,.6); --wake:#FBF7EF;
+    --cardBg:#E9D3A8; --cardTx:#13213D; --cardSub:#4A5672; --cardBorder:transparent;
+    --chipBg:#1D4E9E; --chipTx:#E9D3A8; --accent:#1D4E9E; --pin:#13213D; --pinTx:#E9D3A8;
   }
 
   /* ---- HERO ---- */
@@ -52,17 +52,17 @@
     background:
       radial-gradient(ellipse 55% 16% at 75% 60%, #0f2a2c 60%, transparent 61%),
       radial-gradient(ellipse 40% 12% at 30% 63%, #12302f 60%, transparent 61%),
-      linear-gradient(#f0c49a 0%, #e09a78 26%, #8fb7b9 48%, #2f7a86 62%, #154566 80%, #151E3F 100%);}
-  .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(21,30,63,.85) 0%,rgba(21,30,63,.35) 55%,rgba(21,30,63,0) 100%),linear-gradient(transparent 70%,var(--sea1))}
+      linear-gradient(#f0c49a 0%, #e09a78 26%, #8fb7b9 48%, #2f7a86 62%, #1D4E9E 80%, #13213D 100%);}
+  .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(19,33,61,.85) 0%,rgba(19,33,61,.35) 55%,rgba(19,33,61,0) 100%),linear-gradient(transparent 70%,var(--sea1))}
   .photo .tag{position:absolute;top:86px;right:22px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;background:rgba(0,0,0,.3);padding:5px 9px;border-radius:6px;z-index:1}
   nav{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:22px 40px;z-index:2}
-  .logo{border:1.5px dashed rgba(242,225,187,.7);padding:7px 12px;border-radius:8px;font-size:11px;letter-spacing:.18em}
+  .logo{border:1.5px dashed rgba(233,211,168,.7);padding:7px 12px;border-radius:8px;font-size:11px;letter-spacing:.18em}
   /* troca de idioma: PT | EN */
-  .lang{display:flex;padding:3px;border:1.5px solid rgba(242,225,187,.55);border-radius:999px;background:rgba(21,30,63,.25)}
-  .lang button{font:700 12px/1 Sora,sans-serif;letter-spacing:.08em;color:#F2E1BB;background:none;border:0;border-radius:999px;
+  .lang{display:flex;padding:3px;border:1.5px solid rgba(233,211,168,.55);border-radius:999px;background:rgba(19,33,61,.25)}
+  .lang button{font:700 12px/1 Sora,sans-serif;letter-spacing:.08em;color:#E9D3A8;background:none;border:0;border-radius:999px;
                min-width:40px;min-height:30px;padding:0 10px;cursor:pointer;transition:background .2s,color .2s}
-  .lang button[aria-pressed="true"]{background:#F2E1BB;color:#151E3F}
-  .lang button:hover:not([aria-pressed="true"]){background:rgba(242,225,187,.15)}
+  .lang button[aria-pressed="true"]{background:#E9D3A8;color:#13213D}
+  .lang button:hover:not([aria-pressed="true"]){background:rgba(233,211,168,.15)}
   .lang button:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
   nav .links{display:flex;gap:26px;font-size:13px;opacity:.85}
   .pill{background:var(--aqua);color:var(--navy);font-weight:700;font-size:13px;padding:10px 16px;border-radius:999px;text-decoration:none}
@@ -73,8 +73,8 @@
   .hero p{margin:0 0 26px;font-size:16px;line-height:1.55;opacity:.85;max-width:420px;font-weight:300}
   .cta-row{display:flex;gap:12px;align-items:center}
   .btn{display:inline-flex;align-items:center;gap:8px;background:var(--aqua);color:var(--navy);padding:14px 22px;border-radius:999px;font-weight:700;font-size:14px;text-decoration:none}
-  .ghost{color:var(--cream);font-size:14px;padding:14px 18px;border:1.5px solid rgba(242,225,187,.4);border-radius:999px}
-  .stats{position:absolute;left:40px;right:40px;bottom:34px;display:flex;gap:40px;z-index:2;border-top:1px solid rgba(242,225,187,.2);padding-top:16px;font-size:12px}
+  .ghost{color:var(--cream);font-size:14px;padding:14px 18px;border:1.5px solid rgba(233,211,168,.4);border-radius:999px}
+  .stats{position:absolute;left:40px;right:40px;bottom:34px;display:flex;gap:40px;z-index:2;border-top:1px solid rgba(233,211,168,.2);padding-top:16px;font-size:12px}
   .stats b{display:block;font-size:20px;font-weight:700;color:var(--cream)}
   .stats span{opacity:.65}
 
@@ -102,7 +102,7 @@
   /* v4: onda a cada 5s */
   /* v6: o topo fica parado e o mar sobe por cima dele */
   .screen .hero{position:sticky;top:0;z-index:0}
-  .hero .shade{position:absolute;inset:0;background:#151E3F;opacity:0;z-index:3;pointer-events:none}
+  .hero .shade{position:absolute;inset:0;background:#13213D;opacity:0;z-index:3;pointer-events:none}
   .screen .sea{z-index:1;box-shadow:0 -24px 50px rgba(10,14,30,.45)}
   .sea-edge{position:absolute;left:0;right:0;top:-88px;height:90px;z-index:1;display:block}
   .screen .dock, .screen footer{position:relative;z-index:1}
@@ -120,12 +120,12 @@
   }
   @media (prefers-reduced-motion:reduce){.swell{display:none}}
 
-  .pin .halo{fill:none;stroke:#55DDE0;stroke-width:2;opacity:.35;transition:all .5s}
-  .pin .dot{fill:#F2E1BB;transition:fill .4s}
-  .pin text{fill:#154566;transition:fill .4s}
-  .pin.on .dot{fill:#55DDE0}
+  .pin .halo{fill:none;stroke:#F0905F;stroke-width:2;opacity:.35;transition:all .5s}
+  .pin .dot{fill:#E9D3A8;transition:fill .4s}
+  .pin text{fill:#1D4E9E;transition:fill .4s}
+  .pin.on .dot{fill:#F0905F}
   .pin.on .halo{opacity:.9;stroke-width:3}
-  .pin.on text{fill:#151E3F}
+  .pin.on text{fill:#13213D}
   /* sem o rastro do trecho já navegado: fica só o pontilhado do caminho à frente */
   #wake,#wakeGlow{display:none}
   .sea-intro{position:absolute;top:70px;left:40px;color:var(--cream);z-index:2}
@@ -147,16 +147,16 @@
   .dock h3{margin:0 0 14px;font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1}
   .dock p{margin:0 0 26px;max-width:460px;line-height:1.55;font-weight:300}
   .dock .btn{background:var(--navy);color:var(--cream)}
-  .dock .info{display:flex;gap:40px;margin-top:40px;border-top:1px solid rgba(34,12,16,.15);padding-top:18px;font-size:13px}
+  .dock .info{display:flex;gap:40px;margin-top:40px;border-top:1px solid rgba(19,33,61,.15);padding-top:18px;font-size:13px}
   .dock .info b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ocean);margin-bottom:4px}
-  footer{background:var(--wine);color:rgba(242,225,187,.7);font-size:12px;padding:20px 40px;display:flex;justify-content:space-between}
+  footer{background:var(--wine);color:rgba(233,211,168,.7);font-size:12px;padding:20px 40px;display:flex;justify-content:space-between}
 
   /* ---- sobreposições fixas no quadro ---- */
   .fab svg{width:30px;height:30px}
   .fab{text-decoration:none;transition:opacity .3s,visibility 0s 0s}
   .fab.off{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
   /* botões do WhatsApp no verde oficial do app; texto escuro para ficar legível (branco nesse verde tem contraste baixo) */
-  a.btn,.dock a.btn,a.fab{background:#25D366;color:#151E3F}
+  a.btn,.dock a.btn,a.fab{background:#25D366;color:#13213D}
   a.btn:hover,a.fab:hover{background:#1EBE5A}
   .fab:focus-visible,.btn:focus-visible,.card .go:focus-visible{outline:2px solid var(--aqua);outline-offset:3px}
   .fab{position:absolute;right:34px;bottom:24px;z-index:5;width:56px;height:56px;border-radius:50%;background:var(--aqua);color:var(--navy);
@@ -188,11 +188,11 @@
   .screen .hero p{font-size:clamp(16px,1.6vw,19px)}
   .photo .tag{right:var(--gut)}
   /* mar com um tom só, igual ao da onda da frente (o degradê clareava o mar e a onda parecia mais escura) */
-  .sea{background:#154566}
+  .sea{background:#1D4E9E}
   /* foto do hero (provisória) */
   .photo{background:url(img/hero.webp?v=2) center 60%/cover no-repeat}
   .photo .tag{display:none}
-  .screen[data-theme=day] .seafill{fill:#154566}
+  .screen[data-theme=day] .seafill{fill:#1D4E9E}
   .sea #map{max-width:1400px;margin:0 auto;overflow:visible}          /* o mapa para de crescer em telas muito largas */
   /* "svg.sea-edge" para vencer a regra geral ".sea svg{height:auto}", que esticava a faixa da onda em telas largas */
   .sea svg.sea-edge{height:var(--edge);top:calc(2px - var(--edge));overflow:visible;z-index:2;pointer-events:none}
@@ -244,24 +244,24 @@
   /* ---- carta enrolada: rolo fechado no mar e card de papel que se desenrola a partir do meio ---- */
   .sea{--rollH:clamp(44px,3.6vw,58px);--unroll:.5s cubic-bezier(.2,.8,.2,1)}
   /* o card é papel nos dois temas; o tamanho dele nunca muda, só o recorte (assim continua centralizado na marca) */
-  .sea .card{background:#F2E1BB;color:#220C10;--cardSub:#5a3f3a;border:0;border-radius:4px;
+  .sea .card{background:#E9D3A8;color:#13213D;--cardSub:#4A5672;border:0;border-radius:4px;
              backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 18px 40px rgba(8,14,32,.35);
              opacity:1;transform:none;clip-path:inset(50% 0 50% 0);
              /* ao terminar de fechar, o card some de vez: no Chrome com aceleração de vídeo o recorte
                 pode se perder por alguns quadros no fim da animação e o card aparecia aberto de novo */
              visibility:hidden;transition:clip-path var(--unroll),visibility 0s .5s;
-             background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23154566' stroke-width='1.2' opacity='.16'%3E%3Cpath d='M150,20 C110,30 100,70 120,100 C140,130 180,120 195,90'/%3E%3Cpath d='M150,0 C95,15 80,70 105,110 C130,150 190,140 210,100'/%3E%3Cpath d='M145,-20 C80,0 60,70 90,120 C120,170 200,160 225,110'/%3E%3Cpath d='M140,-40 C65,-15 40,70 75,130 C110,190 210,180 240,120'/%3E%3C/g%3E%3C/svg%3E");
+             background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%231D4E9E' stroke-width='1.2' opacity='.16'%3E%3Cpath d='M150,20 C110,30 100,70 120,100 C140,130 180,120 195,90'/%3E%3Cpath d='M150,0 C95,15 80,70 105,110 C130,150 190,140 210,100'/%3E%3Cpath d='M145,-20 C80,0 60,70 90,120 C120,170 200,160 225,110'/%3E%3Cpath d='M140,-40 C65,-15 40,70 75,130 C110,190 210,180 240,120'/%3E%3C/g%3E%3C/svg%3E");
              background-repeat:no-repeat;background-position:right -30px top -20px;background-size:min(60%,300px) auto}
   /* recorte negativo quando aberto: o papel aparece inteiro e a sombra não é cortada */
   .sea .card.show{clip-path:inset(-40px -40px -60px -40px);visibility:visible;transition:clip-path var(--unroll),visibility 0s 0s}
-  .sea .card .go{color:#154566}
+  .sea .card .go{color:#1D4E9E}
   .sea .card .gallery{border-radius:3px}
   .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 clamp(12px,1vw,18px)}
-  .card-head .nm{font-weight:700;letter-spacing:-.015em;color:#151E3F;font-size:clamp(22px,1.9vw,34px);line-height:1.1}
-  .card-head .co,.isle-roll .co{font-size:clamp(11px,.8vw,13px);color:#154566;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.85}
+  .card-head .nm{font-weight:700;letter-spacing:-.015em;color:#13213D;font-size:clamp(22px,1.9vw,34px);line-height:1.1}
+  .card-head .co,.isle-roll .co{font-size:clamp(11px,.8vw,13px);color:#1D4E9E;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.85}
   /* rolo fechado: só papel, pontas retas e a emenda onde termina a última volta */
   .isle-roll{position:absolute;height:var(--rollH);display:flex;align-items:center;justify-content:space-between;gap:12px;
-             padding:0 clamp(16px,1.6vw,26px);border-radius:3px;color:#151E3F;pointer-events:none;overflow:hidden;
+             padding:0 clamp(16px,1.6vw,26px);border-radius:3px;color:#13213D;pointer-events:none;overflow:hidden;
              background:linear-gradient(#FAF0D8 0%,#EBD6A8 45%,#C9AE78 100%);box-shadow:0 12px 22px rgba(8,14,32,.32);
              opacity:0;transform:translateY(-50%) scaleY(.15);transition:opacity .25s,transform .35s cubic-bezier(.2,.8,.2,1)}
   .isle-roll::after{content:"";position:absolute;left:0;right:0;top:80%;height:1px;background:#B99A62;box-shadow:0 1px 0 rgba(255,250,235,.7)}
@@ -282,14 +282,14 @@
   .sea .card>*{position:relative;z-index:1}
   .sea .card .map-deco{position:absolute;pointer-events:none;z-index:0}
   .sea .card .map-route{left:0;top:0;width:100%;height:100%;overflow:visible}
-  .sea .card .map-route path{fill:none;stroke:#8E2F22;stroke-width:1.6;stroke-dasharray:5 5;opacity:.45}
+  .sea .card .map-route path{fill:none;stroke:#BA4C1B;stroke-width:1.6;stroke-dasharray:5 5;opacity:.45}
   .sea .card .map-isle{right:-6px;bottom:-4px;width:clamp(110px,9vw,150px);opacity:.4}
   .sea .card .map-waves{right:0;bottom:100%;margin-bottom:2px;width:clamp(56px,4.6vw,80px);opacity:.3}
   .sea .card .map-badge{right:0;bottom:100%;margin-bottom:2px;width:clamp(24px,2.1vw,34px);opacity:.4}
   /* cada ilha com um tom de papel um pouco diferente */
   .sea .card[data-map="2"]{background-color:#F1DDB3}
   .sea .card[data-map="3"]{background-color:#F3E3C0}
-  .card-head .nm,.isle-roll .nm{font-family:"IM Fell English",Georgia,serif;font-weight:400;letter-spacing:0;color:#2a1410}
+  .card-head .nm,.isle-roll .nm{font-family:"IM Fell English",Georgia,serif;font-weight:400;letter-spacing:0;color:#13213D}
   .card-head .nm{font-size:clamp(28px,2.4vw,42px);white-space:nowrap}
   /* nome nunca quebra: se não houver espaço ao lado, as coordenadas descem para baixo dele, à direita */
   .card-head{flex-wrap:wrap;row-gap:2px}
@@ -301,7 +301,7 @@
   .sea .card p.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--lines);overflow:hidden;margin-bottom:6px}
   .sea .card p.scroll{overflow-y:auto;padding-right:8px;margin-bottom:6px;scrollbar-width:thin;scrollbar-color:#b89a6a transparent}
   .sea .card .more{display:block;margin:0 0 clamp(14px,1.2vw,20px);padding:4px 0;background:none;border:0;cursor:pointer;
-                   font:600 clamp(13px,.95vw,15px) Sora,sans-serif;color:#8E2F22;text-decoration:underline;text-underline-offset:3px}
+                   font:600 clamp(13px,.95vw,15px) Sora,sans-serif;color:#1D4E9E;text-decoration:underline;text-underline-offset:3px}
   .sea .card .more[hidden]{display:none}
   .sea .card .more:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
   /* subtítulo logo abaixo do nome */
@@ -309,9 +309,9 @@
   .sea .card p b{white-space:nowrap;font-weight:700}   /* "Botos-cinza" não quebra no hífen */
   .sea .card .sub{font-family:"IM Fell English",Georgia,serif;font-style:italic;color:#6b3b26;
                   font-size:clamp(16px,1.3vw,22px);line-height:1.25;margin:0 0 clamp(12px,1vw,18px)}
-  .sea .card .gallery{border:1.5px solid #2a1410;padding:4px;background:#F2E1BB;border-radius:0}
+  .sea .card .gallery{border:1.5px solid #13213D;padding:4px;background:#E9D3A8;border-radius:0}
   .sea .card .gallery img{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)}
-  .sea .card .go{color:#8E2F22;display:inline-flex;align-items:center;gap:.5em}
+  .sea .card .go{color:#1D4E9E;display:inline-flex;align-items:center;gap:.5em}
   .sea .card .go .x{width:1em;height:1em;flex:none}
   @media (max-width:819px){
     .sea .card .map-waves,.sea .card .map-badge{display:none}
@@ -321,34 +321,34 @@
   /* ---- fotos no card: passam sozinhas, clique abre em tela cheia ---- */
   .card:not(.show){pointer-events:none}
   .gallery{position:relative;aspect-ratio:16/9;max-height:34vh;width:100%;border-radius:14px;overflow:hidden;cursor:zoom-in;
-           margin-bottom:clamp(14px,1.2vw,22px);background:#0f2a40}
+           margin-bottom:clamp(14px,1.2vw,22px);background:#13213D}
   .gallery img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);
                transition:opacity 1s ease,transform 6s ease-out}
   .gallery img.on{opacity:1;transform:scale(1)}
-  .gallery .zoom{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:rgba(21,30,63,.6);
+  .gallery .zoom{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:rgba(19,33,61,.6);
                  display:flex;align-items:center;justify-content:center;transition:background .2s}
-  .gallery .zoom svg{width:16px;height:16px;fill:none;stroke:#F2E1BB;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .gallery .zoom svg{width:16px;height:16px;fill:none;stroke:#E9D3A8;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
   .gallery:hover .zoom,.gallery:focus-visible .zoom{background:var(--aqua)}
-  .gallery:hover .zoom svg,.gallery:focus-visible .zoom svg{stroke:#151E3F}
+  .gallery:hover .zoom svg,.gallery:focus-visible .zoom svg{stroke:#13213D}
   .gallery:focus-visible{outline:2px solid var(--aqua);outline-offset:3px}
   .gallery .dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:4px}
   .gallery .dots button{width:22px;height:22px;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
-  .gallery .dots button::after{content:"";width:7px;height:7px;border-radius:50%;background:rgba(242,225,187,.55);transition:all .3s}
-  .gallery .dots button.on::after{background:#F2E1BB;width:18px;border-radius:4px}
+  .gallery .dots button::after{content:"";width:7px;height:7px;border-radius:50%;background:rgba(233,211,168,.55);transition:all .3s}
+  .gallery .dots button.on::after{background:#E9D3A8;width:18px;border-radius:4px}
   @media (max-width:819px){ .gallery{aspect-ratio:auto;height:clamp(96px,17vh,170px);margin-bottom:12px;border-radius:12px} }
   @media (prefers-reduced-motion:reduce){ .gallery img{transition:opacity .3s;transform:none} }
 
   /* visualizador em tela cheia */
   .lb{position:fixed;inset:0;z-index:50;background:rgba(11,16,34,.94);display:flex;align-items:center;justify-content:center;
-      opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s;font-family:Sora,sans-serif;color:#F2E1BB}
+      opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s;font-family:Sora,sans-serif;color:#E9D3A8}
   .lb.open{opacity:1;visibility:visible;transition:opacity .3s}
   .lb figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:min(92vw,1400px)}
   .lb img{width:min(92vw,1400px,calc(78vh * 1.6));height:auto;max-height:78vh;object-fit:contain;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.5);user-select:none;-webkit-user-drag:none}
   .lb figcaption{display:flex;gap:16px;align-items:baseline;font-size:15px}
   .lb figcaption b{font-weight:700} .lb figcaption span{opacity:.65;font-size:13px}
-  .lb button{position:absolute;border:0;background:rgba(242,225,187,.12);color:#F2E1BB;border-radius:50%;width:52px;height:52px;
+  .lb button{position:absolute;border:0;background:rgba(233,211,168,.12);color:#E9D3A8;border-radius:50%;width:52px;height:52px;
              cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s}
-  .lb button:hover,.lb button:focus-visible{background:var(--aqua);color:#151E3F;outline:none}
+  .lb button:hover,.lb button:focus-visible{background:var(--aqua);color:#13213D;outline:none}
   .lb button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
   .lb .lb-x{top:20px;right:20px}
   .lb .lb-prev{left:24px;top:50%;transform:translateY(-50%)}
@@ -364,14 +364,14 @@
   .sea .card .go{display:inline-flex;align-items:center;gap:10px;margin-top:4px;text-decoration:none;font-size:clamp(15px,1.1vw,18px)}
   .sea .card .go .x{width:1.05em;height:1.05em}
   .sea .card .go span{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;
-                      background:#154566;color:#F2E1BB;font-weight:700;box-shadow:0 2px 0 rgba(21,30,63,.25);transition:background .2s}
+                      background:#1D4E9E;color:#E9D3A8;font-weight:700;box-shadow:0 2px 0 rgba(19,33,61,.25);transition:background .2s}
   .sea .card .go span::after{content:"→";margin-left:.5em}
-  .sea .card .go:hover span{background:#0f3550}
+  .sea .card .go:hover span{background:#173F80}
   .sea .card .go:focus-visible{outline:none}
-  .sea .card .go:focus-visible span{outline:3px solid #154566;outline-offset:3px}
+  .sea .card .go:focus-visible span{outline:3px solid #1D4E9E;outline-offset:3px}
   /* 3. duração e horário de saída, logo abaixo do subtítulo */
   .sea .card .sub:has(+ .meta){margin-bottom:6px}
-  .sea .card .meta{font:600 clamp(13px,.95vw,15px)/1.3 Sora,sans-serif;color:#154566;margin:0 0 clamp(12px,1vw,18px)}
+  .sea .card .meta{font:600 clamp(13px,.95vw,15px)/1.3 Sora,sans-serif;color:#1D4E9E;margin:0 0 clamp(12px,1vw,18px)}
   /* 4. tablet em pé: o card não passa de 560px, para as linhas não ficarem longas demais */
   @media (min-width:600px) and (max-width:819px){
     .sea .card{left:0;right:0;width:min(560px,calc(100% - 20px));margin:0 auto}
@@ -380,16 +380,16 @@
   .progress{pointer-events:none}
   .progress.on,.progress:focus-within{opacity:1;pointer-events:auto}
   .progress button{position:relative;display:block;width:26px;height:26px;padding:0;border-radius:50%;background:none;cursor:pointer;
-                   border:1.5px solid rgba(242,225,187,.45);color:rgba(242,225,187,.6);font:700 10px/23px Sora,sans-serif;text-align:center;transition:all .3s}
+                   border:1.5px solid rgba(233,211,168,.45);color:rgba(233,211,168,.6);font:700 10px/23px Sora,sans-serif;text-align:center;transition:all .3s}
   .progress button::before{content:"";position:absolute;inset:-9px}   /* área de toque de 44px */
   .progress button.on{background:var(--aqua);border-color:var(--aqua);color:var(--navy)}
-  .progress button:hover{border-color:var(--aqua);color:#F2E1BB}
+  .progress button:hover{border-color:var(--aqua);color:#E9D3A8}
   .progress button.on:hover{color:var(--navy)}
   .progress button:focus-visible{outline:2px solid var(--aqua);outline-offset:3px}
   .sea .card:focus{outline:none}
   /* barco: clique troca a cor (surpresa, sem dica). Só o círculo invisível em volta dele recebe o clique;
      a sombra mantém o tom areia visível quando o barco para na areia */
-  #boat{fill:var(--boat,#FFFFFF);filter:drop-shadow(0 0 1.2px #151E3F) drop-shadow(0 0 1.2px #151E3F) drop-shadow(0 2px 4px rgba(8,14,32,.5))}
+  #boat{fill:var(--boat,#FFFFFF);filter:drop-shadow(0 0 1.2px #13213D) drop-shadow(0 0 1.2px #13213D) drop-shadow(0 2px 4px rgba(8,14,32,.5))}
   /* ---- hero: nome grande e centralizado, na letra de mapa antigo dos cards ---- */
   .hero-txt{left:var(--gut);right:var(--gut);top:50%;transform:translateY(-50%);max-width:none;
             display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -400,7 +400,7 @@
   .screen .hero p{font-size:clamp(17px,1.9vw,24px);font-weight:300;line-height:1.4;max-width:30ch;text-wrap:balance;margin:0 0 clamp(24px,3.2vh,36px);
                   opacity:1;text-shadow:0 1px 14px rgba(10,16,34,.6)}
   /* escurece o centro (onde está o texto), não mais a esquerda */
-  .photo::after{background:radial-gradient(ellipse 75% 50% at 50% 50%,rgba(21,30,63,.5) 0%,rgba(21,30,63,.18) 65%,rgba(21,30,63,0) 100%),
+  .photo::after{background:radial-gradient(ellipse 75% 50% at 50% 50%,rgba(19,33,61,.5) 0%,rgba(19,33,61,.18) 65%,rgba(19,33,61,0) 100%),
                 linear-gradient(transparent 70%,var(--sea1))}
   /* ---- botão do WhatsApp: no Hero só o verde; na Rota o verde vira o botão fixo ---- */
   .fab{overflow:hidden}
@@ -423,8 +423,8 @@
         <path transform="scale(1.22) rotate(3)" d="M-120,-20 C-110,-90 -20,-105 40,-95 C110,-80 135,-20 120,30 C100,88 20,105 -40,95 C-100,82 -128,30 -120,-20Z"/>
       </g>
       <path style="fill:var(--land)" d="M-120,-20 C-110,-90 -20,-105 40,-95 C110,-80 135,-20 120,30 C100,88 20,105 -40,95 C-100,82 -128,30 -120,-20Z"/>
-      <path style="fill:none;stroke:rgba(21,69,102,.25);stroke-width:1.2" d="M-80,-15 C-70,-55 -10,-65 30,-58 C78,-48 92,-12 80,18 C66,55 12,66 -28,58 C-68,50 -86,18 -80,-15Z"/>
-      <path style="fill:none;stroke:rgba(21,69,102,.25);stroke-width:1.2" d="M-40,-10 C-34,-30 0,-34 18,-30 C42,-24 48,-6 40,10 C32,28 6,32 -14,28 C-34,24 -44,8 -40,-10Z"/>
+      <path style="fill:none;stroke:rgba(29,78,158,.25);stroke-width:1.2" d="M-80,-15 C-70,-55 -10,-65 30,-58 C78,-48 92,-12 80,18 C66,55 12,66 -28,58 C-68,50 -86,18 -80,-15Z"/>
+      <path style="fill:none;stroke:rgba(29,78,158,.25);stroke-width:1.2" d="M-40,-10 C-34,-30 0,-34 18,-30 C42,-24 48,-6 40,10 C32,28 6,32 -14,28 C-34,24 -44,8 -40,-10Z"/>
     </symbol>
     <g id="boatShape">
       <!-- isotipo Ubiko (500x500 original, centralizado e reduzido) -->
@@ -438,13 +438,13 @@
       </g>
     </g>
     <pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse">
-      <path d="M80 0 L0 0 0 80" fill="none" stroke="rgba(242,225,187,.05)" stroke-width="1"/>
+      <path d="M80 0 L0 0 0 80" fill="none" stroke="rgba(233,211,168,.05)" stroke-width="1"/>
     </pattern>
     <linearGradient id="seaNight" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#151E3F"/><stop offset=".5" stop-color="#154566"/><stop offset="1" stop-color="#151E3F"/>
+      <stop offset="0" stop-color="#13213D"/><stop offset=".5" stop-color="#1D4E9E"/><stop offset="1" stop-color="#13213D"/>
     </linearGradient>
     <linearGradient id="seaDay" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#154566"/><stop offset=".5" stop-color="#1a5a80"/><stop offset="1" stop-color="#154566"/>
+      <stop offset="0" stop-color="#1D4E9E"/><stop offset=".5" stop-color="#2E64B8"/><stop offset="1" stop-color="#1D4E9E"/>
     </linearGradient>
   </defs>
 </svg>
@@ -452,8 +452,8 @@
 <header class="page">
   <h2>Opção A · tom Dia · v7</h2>
   <p>O barco fica mais embaixo e espera ancorado até o mar cobrir todo o topo. Só depois ele começa a navegar.</p>
-  <div class="swatches">
-    <i style="background:#151E3F"></i><i style="background:#154566"></i><i style="background:#55DDE0"></i><i style="background:#F2E1BB"></i><i style="background:#220C10"></i>
+  <div class="
+    <i style="background:#1D4E9E"></i><i style="background:#E9D3A8"></i><i style="background:#FBF7EF"></i><i style="background:#13213D"></i><i style="background:#BA4C1B"></i><i style="background:#F0905F"></i>
     &nbsp;sua paleta (o pôr do sol do topo é só um lugar para a foto)
   </div>
 </header>
@@ -483,9 +483,9 @@
 
     <section class="sea" id="sea">
       <svg class="sea-edge" viewBox="0 0 1000 100" preserveAspectRatio="none">
-        <path id="edgeBack" fill="#55DDE0" fill-opacity=".22"/>
-        <path id="edgeFront" fill="#154566"/>
-        <path id="edgeLine" fill="none" stroke="#55DDE0" stroke-opacity=".55" stroke-width="2.5"/>
+        <path id="edgeBack" fill="#FBF7EF" fill-opacity=".22"/>
+        <path id="edgeFront" fill="#1D4E9E"/>
+        <path id="edgeLine" fill="none" stroke="#FBF7EF" stroke-opacity=".55" stroke-width="2.5"/>
       </svg>
       <div class="sea-intro"><div class="eyebrow" data-i18n="intro.eyebrow">A rota</div><h3 data-i18n="intro.h3">Três ilhas,<br>um caminho.</h3></div>
       <svg id="map" viewBox="0 0 1000 4810">
@@ -661,14 +661,14 @@ setWhats(); document.addEventListener('langchange',setWhats);
    desce pela margem ao lado da foto, cruza o card e termina no X. A rota é refeita quando o card muda de tamanho. */
 (function mapaTesouro(){
   const NS='http://www.w3.org/2000/svg';
-  const INK='fill="none" stroke="#2a1410" stroke-linecap="round" stroke-linejoin="round"';
+  const INK='fill="none" stroke="#13213D" stroke-linecap="round" stroke-linejoin="round"';
   /* um desenho por ilha (canto de baixo) e um enfeite por card (acima das coordenadas) */
   /* um peixe a tinta virado para a direita, centrado em (x,y), tamanho s (corpo de ~50 de comprimento em s=1) */
   const FISH=(x,y,sc)=>`<g transform="translate(${x},${y}) scale(${sc})" stroke-width="${(1.3/sc).toFixed(2)}">`+
     `<path d="M22,0 C14,-10 -4,-12 -16,-2 L-16,2 C-4,12 14,10 22,0Z"/>`+
     `<path d="M-16,-2 C-21,-7 -25,-10 -29,-11 C-26,-4 -26,4 -29,11 C-25,10 -21,7 -16,2"/>`+
     `<path d="M-2,-10 C2,-16 8,-16 12,-8"/><path d="M-4,9 C-6,13 -10,14 -12,13 C-10,10 -9,8 -9,7"/>`+
-    `<path d="M12,-6 C9,-2 9,2 12,6"/><circle cx="16" cy="-2" r="1.4" fill="#2a1410" stroke="none"/>`+
+    `<path d="M12,-6 C9,-2 9,2 12,6"/><circle cx="16" cy="-2" r="1.4" fill="#13213D" stroke="none"/>`+
     `<path d="M3,-4 q3,3 0,7 M-3,-5 q3,3 0,8 M-9,-3 q3,3 0,6" stroke-width="${(.8/sc).toFixed(2)}" opacity=".6"/></g>`;
   const ISLES=[
     /* Pereirinha: boto saltando sobre as ondas */
@@ -682,12 +682,12 @@ setWhats(); document.addEventListener('langchange',setWhats);
       /* nadadeira do lado */
       `<path d="M101,55 C99,63 93,68 85,71 C89,65 91,60 91,53"/>`+
       /* olho, boca e linha da barriga */
-      `<circle cx="113" cy="43" r="1.6" fill="#2a1410" stroke="none"/><path d="M138,53.5 C131,53.5 125,53 119,51" stroke-width="1"/>`+
+      `<circle cx="113" cy="43" r="1.6" fill="#13213D" stroke="none"/><path d="M138,53.5 C131,53.5 125,53 119,51" stroke-width="1"/>`+
       `<path d="M50,58 C64,49 82,45 100,48 C108,50 115,53 122,55" stroke-width=".8" opacity=".6"/>`+
       /* hachura de gravura nas costas */
       `<path d="M46,52 l3,4 M52,45 l3,4 M58,39 l3,4 M65,34 l3,4 M96,29 l1,4.5 M103,32 l1,4.5 M109,35 l0,4" stroke-width=".8" opacity=".7"/>`+
       /* respingo da saída e onde vai mergulhar */
-      `<circle cx="10" cy="80" r="1.1" fill="#2a1410" stroke="none"/><circle cx="38" cy="84" r="1.1" fill="#2a1410" stroke="none"/><circle cx="6" cy="88" r=".9" fill="#2a1410" stroke="none"/>`+
+      `<circle cx="10" cy="80" r="1.1" fill="#13213D" stroke="none"/><circle cx="38" cy="84" r="1.1" fill="#13213D" stroke="none"/><circle cx="6" cy="88" r=".9" fill="#13213D" stroke="none"/>`+
       `<path d="M2,96 C5,90 10,89 14,93 M30,93 C33,88 39,88 42,94" stroke-width="1.1"/>`+
       `<path d="M140,62 C145,72 146,82 143,92" stroke-dasharray="2 4" stroke-width="1" opacity=".7"/>`+
       /* ondas */
@@ -706,7 +706,7 @@ setWhats(); document.addEventListener('langchange',setWhats);
   ];
   const TOPS=[
     ['map-waves','0 0 110 40',`<g ${INK} stroke-width="1.2"><path d="M2,10 q6,-6 12,0 t12,0"/><path d="M40,24 q6,-6 12,0 t12,0"/><path d="M10,34 q6,-6 12,0 t12,0"/></g>`],
-    ['map-badge','-20 -20 40 40',`<g ${INK} stroke-width="1.1"><circle r="13"/><path d="M0,-18 L0,18 M-18,0 L18,0" stroke-width=".8"/><path d="M0,-13 L3,0 L0,3 L-3,0Z" fill="#2a1410"/><path d="M0,13 L3,0 L-3,0Z"/></g>`],
+    ['map-badge','-20 -20 40 40',`<g ${INK} stroke-width="1.1"><circle r="13"/><path d="M0,-18 L0,18 M-18,0 L18,0" stroke-width=".8"/><path d="M0,-13 L3,0 L0,3 L-3,0Z" fill="#13213D"/><path d="M0,13 L3,0 L-3,0Z"/></g>`],
     ['map-badge','0 0 40 40',`<g ${INK} stroke-width="1.6"><circle cx="20" cy="6.5" r="3"/><path d="M20,9.5 L20,35 M13,14 L27,14 M8,25 C10,34 30,34 32,25 M8,25 l-1.5,4 M8,25 l4,1.5 M32,25 l1.5,4 M32,25 l-4,1.5"/></g>`]
   ];
   /* rotas: só pelas margens e pelo vão entre a foto e o texto (nunca riscam o texto), terminando no X */
@@ -736,7 +736,7 @@ setWhats(); document.addEventListener('langchange',setWhats);
     c.prepend(route, svg('map-isle','0 0 150 110',ISLES[n]));
     c.querySelector('.card-head').prepend(svg(...TOPS[n]));   /* logo acima das coordenadas */
     const go=c.querySelector('.go');
-    go.insertAdjacentHTML('afterbegin','<svg class="x" viewBox="0 0 16 16" aria-hidden="true"><path d="M3,3 L13,13 M13,3 L3,13" stroke="#8E2F22" stroke-width="2.6" stroke-linecap="round"/></svg>');
+    go.insertAdjacentHTML('afterbegin','<svg class="x" viewBox="0 0 16 16" aria-hidden="true"><path d="M3,3 L13,13 M13,3 L3,13" stroke="#BA4C1B" stroke-width="2.6" stroke-linecap="round"/></svg>');
     const draw=()=>{
       const W=c.clientWidth, H=c.clientHeight, g=c.querySelector('.gallery'), x=go.querySelector('.x'), head=c.querySelector('.card-head'), p=c.querySelector('p');
       if(!W||!H) return;
@@ -789,7 +789,7 @@ const labels=cards.map(c=>{
     const wg=document.createElementNS(ns,'g'), dur=5+Math.random()*2;
     wg.style.setProperty('--dur',dur.toFixed(2)+'s');
     wg.style.setProperty('--delay',(-Math.random()*dur).toFixed(2)+'s');
-    [[0,'#55DDE0',.55,3.5],[-14,'#F2E1BB',.18,1.5]].forEach(([dy,c,o,w])=>{
+    [[0,'#FBF7EF',.55,3.5],[-14,'#E9D3A8',.18,1.5]].forEach(([dy,c,o,w])=>{
       const p=document.createElementNS(ns,'path');
       p.setAttribute('d',front(y+dy,k*1.9));
       p.setAttribute('fill','none');p.setAttribute('stroke',c);p.setAttribute('stroke-opacity',o);
@@ -1006,7 +1006,7 @@ document.addEventListener('langchange',relayout);   /* textos em outro idioma mu
 document.fonts&&document.fonts.ready.then(relayout);
 sc.addEventListener('scroll',up,{passive:true});
 /* barco: cada clique passa para a próxima cor; toda visita começa no branco (nada é guardado) */
-const BOAT_COLORS=['#FFFFFF','#F2E1BB','#F58A55','#FFD166','#55DDE0'];
+const BOAT_COLORS=['#FFFFFF','#E9D3A8','#F0905F','#FFD166','#BA4C1B'];
 let boatColor=0;
 boatHit.firstChild.addEventListener('click',()=>{
   boatColor=(boatColor+1)%BOAT_COLORS.length;

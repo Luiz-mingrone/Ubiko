@@ -7,7 +7,7 @@
   const hit=document.querySelector('#boatLayer .boat-hit');
   if(!hit){ fails.push('no .boat-hit'); return done(); }
   const use=boat.querySelector('use'), fill=()=>getComputedStyle(use).fill;
-  const WANT=['rgb(242, 225, 187)','rgb(245, 138, 85)','rgb(255, 209, 102)','rgb(85, 221, 224)','rgb(255, 255, 255)'];
+  const WANT=['rgb(233, 211, 168)','rgb(240, 144, 95)','rgb(255, 209, 102)','rgb(186, 76, 27)','rgb(255, 255, 255)'];
 
   /* barco no mar, entre as ilhas 01 e 02 (cards fechados) */
   sc.scrollTop=2020*G.k-sc.clientHeight*(G.mobile?.34:.5)+sea.offsetTop+G.mapTop; up(); await wait(400);
