@@ -44,5 +44,19 @@
   heroDive(.5,true);
   near('reduced scale',scale(),1,.005); if(blur) near('reduced blur',op(blur),0,.01); near('reduced text',top()-y0,0,1); near('reduced shade',op(shade),.3,.02);
   go(0);
+
+  /* onda: mais alta, em camadas, com espuma; agita mais enquanto sobe e acalma depois */
+  const ids=['edgeBack','edgeMid','edgeFront','edgeLine','edgeFoam'], el=Object.fromEntries(ids.map(i=>[i,document.getElementById(i)]));
+  ids.forEach(i=>{ if(!el[i]) fails.push('no #'+i); });
+  if(el.edgeLine && cs(el.edgeLine).stroke!=='rgb(255, 255, 255)') fails.push('foam line not white ('+cs(el.edgeLine).stroke+')');
+  const eh=document.querySelector('svg.sea-edge').getBoundingClientRect().height;
+  if(eh<80) fails.push('edge height '+Math.round(eh)+'px (want >= 80)');
+  if(innerWidth>=1440 && eh<140) fails.push('edge height '+Math.round(eh)+'px at '+innerWidth+' (want >= 140)');
+  if(el.edgeLine){
+    go(S*.38); const hRise=el.edgeLine.getBBox().height;
+    go(S); const hCalm=el.edgeLine.getBBox().height;
+    if(!(hRise>hCalm*1.3)) fails.push('wave not livelier while rising ('+hRise.toFixed(1)+' vs '+hCalm.toFixed(1)+')');
+    go(0);
+  }
   done();
 })();

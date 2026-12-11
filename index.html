@@ -179,7 +179,7 @@
   .fab{right:32px;bottom:32px;width:62px;height:62px}
 
   /* ---- responsivo ---- */
-  :root{--gut:clamp(20px,5vw,64px);--edge:clamp(50px,6vw,110px)}
+  :root{--gut:clamp(20px,5vw,64px);--edge:clamp(80px,10vw,170px)}
   .frame,.screen,.hero{height:100vh;height:100dvh}
   .screen{overflow-x:hidden}
   nav{padding:28px var(--gut)}
@@ -492,8 +492,10 @@
     <section class="sea" id="sea">
       <svg class="sea-edge" viewBox="0 0 1000 100" preserveAspectRatio="none">
         <path id="edgeBack" fill="#F2E1BB" fill-opacity=".22"/>
+        <path id="edgeMid" fill="#1a5a80"/>
         <path id="edgeFront" fill="#154566"/>
-        <path id="edgeLine" fill="none" stroke="#F2E1BB" stroke-opacity=".55" stroke-width="2.5"/>
+        <path id="edgeLine" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+        <path id="edgeFoam" fill="none" stroke="#F2E1BB" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="14 22" vector-effect="non-scaling-stroke"/>
       </svg>
       <div class="sea-intro"><div class="eyebrow" data-i18n="intro.eyebrow">A rota</div><h3 data-i18n="intro.h3">Três ilhas,<br>um caminho.</h3></div>
       <svg id="map" viewBox="0 0 1000 4810">
@@ -823,9 +825,12 @@ function setRoute(mobile){
 setRoute(matchMedia('(max-width:819px)').matches);
 /* borda do mar: ondas maiores, com a altura mudando o tempo todo */
 (function(){
-  const back=document.getElementById('edgeBack'), front=document.getElementById('edgeFront'), line=document.getElementById('edgeLine');
+  const back=document.getElementById('edgeBack'), mid=document.getElementById('edgeMid'), front=document.getElementById('edgeFront'),
+        line=document.getElementById('edgeLine'), foam=document.getElementById('edgeFoam');
+  /* k: a onda agita mais enquanto o mar sobe sobre o Hero e acalma quando ele já cobriu (edgeLift) */
+  let k=1, clock=0;
   function wave(t,base,ph){
-    const a1=16+12*Math.sin(t*.33+ph), a2=6+5*Math.sin(t*.57+ph*2+1), a3=10+9*Math.sin(t*.21+ph+2);
+    const a1=k*(16+12*Math.sin(t*.33+ph)), a2=k*(6+5*Math.sin(t*.57+ph*2+1)), a3=k*(10+9*Math.sin(t*.21+ph+2));
     let pts=[];
     for(let x=0;x<=1000;x+=20){
       const env=.65+.35*Math.sin(x/230+t*.4+ph);
@@ -838,17 +843,22 @@ setRoute(matchMedia('(max-width:819px)').matches);
   }
   function draw(ms){
     const t=ms/1000;
-    const b=wave(t*.8,48,2.1), f=wave(t,60,0);
+    const b=wave(t*.8,48,2.1), m=wave(t*.9,54,1.1), f=wave(t,60,0);
     back.setAttribute('d','M0,100 L'+b.join(' L')+' L1000,100Z');
+    mid.setAttribute('d','M0,100 L'+m.join(' L')+' L1000,100Z');
     /* a frente desce além da borda da faixa (mesma cor do mar) para cobrir a última linha de pixels,
        senão a onda clara de trás aparece ali como uma linha reta */
     front.setAttribute('d','M0,160 L'+f.join(' L')+' L1000,160Z');
     line.setAttribute('d','M'+f.join(' L'));
+    foam.setAttribute('d','M'+f.map(pt=>{ const [x,y]=pt.split(','); return x+','+(+y+6).toFixed(1); }).join(' L'));
   }
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ draw(0); }
+  /* chamada pelo up() a cada rolagem: a forma acompanha a rolagem com o relógio parado */
+  window.edgeLift=p=>{ if(REDUCED_EDGE) return; k=1+.8*Math.sin(Math.PI*Math.min(1,1.3*p)); draw(clock); };
+  const REDUCED_EDGE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(REDUCED_EDGE){ draw(0); }
   else {
     /* relógio próprio: congela enquanto a página rola e continua de onde parou */
-    let clock=0, last=null, lastScroll=-1e9;
+    let last=null, lastScroll=-1e9;
     document.getElementById('scr').addEventListener('scroll',()=>{lastScroll=performance.now();},{passive:true});
     (function loop(now){
       const scrolling=now-lastScroll<180;
@@ -895,7 +905,8 @@ function heroDive(p,reduced){
 function up(){
   if(!G) geom();
   const vh=sc.clientHeight, k=G.k;
-  heroDive(Math.min(1,Math.max(0,sc.scrollTop/sea.offsetTop)),REDUCED.matches);
+  const cover=Math.min(1,Math.max(0,sc.scrollTop/sea.offsetTop));
+  heroDive(cover,REDUCED.matches); edgeLift(cover);
   /* desktop: barco no centro da tela (card centralizado junto); celular: mais acima, para não ficar atrás do painel */
   const anchor=vh*(G.mobile?.34:.5);
   /* só começa a andar quando o mar cobriu todo o topo */
