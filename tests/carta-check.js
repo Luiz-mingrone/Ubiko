@@ -119,6 +119,47 @@
     if(document.activeElement!==cards[1]) fails.push('marker 02 did not focus card 2');
   }
 
+  /* celular: card com o texto inteiro (sem "Ler mais"); se não couber, o card inteiro rola por dentro */
+  const goTo=async c=>{ sc.scrollTop=(+c.dataset.y)*G.k-vh*(G.mobile?.34:.5)+sea.offsetTop+G.mapTop; up(); await wait(900); };
+  const phoneChecks=(c,i,tag)=>{
+    const p=c.querySelector('p'), more=c.querySelector('.more'), L=tag+'phone card '+(i+1);
+    if(more && !more.hidden) fails.push(L+' still shows "Ler mais"');
+    if(p.scrollHeight>p.clientHeight+1) fails.push(L+' text clamped');
+    if(c.getBoundingClientRect().bottom>fabRest()-12+1) fails.push(L+' goes under the WhatsApp button');
+    /* rola só quando precisa: com "scrolls" há conteúdo escondido; sem ele o card cabe no espaço.
+       (scrollHeight sozinho engana: a ilhota desenhada no canto passa uns 4px da borda) */
+    const over=c.classList.contains('scrolls');
+    if(over && !(c.scrollHeight>c.clientHeight+8)) fails.push(L+' scrolls but nothing hidden');
+    if(!over && c.offsetHeight>fabRest()-12-56+1) fails.push(L+' too tall but does not scroll');
+    return over;
+  };
+  if(G.mobile){
+    for(const [i,c] of cards.entries()){
+      await goTo(c);
+      if(!phoneChecks(c,i,'')) continue;
+      const go=c.querySelector('.go'), L='phone card '+(i+1);
+      if(getComputedStyle(c).overflowY!=='auto') fails.push(L+' not scrollable');
+      if(getComputedStyle(c).overscrollBehaviorY!=='auto') fails.push(L+' traps the page scroll');
+      if(!c.classList.contains('more-below')) fails.push(L+' no fade at start');
+      const inBox=()=>{ const g=go.getBoundingClientRect(), b=c.getBoundingClientRect(); return g.top>=b.top-1&&g.bottom<=b.bottom+1; };
+      if(!inBox()) fails.push(L+' booking link hidden at start');
+      c.scrollTop=c.scrollHeight; c.dispatchEvent(new Event('scroll')); await wait(50);
+      if(c.classList.contains('more-below')) fails.push(L+' fade still at end');
+      if(!inBox()) fails.push(L+' booking link hidden at end');
+      c.querySelector('.gallery').click(); await wait(400);
+      if(!document.querySelector('.lb.open')) fails.push(L+' gallery does not open when scrolled');
+      document.querySelector('.lb-x').click(); await wait(400);
+      sc.scrollTop=0; up(); await wait(600); await goTo(c);
+      if(c.scrollTop!==0) fails.push(L+' did not reopen at the top');
+    }
+    /* card deixado aberto pelo "Ler mais" do computador + troca de idioma: continua igual no celular */
+    const c3=cards[2]; c3.classList.add('expanded'); Idioma.set('en'); await wait(600); await goTo(c3);
+    phoneChecks(c3,2,'EN ');
+    Idioma.set('pt'); await wait(600);
+  } else {
+    cards.forEach((c,i)=>{ if(c.style.maxHeight!==''||c.classList.contains('scrolls')) fails.push('desktop card '+(i+1)+' has phone scroll cap'); });
+  }
+
   /* Review Focus 5: tema noturno mantém o papel */
   const th=sc.dataset.theme; sc.dataset.theme=th==='day'?'night':'day'; await wait(30);
   if(getComputedStyle(c0).backgroundColor!=='rgb(242, 225, 187)') fails.push('card not paper in other theme ('+getComputedStyle(c0).backgroundColor+')');

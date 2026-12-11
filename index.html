@@ -229,6 +229,13 @@
     .screen .sea{z-index:auto}   /* sem camada própria no mar: assim o painel (z-index 4) fica por cima do barco */
     .sea .card{position:fixed;left:10px;right:10px;top:56px;bottom:auto;width:auto;max-width:none;padding:20px 18px;border-radius:20px;pointer-events:none;z-index:4}
     .sea .card.show{pointer-events:auto}
+    /* conteúdo maior que o espaço: o card inteiro rola por dentro; no fim, o arrasto segue para a página.
+       O botão de reservar fica preso no pé do card, com um esmaecido em cima enquanto há texto embaixo */
+    .sea .card.scrolls{overflow-y:auto;overscroll-behavior:auto;scrollbar-width:thin;scrollbar-color:#b89a6a transparent}
+    .sea .card.scrolls .go{position:sticky;bottom:-20px;margin-bottom:-20px;padding:8px 0 20px;background:#F2E1BB;z-index:1}
+    .sea .card.scrolls .go::before{content:"";position:absolute;left:-18px;right:-18px;bottom:100%;height:28px;pointer-events:none;
+      background:linear-gradient(rgba(242,225,187,0),#F2E1BB);opacity:0;transition:opacity .2s}
+    .sea .card.scrolls.more-below .go::before{opacity:1}
     .sea .card .num{font-size:36px}
     .sea .card h4{font-size:22px;margin:6px 0}
     .sea .card p{font-size:16px;margin-bottom:12px}
@@ -982,6 +989,8 @@ function up(){
   const fr=(fab.classList.contains('off')||fab.classList.contains('hero-mode'))?null:fab.getBoundingClientRect();
   const hits=(a,b)=>!(a.right<b.left||a.left>b.right||a.bottom<b.top||a.top>b.bottom);
   cards.forEach((c,i)=>{
+    /* card que acaba de abrir começa do topo */
+    if(i===active && !c.classList.contains('show') && c.scrollTop){ c.scrollTop=0; moreBelow(c); }
     c.classList.toggle('show',i===active);
     c.inert=i!==active;   /* card fechado: fora do Tab e dos leitores de tela */
     /* card fechado: só o nome da ilha. No celular ele some perto do topo (pontinhos 01/02/03)
@@ -1037,8 +1046,16 @@ function fitCards(){
       more=document.createElement('button'); more.type='button'; more.className='more';
       more.addEventListener('click',()=>{ c.classList.toggle('expanded'); relayout(); });
       p.after(more);
+      c.addEventListener('scroll',()=>moreBelow(c),{passive:true});
     }
     p.classList.remove('clamp','scroll'); p.style.maxHeight=''; more.hidden=true;
+    c.style.maxHeight=''; c.classList.remove('scrolls','more-below');
+    /* celular: nunca corta o texto; se o card não couber, ele inteiro rola por dentro */
+    if(mobile){
+      c.classList.remove('expanded');
+      if(c.offsetHeight>budget){ c.style.maxHeight=budget+'px'; c.classList.add('scrolls'); moreBelow(c); }
+      return;
+    }
     if(c.offsetHeight<=budget){ c.classList.remove('expanded'); return; }
     more.hidden=false;
     const lh=parseFloat(getComputedStyle(p).lineHeight), rest=c.offsetHeight-p.offsetHeight;
@@ -1050,6 +1067,8 @@ function fitCards(){
     else { p.style.setProperty('--lines',Math.min(4,avail)); p.classList.add('clamp'); }
   });
 }
+/* esmaecido no pé do card enquanto ainda há conteúdo abaixo */
+function moreBelow(c){ c.classList.toggle('more-below',c.classList.contains('scrolls')&&c.scrollTop+c.clientHeight<c.scrollHeight-2); }
 function relayout(){fitCards();layoutCards();up();}
 relayout(); addEventListener('resize',relayout);
 document.addEventListener('langchange',relayout);   /* textos em outro idioma mudam a altura dos cards */
