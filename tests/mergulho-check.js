@@ -66,6 +66,54 @@
   const eh=document.querySelector('svg.sea-edge').getBoundingClientRect().height;
   if(eh<80) fails.push('edge height '+Math.round(eh)+'px (want >= 80)');
   if(innerWidth>=1440 && eh<140) fails.push('edge height '+Math.round(eh)+'px at '+innerWidth+' (want >= 140)');
+
+  /* ondulação de baía: pixels reais, espuma em fios, degradê, anda para a direita, crista pontuda */
+  const svgE=document.querySelector('svg.sea-edge'), vb=()=>svgE.viewBox.baseVal;
+  const linePts=()=>el.edgeLine.getAttribute('d').slice(1).split(' L').map(s=>s.split(',').map(Number));
+  const vbOk=()=>vb() && Math.abs(vb().width-svgE.clientWidth)<=1 && Math.abs(vb().height-svgE.clientHeight)<=1;
+  if(!vbOk()) fails.push('viewBox not in px ('+(vb()?vb().width+'x'+vb().height:'none')+' vs '+svgE.clientWidth+'x'+svgE.clientHeight+')');
+  if(el.edgeFoam){
+    if(el.edgeFoam.tagName!=='g') fails.push('foam is not a group of strands');
+    else if(el.edgeFoam.children.length>12) fails.push('foam bounded: '+el.edgeFoam.children.length);
+  }
+  if(svgE.querySelector('[stroke-dasharray]')) fails.push('dashed foam still there');
+  if(el.edgeFront && !/^url\(/.test(cs(el.edgeFront).fill)) fails.push('front has no gradient');
+  if(el.edgeLine){
+    /* y da linha em x uniforme (interpolado), para comparar dois momentos */
+    const sample=()=>{ const p=linePts(), W=svgE.clientWidth, out=[]; let j=0;
+      for(let x=0;x<=W;x+=2){ while(j<p.length-2 && p[j+1][0]<x) j++; const a=p[j], b=p[j+1]; const f=b[0]===a[0]?0:(x-a[0])/(b[0]-a[0]); out.push(a[1]+(b[1]-a[1])*f); }
+      return out; };
+    /* em 4 momentos seguidos, o perfil 250 ms depois está sempre deslocado para a direita (2 a 20 px);
+       uma onda que balança no lugar dá deslocamentos que mudam de sinal */
+    go(0); await wait(300); const shifts=[];
+    for(let r=0;r<4;r++){ const s1=sample(); await wait(250); const s2=sample();
+      let best=0, bestErr=Infinity;
+      for(let sh=-15;sh<=15;sh++){ let e=0,n=0; for(let i=20;i<s1.length-20;i++){ const k=i-sh; if(k>=0&&k<s2.length){ e+=(s2[i]-s1[k])**2; n++; } } e/=n; if(e<bestErr){ bestErr=e; best=sh*2; } }
+      shifts.push(best); }
+    if(!shifts.every(b=>b>=2 && b<=20)) fails.push('wave does not travel right (shifts '+shifts.join(',')+' px in 250ms)');
+    /* crista pontuda: perto do topo (2% da altura da faixa) cada crista é mais estreita que cada vale perto do fundo.
+       Medido com edgeSurface(ms) em 17 instantes ao longo de um período inteiro da onda longa (16 s), somando todas
+       as cristas e vales: largura média crista / vale < .8 (onda redonda de antes: ~1,1–1,4; agora ~.6 no desktop, ~.4 no celular) */
+    if(typeof edgeSurface!=='function') fails.push('no edgeSurface(ms) to check the wave shape');
+    else { const cw=[],tw=[], cut=svgE.clientHeight*.02;
+      for(let ms=0;ms<=16000;ms+=1000){ const p=edgeSurface(ms);
+        const widthAt=(i,sign)=>{ const y0=p[i][1]; let l=i,r=i; while(l>0&&sign*(p[l-1][1]-y0)<=cut) l--; while(r<p.length-1&&sign*(p[r+1][1]-y0)<=cut) r++; return (l===0||r===p.length-1)?null:p[r][0]-p[l][0]; };
+        for(let i=1;i<p.length-1;i++){ const y=p[i][1];
+          if(y<p[i-1][1]&&y<=p[i+1][1]){ const w=widthAt(i,1); if(w) cw.push(w); }
+          if(y>p[i-1][1]&&y>=p[i+1][1]){ const w=widthAt(i,-1); if(w) tw.push(w); } } }
+      const avg=a=>a.reduce((s,v)=>s+v,0)/a.length, q=avg(cw)/avg(tw);
+      if(!(q<.8)) fails.push('crest not pointier than trough (crest/trough width '+q.toFixed(2)+')'); }
+    /* no pico da agitação a crista não dá laço */
+    go(S*.38); { const p=linePts(); for(let i=1;i<p.length;i++) if(p[i][0]<p[i-1][0]-.01){ fails.push('no loops at max agitation (x goes back at '+i+')'); break; } }
+    /* a frente desce além da faixa: a emenda de baixo não mostra a camada clara */
+    { const ys=el.edgeFront.getAttribute('d').match(/-?[\d.]+,-?[\d.]+/g).map(s=>+s.split(',')[1]);
+      if(!(Math.max(...ys)>=svgE.clientHeight+4)) fails.push('front covers the seam (max y '+Math.max(...ys)+' vs '+svgE.clientHeight+')'); }
+    /* tela girada / redimensionada: o viewBox acompanha */
+    svgE.style.width='70%'; dispatchEvent(new Event('resize')); await wait(80);
+    if(!vbOk()) fails.push('viewBox follows width ('+(vb()?vb().width:'none')+' vs '+svgE.clientWidth+')');
+    svgE.style.width=''; dispatchEvent(new Event('resize')); await wait(80);
+    go(0);
+  }
   if(el.edgeLine){
     go(S*.38); const hRise=el.edgeLine.getBBox().height;
     go(S); const hCalm=el.edgeLine.getBBox().height;

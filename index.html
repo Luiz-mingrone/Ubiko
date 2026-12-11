@@ -490,12 +490,19 @@
     </section>
 
     <section class="sea" id="sea">
-      <svg class="sea-edge" viewBox="0 0 1000 100" preserveAspectRatio="none">
-        <path id="edgeBack" fill="#F2E1BB" fill-opacity=".22"/>
-        <path id="edgeMid" fill="#1a5a80"/>
-        <path id="edgeFront" fill="#154566"/>
-        <path id="edgeLine" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-        <path id="edgeFoam" fill="none" stroke="#F2E1BB" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="14 22" vector-effect="non-scaling-stroke"/>
+      <svg class="sea-edge" aria-hidden="true">   <!-- viewBox em pixels reais, definido pelo JS (edgeSize) -->
+        <defs>
+          <linearGradient id="edgeGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="150">
+            <stop offset="0" stop-color="#4d93b8" stop-opacity=".92"/>
+            <stop offset=".35" stop-color="#1f5d86"/>
+            <stop offset="1" stop-color="#154566"/>
+          </linearGradient>
+        </defs>
+        <path id="edgeBack" fill="#9cc6d8" fill-opacity=".28"/>
+        <path id="edgeMid" fill="#2a6d93" fill-opacity=".75"/>
+        <path id="edgeFront" fill="url(#edgeGrad)"/>
+        <path id="edgeLine" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>
+        <g id="edgeFoam" fill="none" stroke="#fff" stroke-linecap="round"></g>
       </svg>
       <div class="sea-intro"><div class="eyebrow" data-i18n="intro.eyebrow">A rota</div><h3 data-i18n="intro.h3">Três ilhas,<br>um caminho.</h3></div>
       <svg id="map" viewBox="0 0 1000 4810">
@@ -829,44 +836,75 @@ function setRoute(mobile){
   [wake,glow,routeDone].forEach(p=>p.style.strokeDasharray=L);
 }
 setRoute(matchMedia('(max-width:819px)').matches);
-/* borda do mar: ondas maiores, com a altura mudando o tempo todo */
+/* borda do mar: ondulação de baía. Ondas de Gerstner andando para a direita (crista um pouco pontuda, vale largo),
+   em três camadas que andam em velocidades diferentes; desenho em pixels reais da faixa (esboço: esbocos/ondas.html) */
 (function(){
-  const back=document.getElementById('edgeBack'), mid=document.getElementById('edgeMid'), front=document.getElementById('edgeFront'),
-        line=document.getElementById('edgeLine'), foam=document.getElementById('edgeFoam');
+  const svg=document.querySelector('svg.sea-edge'), grad=document.getElementById('edgeGrad'),
+        back=document.getElementById('edgeBack'), mid=document.getElementById('edgeMid'), front=document.getElementById('edgeFront'),
+        line=document.getElementById('edgeLine'), foamG=document.getElementById('edgeFoam');
+  /* A altura (px numa faixa de 150 px), L comprimento (px), v velocidade (px/s), s inclinação (soma < 1: sem laço) */
+  const WAVES=[{A:20,L:560,v:34,s:.42,p:0},{A:9,L:260,v:23,s:.3,p:1.7},{A:4,L:110,v:15,s:.18,p:4.1}];
+  const LAYERS={back:{base:.42,amp:.75,spd:.55,ph:2.3},mid:{base:.52,amp:.85,spd:.75,ph:1.1},front:{base:.62,amp:1,spd:1,ph:0}};
+  const FOAM=12, foam=[];
+  for(let i=0;i<FOAM;i++){ const f=document.createElementNS('http://www.w3.org/2000/svg','path'); foamG.appendChild(f); foam.push(f); }
   /* k: a onda agita mais enquanto o mar sobe sobre o Hero e acalma quando ele já cobriu (edgeLift) */
-  let k=1, clock=0, crestPts=[];
-  function wave(t,base,ph){
-    const a1=k*(16+12*Math.sin(t*.33+ph)), a2=k*(6+5*Math.sin(t*.57+ph*2+1)), a3=k*(10+9*Math.sin(t*.21+ph+2));
-    let pts=[];
-    for(let x=0;x<=1000;x+=20){
-      const env=.65+.35*Math.sin(x/230+t*.4+ph);
-      const y=base+env*(Math.sin(x/125-t*.9+ph)*a1+Math.sin(x/61+t*1.25+ph)*a2)+Math.sin(x/290+t*.45+ph)*a3;
-      /* limite suave: a crista arredonda em vez de achatar nas bordas */
-      const ys=50+45*Math.tanh((y-50)/45);
-      pts.push(x+','+ys.toFixed(1));
+  let k=1, clock=0, crestPts=[], W=1000, H=150;
+  /* medidas da faixa: lidas só aqui (início, resize, relayout), nunca no desenho de cada quadro */
+  window.edgeSize=()=>{
+    W=svg.clientWidth||W; H=svg.clientHeight||H;
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    grad.setAttribute('y1',(H*.23).toFixed(1)); grad.setAttribute('y2',H);
+    draw(REDUCED.matches?0:clock);
+  };
+  /* pontos da superfície: [x, y, força da crista 0..1] */
+  function surface(t,L,step){
+    const sc=H/150*k, sk=Math.min(k,.95/.9), pts=[];
+    for(let a=-60;a<=W+60;a+=step){
+      let x=a, y=L.base*H, c=0;
+      for(const w of WAVES){
+        const kk=2*Math.PI/w.L, th=kk*a-kk*w.v*L.spd*t+w.p+L.ph;
+        x-=(w.s*sk/kk)*Math.sin(th); y-=w.A*L.amp*sc*Math.cos(th); c+=w.s*Math.cos(th);
+      }
+      pts.push([x,y,c/.9]);
     }
     return pts;
   }
+  /* para os testes: pontos [x,y] da linha da frente no instante ms (sem desenhar) */
+  window.edgeSurface=ms=>surface(ms/1000,LAYERS.front,4);
+  const pathOf=pts=>pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L');
+  const fillOf=(pts,bottom)=>'M'+pathOf(pts)+` L${W+60},${bottom} L-60,${bottom}Z`;
   function draw(ms){
     const t=ms/1000;
-    const b=wave(t*.8,48,2.1), m=wave(t*.9,54,1.1), f=wave(t,60,0);
-    crestPts=f.map(pt=>pt.split(',').map(Number));
-    back.setAttribute('d','M0,100 L'+b.join(' L')+' L1000,100Z');
-    mid.setAttribute('d','M0,100 L'+m.join(' L')+' L1000,100Z');
-    /* a frente desce além da borda da faixa (mesma cor do mar) para cobrir a última linha de pixels,
-       senão a onda clara de trás aparece ali como uma linha reta */
-    front.setAttribute('d','M0,160 L'+f.join(' L')+' L1000,160Z');
-    line.setAttribute('d','M'+f.join(' L'));
-    foam.setAttribute('d','M'+f.map(pt=>{ const [x,y]=pt.split(','); return x+','+(+y+6).toFixed(1); }).join(' L'));
+    back.setAttribute('d',fillOf(surface(t,LAYERS.back,6),H+4));
+    mid.setAttribute('d',fillOf(surface(t,LAYERS.mid,6),H+4));
+    const f=surface(t,LAYERS.front,4);
+    crestPts=f;
+    /* a frente desce além da faixa (mesma cor do mar) para cobrir a emenda de baixo */
+    front.setAttribute('d',fillOf(f,H+60));
+    line.setAttribute('d','M'+pathOf(f));
+    /* espuma: fios onde a crista passa de 40% da força; a força decide opacidade e espessura.
+       Cada trecho ganha um fio principal e um mais fino logo abaixo, espalhando (no máximo 12 no total) */
+    let n=0, run=[], peak=0;
+    const flush=()=>{
+      if(run.length>2 && n<FOAM){
+        const q=(peak-.4)/.6, a=foam[n++];
+        a.setAttribute('d','M'+run.map(p=>p[0].toFixed(1)+','+(p[1]+1.6).toFixed(1)).join(' L'));
+        a.setAttribute('stroke-opacity',(.35+.6*q).toFixed(2)); a.setAttribute('stroke-width',(1.4+2.4*q).toFixed(1));
+        if(n<FOAM){ const b=foam[n++], m=run.slice(Math.floor(run.length*.2),Math.ceil(run.length*.8));
+          b.setAttribute('d','M'+m.map(p=>(p[0]-6).toFixed(1)+','+(p[1]+6).toFixed(1)).join(' L'));
+          b.setAttribute('stroke-opacity',(.15+.3*q).toFixed(2)); b.setAttribute('stroke-width','1'); }
+      }
+      run=[]; peak=0;
+    };
+    for(const p of f){ if(p[2]>.4){ run.push(p); peak=Math.max(peak,Math.min(1,p[2])); } else flush(); }
+    flush();
+    for(let i=n;i<FOAM;i++) foam[i].removeAttribute('d');
   }
-  /* chamada pelo up() a cada rolagem: a forma acompanha a rolagem com o relógio parado;
-     só redesenha quando a agitação muda (depois que o mar cobriu o Hero, k fica em 1 e nada muda).
-     Movimento reduzido é lido na hora, então ligar a opção com a página aberta já vale. */
   window.edgeLift=p=>{
     const nk=REDUCED.matches?1:1+.8*Math.sin(Math.PI*Math.min(1,1.3*p));
     if(nk===k) return; k=nk; draw(REDUCED.matches?0:clock);
   };
-  /* ponto mais alto da linha da frente entre x0 e x1 (unidades da onda: x 0–1000, y 0–100) */
+  /* ponto mais alto da linha da frente entre x0 e x1 (px a partir da esquerda da faixa; retorna px a partir do topo) */
   window.edgeCrest=(x0,x1)=>{
     let y=Infinity;
     for(let i=0;i<crestPts.length;i++){
@@ -875,7 +913,7 @@ setRoute(matchMedia('(max-width:819px)').matches);
     }
     return y;
   };
-  draw(0);
+  edgeSize(); addEventListener('resize',edgeSize);
   /* relógio próprio: congela enquanto a página rola e continua de onde parou; parado com movimento reduzido */
   let last=null, lastScroll=-1e9;
   document.getElementById('scr').addEventListener('scroll',()=>{lastScroll=performance.now();},{passive:true});
@@ -977,7 +1015,7 @@ function up(){
   /* no Hero (antes da onda alcançar o botão verde) o botão fixo fica escondido */
   /* a troca acontece quando a crista da onda (acima do botão) chega ao botão, não o meio da onda */
   const er=seaEdge.getBoundingClientRect(), hbr=heroBtn.getBoundingClientRect();
-  const edgeGap=er.top+er.height*edgeCrest((hbr.left-er.left)/er.width*1000,(hbr.right-er.left)/er.width*1000)/100-hbr.bottom;
+  const edgeGap=er.top+edgeCrest(hbr.left-er.left,hbr.right-er.left)-hbr.bottom;
   const inHero=edgeGap>0;
   /* só anima quando se rola até a troca; num salto grande (tecla Home, link, marcador) a troca é direta */
   const jump=lastEdgeGap===null||Math.abs(edgeGap-lastEdgeGap)>vh*.5; lastEdgeGap=edgeGap;
@@ -1055,7 +1093,7 @@ function fitCards(){
     else { p.style.setProperty('--lines',Math.min(4,avail)); p.classList.add('clamp'); }
   });
 }
-function relayout(){fitCards();layoutCards();up();}
+function relayout(){edgeSize();fitCards();layoutCards();up();}
 relayout(); addEventListener('resize',relayout);
 document.addEventListener('langchange',relayout);   /* textos em outro idioma mudam a altura dos cards */
 document.fonts&&document.fonts.ready.then(relayout);
