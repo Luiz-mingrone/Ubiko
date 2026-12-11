@@ -30,17 +30,50 @@
 
   const NS='http://www.w3.org/2000/svg';
   const DUR=2600, FOLLOW_DELAY=220, SWIM=60, RIPPLE_MS=700;
-  const COLOR='#FFFFFF', FOAM='#F2E1BB';
-  const PINK='#E88DB4', PINK_CHANCE=1/20;   /* um a cada 20 golfinhos é rosa (boto-cor-de-rosa) */
+  const FOAM='#FFFFFF';
+  const PINK_CHANCE=1/20;   /* um a cada 20 golfinhos é rosa (boto-cor-de-rosa) */
+  /* cores realistas (fora da paleta do site): golfinho-nariz-de-garrafa cinza, dorso escuro e flancos claros; boto rosado */
+  const TONES={
+    gray:{flank:'#B3BDC4', side:'#84919C', back:'#56636F', fin:'#5F6C78', fluke:'#55626E'},
+    pink:{flank:'#F0C4C9', side:'#DE9DA8', back:'#C47A88', fin:'#C98290', fluke:'#BC7381'}
+  };
+  const TAIL_BEAT=650;   /* uma batida de cauda (ida ou volta) */
 
   function el(tag,attrs){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); return e; }
 
-  /* golfinho visto de cima, apontando para +x: corpo em gota (46 x 12), nadadeiras peitorais e cauda em "V" */
+  /* gradientes e desfoque da sombra, uma vez por <svg> */
+  function ensureDefs(svg){
+    if(!svg || svg.querySelector('#dolphinShadowBlur')) return;
+    const defs=el('defs',{});
+    for(const k in TONES){
+      const t=TONES[k], lg=el('linearGradient',{id:'dolphinBody-'+k,x1:0,y1:0,x2:0,y2:1});
+      [[0,t.flank],[.28,t.side],[.5,t.back],[.72,t.side],[1,t.flank]].forEach(([o,c])=>lg.appendChild(el('stop',{offset:o,'stop-color':c})));
+      defs.appendChild(lg);
+    }
+    const f=el('filter',{id:'dolphinShadowBlur',x:'-30%',y:'-60%',width:'160%',height:'220%'});
+    f.appendChild(el('feGaussianBlur',{stdDeviation:1.8}));
+    defs.appendChild(f);
+    svg.insertBefore(defs,svg.firstChild);
+  }
+
+  /* golfinho visto de cima, apontando para +x (bico em x=28, ponta da cauda em x=-26, ~54 x 24 com as nadadeiras):
+     bico curto, melão, corpo fusiforme, peitorais varridas para trás, barbatana dorsal vista de cima como uma lâmina escura,
+     cauda em meia-lua (em .fluke, articulada na raiz para bater), sombra desfocada embaixo d'água */
+  const BODY='M28,0 C28,-1.3 26,-2 23.5,-2.4 C21.5,-4.6 17,-6.2 10,-6.6 C2,-7 -6,-5.4 -12,-3 C-15,-2 -17,-1.6 -18,-1.4 L-18,1.4 C-17,1.6 -15,2 -12,3 C-6,5.4 2,7 10,6.6 C17,6.2 21.5,4.6 23.5,2.4 C26,2 28,1.3 28,0Z';
   function buildDolphin(pink=false){
-    const g=el('g',{class:pink?'dolphin pink':'dolphin',fill:pink?PINK:COLOR});
-    g.appendChild(el('path',{d:'M23,0 C20,-3 14,-6 4,-6 C-8,-6 -16,-3 -20,-1 L-20,1 C-16,3 -8,6 4,6 C14,6 20,3 23,0Z'}));
-    g.appendChild(el('path',{d:'M7,-5 L-1,-12 L-4,-5Z M7,5 L-1,12 L-4,5Z'}));
-    g.appendChild(el('path',{d:'M-19,0 L-28,-8 L-24,0 L-28,8Z'}));
+    const t=TONES[pink?'pink':'gray'];
+    const g=el('g',{class:pink?'dolphin pink':'dolphin'});
+    const shadow=el('g',{transform:'translate(2.5,3.5) scale(1.04)',opacity:.32,filter:'url(#dolphinShadowBlur)'});
+    shadow.appendChild(el('path',{d:BODY,fill:'#06243A'}));
+    g.appendChild(shadow);
+    g.appendChild(el('path',{class:'pecs',fill:t.fin,d:'M11,-5.8 C9,-8.5 6,-10.8 2.5,-11.6 C3.4,-9.4 4.6,-7.4 6,-6.4Z M11,5.8 C9,8.5 6,10.8 2.5,11.6 C3.4,9.4 4.6,7.4 6,6.4Z'}));
+    const tail=el('g',{transform:'translate(-17,0)'}), fluke=el('g',{class:'fluke'});
+    fluke.appendChild(el('path',{fill:t.fluke,d:'M1,-1.3 C-0.5,-5 -2.5,-9 -5.8,-12 C-6.6,-12.6 -7.6,-12 -7.3,-11 C-6.2,-7.5 -5.6,-3.5 -6,-0.9 L-4.8,0 L-6,0.9 C-5.6,3.5 -6.2,7.5 -7.3,11 C-7.6,12 -6.6,12.6 -5.8,12 C-2.5,9 -0.5,5 1,1.3Z'}));
+    tail.appendChild(fluke); g.appendChild(tail);
+    g.appendChild(el('path',{class:'body',d:BODY,fill:`url(#dolphinBody-${pink?'pink':'gray'})`}));
+    g.appendChild(el('path',{fill:t.back,opacity:.9,d:'M7,0 C4,-1.3 -1,-1.6 -4.5,-0.7 C-1,0.3 3,0.4 7,0Z'}));   /* barbatana dorsal */
+    g.appendChild(el('ellipse',{cx:6,cy:-2.4,rx:7,ry:.8,fill:'#FFFFFF',opacity:.15}));                  /* brilho da pele molhada */
+    g.appendChild(el('ellipse',{cx:15.5,cy:0,rx:.9,ry:.45,fill:'#2B343C',opacity:.6}));                   /* espiráculo */
     return g;
   }
 
@@ -58,7 +91,7 @@
      Remove sempre tudo o que criou, mesmo se a animação for cancelada. */
   async function surface(layer,spot,count,rand=Math.random){
     const wrap=el('g',{transform:`translate(${spot.x},${spot.y}) rotate(${spot.angle})`});
-    layer.appendChild(wrap);
+    layer.appendChild(wrap); ensureDefs(layer.ownerSVGElement);
     const anims=[];
     try{
       for(let i=0;i<count;i++){
@@ -73,6 +106,10 @@
           {transform:`translate(${SWIM*.8}px,0px) scale(1)`,opacity:.85,offset:.7},
           {transform:`translate(${SWIM}px,0px) scale(.75)`,opacity:0}
         ],{duration:DUR,delay,easing:'ease-in-out',fill:'both'}));
+        /* cauda batendo enquanto nada (gira na raiz, que é a origem do grupo .fluke) */
+        const fl=d.querySelector('.fluke'); fl.style.transformOrigin='0px 0px';
+        anims.push(fl.animate([{transform:'rotate(-9deg)'},{transform:'rotate(9deg)'}],
+          {duration:TAIL_BEAT,delay,iterations:Math.round(DUR/TAIL_BEAT),direction:'alternate',easing:'ease-in-out'}));
         ripple(pos,0,0,delay,anims,'ripple-rise');                     /* ao subir */
         ripple(pos,SWIM*.85,0,delay+DUR*.7,anims,'ripple-dive');       /* ao mergulhar */
       }
