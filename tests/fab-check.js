@@ -11,8 +11,8 @@
   const route=()=>(+card.dataset.y)*G.k-sc.clientHeight*(G.mobile?.34:.5)+sea.offsetTop+G.mapTop;
   /* rolagem em que a onda alcança o botão verde. O botão desce com o texto (mergulho do Hero), então o ponto
      é procurado de verdade: a distância onda–botão só diminui ao rolar, uma busca binária basta */
-  const gapAt=y=>{ sc.scrollTop=y; up(); return sea.getBoundingClientRect().top-edge.getBoundingClientRect().height*.5-hb.getBoundingClientRect().bottom; };
-  let lo=0, hi=sea.offsetTop; for(let i=0;i<30;i++){ const m=(lo+hi)/2; if(gapAt(m)>0) lo=m; else hi=m; }
+  const inHeroAt=y=>{ sc.scrollTop=y; up(); return fabInHero; };
+  let lo=0, hi=sea.offsetTop; for(let i=0;i<30;i++){ const m=(lo+hi)/2; if(inHeroAt(m)) lo=m; else hi=m; }
   go(0); const T=lo, past=T+40, before=Math.max(0,T-40);
   const running=()=>fab.getAnimations({subtree:true}).concat(hb.getAnimations()).filter(a=>a.playState==='running' && !(a instanceof CSSTransition)).length;   /* o esmaecer de .off é CSS e não conta */
   const width=()=>fab.getBoundingClientRect().width;

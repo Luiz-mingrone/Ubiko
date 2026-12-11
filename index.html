@@ -834,7 +834,7 @@ setRoute(matchMedia('(max-width:819px)').matches);
   const back=document.getElementById('edgeBack'), mid=document.getElementById('edgeMid'), front=document.getElementById('edgeFront'),
         line=document.getElementById('edgeLine'), foam=document.getElementById('edgeFoam');
   /* k: a onda agita mais enquanto o mar sobe sobre o Hero e acalma quando ele já cobriu (edgeLift) */
-  let k=1, clock=0;
+  let k=1, clock=0, crestPts=[];
   function wave(t,base,ph){
     const a1=k*(16+12*Math.sin(t*.33+ph)), a2=k*(6+5*Math.sin(t*.57+ph*2+1)), a3=k*(10+9*Math.sin(t*.21+ph+2));
     let pts=[];
@@ -850,6 +850,7 @@ setRoute(matchMedia('(max-width:819px)').matches);
   function draw(ms){
     const t=ms/1000;
     const b=wave(t*.8,48,2.1), m=wave(t*.9,54,1.1), f=wave(t,60,0);
+    crestPts=f.map(pt=>pt.split(',').map(Number));
     back.setAttribute('d','M0,100 L'+b.join(' L')+' L1000,100Z');
     mid.setAttribute('d','M0,100 L'+m.join(' L')+' L1000,100Z');
     /* a frente desce além da borda da faixa (mesma cor do mar) para cobrir a última linha de pixels,
@@ -858,22 +859,33 @@ setRoute(matchMedia('(max-width:819px)').matches);
     line.setAttribute('d','M'+f.join(' L'));
     foam.setAttribute('d','M'+f.map(pt=>{ const [x,y]=pt.split(','); return x+','+(+y+6).toFixed(1); }).join(' L'));
   }
-  /* chamada pelo up() a cada rolagem: a forma acompanha a rolagem com o relógio parado */
-  window.edgeLift=p=>{ if(REDUCED_EDGE) return; k=1+.8*Math.sin(Math.PI*Math.min(1,1.3*p)); draw(clock); };
-  const REDUCED_EDGE=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(REDUCED_EDGE){ draw(0); }
-  else {
-    /* relógio próprio: congela enquanto a página rola e continua de onde parou */
-    let last=null, lastScroll=-1e9;
-    document.getElementById('scr').addEventListener('scroll',()=>{lastScroll=performance.now();},{passive:true});
-    (function loop(now){
-      const scrolling=now-lastScroll<180;
-      if(last!==null && !scrolling) clock+=now-last;
-      last=now;
-      if(!scrolling) draw(clock);
-      requestAnimationFrame(loop);
-    })(performance.now());
-  }
+  /* chamada pelo up() a cada rolagem: a forma acompanha a rolagem com o relógio parado;
+     só redesenha quando a agitação muda (depois que o mar cobriu o Hero, k fica em 1 e nada muda).
+     Movimento reduzido é lido na hora, então ligar a opção com a página aberta já vale. */
+  window.edgeLift=p=>{
+    const nk=REDUCED.matches?1:1+.8*Math.sin(Math.PI*Math.min(1,1.3*p));
+    if(nk===k) return; k=nk; draw(REDUCED.matches?0:clock);
+  };
+  /* ponto mais alto da linha da frente entre x0 e x1 (unidades da onda: x 0–1000, y 0–100) */
+  window.edgeCrest=(x0,x1)=>{
+    let y=Infinity;
+    for(let i=0;i<crestPts.length;i++){
+      const [x,py]=crestPts[i], nx=i+1<crestPts.length?crestPts[i+1][0]:x, px=i>0?crestPts[i-1][0]:x;
+      if(nx>=x0 && px<=x1) y=Math.min(y,py);   /* inclui os vizinhos: a linha entre pontos também conta */
+    }
+    return y;
+  };
+  draw(0);
+  /* relógio próprio: congela enquanto a página rola e continua de onde parou; parado com movimento reduzido */
+  let last=null, lastScroll=-1e9;
+  document.getElementById('scr').addEventListener('scroll',()=>{lastScroll=performance.now();},{passive:true});
+  (function loop(now){
+    const scrolling=now-lastScroll<180, still=REDUCED.matches;
+    if(last!==null && !scrolling && !still) clock+=now-last;
+    last=now;
+    if(!scrolling && !still) draw(clock);
+    requestAnimationFrame(loop);
+  })(performance.now());
 })();const shade=document.getElementById('shade');
 const map=document.getElementById('map'), boatLayer=document.getElementById('boatLayer'), END_Y=4845, vig=document.getElementById('vig'), vigRect=document.getElementById('vigRect'), dock=document.querySelector('.dock');
 /* medidas do mapa: escala (px por unidade do mapa), origem e se está no layout de celular */
@@ -898,12 +910,14 @@ function geom(){
 /* mergulho do Hero. p: quanto o mar já cobriu (0 no topo, 1 coberto). Só muda transform e opacity,
    que o navegador anima sem redesenhar a foto; o desfoque vem da cópia .photo-blur, desfocada uma vez só */
 const heroPhoto=document.querySelector('.hero .photo'), heroBlur=document.querySelector('.hero .photo-blur'),
-      heroTxt=document.querySelector('.hero-txt'), heroFade=document.querySelectorAll('.hero-txt h1, .hero-txt p');
+      heroTxt=document.querySelector('.hero-txt'), heroFade=document.querySelectorAll('.hero-txt h1, .hero-txt p'),
+      heroNav=document.querySelector('.hero nav');
 function heroDive(p,reduced){
   const e=p*p*(3-2*p), s=reduced?'':`scale(${(1+.22*e).toFixed(4)})`;
   heroPhoto.style.transform=s;   /* a cópia desfocada está dentro da foto e cresce junto */
   heroBlur.style.opacity=reduced?0:e.toFixed(3);
   shade.style.opacity=(.6*e).toFixed(3);
+  heroNav.style.opacity=(1-.3*e).toFixed(3);   /* logo e PT/EN apagam um pouco com o tom azul, sem deixar de ser clicáveis */
   /* o texto desce com a água; o botão verde desce junto mas fica opaco (vira o botão fixo na troca) */
   heroTxt.style.transform=reduced?'':`translateY(calc(-50% + ${(.18*sc.clientHeight*e).toFixed(1)}px))`;
   heroFade.forEach(el=>el.style.opacity=Math.max(0,1-1.1*e).toFixed(3));
@@ -961,7 +975,9 @@ function up(){
   const scTop=sc.getBoundingClientRect().top;
   fab.classList.toggle('off',dock.getBoundingClientRect().top-scTop < vh*.8);
   /* no Hero (antes da onda alcançar o botão verde) o botão fixo fica escondido */
-  const edgeGap=sea.getBoundingClientRect().top-seaEdge.getBoundingClientRect().height*.5-heroBtn.getBoundingClientRect().bottom;
+  /* a troca acontece quando a crista da onda (acima do botão) chega ao botão, não o meio da onda */
+  const er=seaEdge.getBoundingClientRect(), hbr=heroBtn.getBoundingClientRect();
+  const edgeGap=er.top+er.height*edgeCrest((hbr.left-er.left)/er.width*1000,(hbr.right-er.left)/er.width*1000)/100-hbr.bottom;
   const inHero=edgeGap>0;
   /* só anima quando se rola até a troca; num salto grande (tecla Home, link, marcador) a troca é direta */
   const jump=lastEdgeGap===null||Math.abs(edgeGap-lastEdgeGap)>vh*.5; lastEdgeGap=edgeGap;

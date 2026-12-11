@@ -34,7 +34,18 @@
   if(cs(shade).backgroundColor!=='rgb(21, 69, 102)') fails.push('no navy shade: shade is '+cs(shade).backgroundColor);
   if(!(+cs(shade).zIndex < +cs(txt).zIndex)) fails.push('shade not below text (z '+cs(shade).zIndex+' vs '+cs(txt).zIndex+')');
   /* tela redimensionada / idioma trocado: relayout recalcula sem estragar o deslocamento */
-  const d1=top()-y0; relayout(); near('offset follows resize',top()-y0,d1,1);
+  const d1=top()-y0; relayout(); near('offset same after relayout',top()-y0,d1,1);
+  /* tela de verdade menor (100 px a menos): o deslocamento acompanha a nova altura */
+  sc.style.height=(vh-100)+'px'; relayout(); go(S*.5);
+  const y0s=(()=>{ go(0); const t=top(); go(S*.5); return t; })();
+  near('offset follows resize',top()-y0s,.09*(vh-100),2);
+  sc.style.height=''; relayout(); go(S*.5);
+  /* o escurecimento do centro da foto (::after) continua por cima da cópia desfocada */
+  if(blur && blur.parentElement!==photo) fails.push('blur copy not inside photo (vignette gets covered)');
+  if(blur && cs(blur).zIndex!=='auto') fails.push('blur copy has z-index '+cs(blur).zIndex+' (covers vignette)');
+  /* menu (logo e PT/EN) acompanha o tom azul: fica um pouco mais apagado, mas continua clicável */
+  const nav=hero.querySelector('nav');
+  near('half nav',op(nav),.85,.02); if(cs(nav).pointerEvents==='none') fails.push('nav not clickable');
 
   go(S); await wait(50);
   near('covered scale',scale(),1.22,.01); if(blur) near('covered blur',op(blur),1,.01); near('covered shade',op(shade),.6,.02); near('covered h1',op(h1),0,.01);
@@ -59,6 +70,33 @@
     go(S*.38); const hRise=el.edgeLine.getBBox().height;
     go(S); const hCalm=el.edgeLine.getBBox().height;
     if(!(hRise>hCalm*1.3)) fails.push('wave not livelier while rising ('+hRise.toFixed(1)+' vs '+hCalm.toFixed(1)+')');
+
+    /* depois que o mar cobriu o Hero, rolar não redesenha a onda (nada muda nela) */
+    let sets=0; const orig=el.edgeLine.setAttribute; el.edgeLine.setAttribute=function(){ sets++; return orig.apply(this,arguments); };
+    go(S); sets=0; go(S+200); go(S+400); go(S+600);
+    delete el.edgeLine.setAttribute;
+    if(sets>0) fails.push('wave redrawn '+sets+'x after hero covered');
+
+    /* movimento reduzido ligado com a página aberta: a onda para de reagir à rolagem */
+    go(S); const hFlat=el.edgeLine.getBBox().height;
+    Object.defineProperty(REDUCED,'matches',{get:()=>true,configurable:true});
+    go(S*.38); const hRed=el.edgeLine.getBBox().height;
+    delete REDUCED.matches;
+    near('reduced (live) wave height',hRed,hFlat,.5);
+
+    /* a troca para o botão flutuante acontece antes de a crista da onda (não o meio dela) tocar o botão verde */
+    /* a onda muda de forma com o tempo: confere em vários momentos */
+    const inHeroAt=y=>{ go(y); return fabInHero; }; let worst=-Infinity;
+    for(let r=0;r<8;r++){
+      go(0); await wait(450);
+      let lo=0, hi=S; for(let i=0;i<30;i++){ const m=(lo+hi)/2; if(inHeroAt(m)) lo=m; else hi=m; }
+      go(lo); const b=hb.getBoundingClientRect(), L=el.edgeLine, M=L.getScreenCTM(), n=L.getTotalLength();
+      let crest=Infinity;
+      for(let s=0;s<=n;s+=2){ const p=L.getPointAtLength(s), q=new DOMPoint(p.x,p.y).matrixTransform(M);
+        if(q.x>=b.left && q.x<=b.right) crest=Math.min(crest,q.y); }
+      worst=Math.max(worst,b.bottom-crest);
+    }
+    if(!(worst<=2)) fails.push('wave crest swallows the button before the switch ('+Math.round(worst)+'px)');
     go(0);
   }
   done();
