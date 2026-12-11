@@ -232,9 +232,10 @@
     /* conteúdo maior que o espaço: o card inteiro rola por dentro; no fim, o arrasto segue para a página.
        O botão de reservar fica preso no pé do card, com um esmaecido em cima enquanto há texto embaixo */
     .sea .card.scrolls{overflow-y:auto;overscroll-behavior:auto;scrollbar-width:thin;scrollbar-color:#b89a6a transparent}
-    .sea .card.scrolls .go{position:sticky;bottom:-20px;margin-bottom:-20px;padding:8px 0 20px;background:#F2E1BB;z-index:1}
-    .sea .card.scrolls .go::before{content:"";position:absolute;left:-18px;right:-18px;bottom:100%;height:28px;pointer-events:none;
-      background:linear-gradient(rgba(242,225,187,0),#F2E1BB);opacity:0;transition:opacity .2s}
+    .sea .card.scrolls .go{display:flex;position:sticky;bottom:-20px;margin:4px -18px -20px;padding:8px 18px 20px;background-color:inherit;z-index:1}
+    /* esmaecido na cor do próprio papel (cada card tem um tom) */
+    .sea .card.scrolls .go::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:28px;pointer-events:none;
+      background:linear-gradient(transparent,var(--paper,#F2E1BB));opacity:0;transition:opacity .2s}
     .sea .card.scrolls.more-below .go::before{opacity:1}
     .sea .card .num{font-size:36px}
     .sea .card h4{font-size:22px;margin:6px 0}
@@ -294,8 +295,8 @@
   .sea .card .map-waves{right:0;bottom:100%;margin-bottom:2px;width:clamp(56px,4.6vw,80px);opacity:.3}
   .sea .card .map-badge{right:0;bottom:100%;margin-bottom:2px;width:clamp(24px,2.1vw,34px);opacity:.4}
   /* cada ilha com um tom de papel um pouco diferente */
-  .sea .card[data-map="2"]{background-color:#F1DDB3}
-  .sea .card[data-map="3"]{background-color:#F3E3C0}
+  .sea .card[data-map="2"]{background-color:#F1DDB3;--paper:#F1DDB3}
+  .sea .card[data-map="3"]{background-color:#F3E3C0;--paper:#F3E3C0}
   .card-head .nm,.isle-roll .nm{font-family:"IM Fell English",Georgia,serif;font-weight:400;letter-spacing:0;color:#2a1410}
   .card-head .nm{font-size:clamp(28px,2.4vw,42px);white-space:nowrap}
   /* nome nunca quebra: se não houver espaço ao lado, as coordenadas descem para baixo dele, à direita */
@@ -1047,6 +1048,7 @@ function fitCards(){
       more.addEventListener('click',()=>{ c.classList.toggle('expanded'); relayout(); });
       p.after(more);
       c.addEventListener('scroll',()=>moreBelow(c),{passive:true});
+      edgeHandoff(c);
     }
     p.classList.remove('clamp','scroll'); p.style.maxHeight=''; more.hidden=true;
     c.style.maxHeight=''; c.classList.remove('scrolls','more-below');
@@ -1066,6 +1068,28 @@ function fitCards(){
     if(open){ p.style.maxHeight=avail*lh+'px'; p.classList.add('scroll'); }
     else { p.style.setProperty('--lines',Math.min(4,avail)); p.classList.add('clamp'); }
   });
+}
+/* celular: o card fica fixo na tela, então o navegador não passa a rolagem dele para a página (#scr).
+   Quando o card já está no começo/fim (ou nem rola), a roda e o dedo movem a página daqui. */
+function edgeHandoff(c){
+  const phone=()=>matchMedia('(max-width:819px)').matches;
+  const canScroll=dy=>c.classList.contains('scrolls') &&
+    (dy>0 ? c.scrollTop+c.clientHeight<c.scrollHeight-1 : c.scrollTop>0);
+  c.addEventListener('wheel',e=>{
+    if(!phone()||e.ctrlKey||canScroll(e.deltaY)) return;
+    e.preventDefault();
+    sc.scrollTop+=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?sc.clientHeight:1);
+  },{passive:false});
+  let lastY=null;
+  c.addEventListener('touchstart',e=>{ lastY=e.touches.length===1?e.touches[0].clientY:null; },{passive:true});
+  c.addEventListener('touchmove',e=>{
+    if(lastY===null||!phone()) return;
+    const y=e.touches[0].clientY, dy=lastY-y; lastY=y;
+    if(!dy||canScroll(dy)) return;
+    if(e.cancelable) e.preventDefault();
+    sc.scrollTop+=dy;
+  },{passive:false});
+  c.addEventListener('touchend',()=>{ lastY=null; },{passive:true});
 }
 /* esmaecido no pé do card enquanto ainda há conteúdo abaixo */
 function moreBelow(c){ c.classList.toggle('more-below',c.classList.contains('scrolls')&&c.scrollTop+c.clientHeight<c.scrollHeight-2); }

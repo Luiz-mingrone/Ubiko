@@ -146,6 +146,22 @@
       c.scrollTop=c.scrollHeight; c.dispatchEvent(new Event('scroll')); await wait(50);
       if(c.classList.contains('more-below')) fails.push(L+' fade still at end');
       if(!inBox()) fails.push(L+' booking link hidden at end');
+      /* barra do botão: ocupa a largura toda do card, na mesma cor do papel */
+      if(go.getBoundingClientRect().width<c.clientWidth-2) fails.push(L+' booking bar narrower than the card ('+Math.round(go.getBoundingClientRect().width)+' vs '+c.clientWidth+')');
+      if(getComputedStyle(go).backgroundColor!==getComputedStyle(c).backgroundColor) fails.push(L+' booking bar colour differs from the card');
+      /* no fim do card, continuar rolando (roda ou dedo) move a página; no começo, a roda para baixo não move */
+      const r0=c.getBoundingClientRect(), mx=r0.left+r0.width/2, my=r0.top+r0.height/2;
+      let s0=sc.scrollTop; c.dispatchEvent(new WheelEvent('wheel',{deltaY:120,bubbles:true,cancelable:true,clientX:mx,clientY:my})); await wait(80);
+      if(!(sc.scrollTop>s0+50)) fails.push(L+' wheel at the end does not move the page');
+      await goTo(c);
+      s0=sc.scrollTop;
+      const T=(type,y)=>{ const t=new Touch({identifier:7,target:c,clientX:mx,clientY:y}); c.dispatchEvent(new TouchEvent(type,{bubbles:true,cancelable:true,touches:type==='touchend'?[]:[t],changedTouches:[t]})); };
+      c.scrollTop=c.scrollHeight; c.dispatchEvent(new Event('scroll'));
+      T('touchstart',my); T('touchmove',my-60); T('touchmove',my-120); T('touchend',my-120); await wait(80);
+      if(!(sc.scrollTop>s0+60)) fails.push(L+' finger drag at the end does not move the page');
+      await goTo(c); c.scrollTop=0; c.dispatchEvent(new Event('scroll'));
+      s0=sc.scrollTop; c.dispatchEvent(new WheelEvent('wheel',{deltaY:120,bubbles:true,cancelable:true,clientX:mx,clientY:my})); await wait(80);
+      if(Math.abs(sc.scrollTop-s0)>1) fails.push(L+' wheel at the start moves the page instead of the card');
       c.querySelector('.gallery').click(); await wait(400);
       if(!document.querySelector('.lb.open')) fails.push(L+' gallery does not open when scrolled');
       document.querySelector('.lb-x').click(); await wait(400);
