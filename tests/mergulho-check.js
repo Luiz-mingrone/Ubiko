@@ -125,6 +125,15 @@
     delete el.edgeLine.setAttribute;
     if(sets>0) fails.push('wave redrawn '+sets+'x after hero covered');
 
+    /* com a faixa fora da tela (pessoa lendo os cards), a onda não é redesenhada a cada quadro (bateria do celular) */
+    { go(S+vh*2); await wait(500); let n=0; const o=el.edgeLine.setAttribute;
+      el.edgeLine.setAttribute=function(){ n++; return o.apply(this,arguments); };
+      await wait(400); delete el.edgeLine.setAttribute;
+      if(n>0) fails.push('wave redrawn '+n+'x per 400ms while off screen');
+      go(0); await wait(500); n=0; el.edgeLine.setAttribute=function(){ n++; return o.apply(this,arguments); };
+      await wait(300); delete el.edgeLine.setAttribute;
+      if(n===0) fails.push('wave not animating again back on screen'); }
+
     /* movimento reduzido ligado com a página aberta: a onda para de reagir à rolagem */
     go(S); const hFlat=el.edgeLine.getBBox().height;
     Object.defineProperty(REDUCED,'matches',{get:()=>true,configurable:true});

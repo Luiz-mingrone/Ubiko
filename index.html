@@ -915,13 +915,16 @@ setRoute(matchMedia('(max-width:819px)').matches);
   };
   edgeSize(); addEventListener('resize',edgeSize);
   /* relógio próprio: congela enquanto a página rola e continua de onde parou; parado com movimento reduzido */
-  let last=null, lastScroll=-1e9;
+  let last=null, lastScroll=-1e9, onScreen=true;
   document.getElementById('scr').addEventListener('scroll',()=>{lastScroll=performance.now();},{passive:true});
+  /* fora da tela (pessoa lendo os cards) a onda não é redesenhada: poupa a bateria do celular */
+  if('IntersectionObserver' in window)
+    new IntersectionObserver(es=>{ onScreen=es[es.length-1].isIntersecting; },{root:document.getElementById('scr')}).observe(svg);
   (function loop(now){
     const scrolling=now-lastScroll<180, still=REDUCED.matches;
     if(last!==null && !scrolling && !still) clock+=now-last;
     last=now;
-    if(!scrolling && !still) draw(clock);
+    if(!scrolling && !still && onScreen) draw(clock);
     requestAnimationFrame(loop);
   })(performance.now());
 })();const shade=document.getElementById('shade');
