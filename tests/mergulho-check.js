@@ -102,5 +102,19 @@
     if(!(worst<=2)) fails.push('wave crest swallows the button before the switch ('+Math.round(worst)+'px)');
     go(0);
   }
+  /* ondas do mar (linhas que passam): como a vinheta e o barco, só começam depois que o mar cobriu o Hero todo */
+  { const sw=document.getElementById('swell'), vr=document.getElementById('vigRect'), T=S+G.mapTop;
+    const swOp=()=>+cs(sw).opacity, run=()=>[...sw.children].some(g=>cs(g).animationPlayState==='running');
+    for(const [tag,y] of [['top',0],['rising',T*.5],['almost covered',T-2]]){
+      go(y); await wait(60);
+      if(swOp()>.001) fails.push('sea lines visible while '+tag+' ('+swOp().toFixed(2)+')');
+      if(run()) fails.push('sea lines animating while '+tag);
+    }
+    go(T+vh*.125); await wait(60);
+    if(Math.abs(swOp()-+vr.getAttribute('opacity'))>.02) fails.push('sea lines fade differs from the vignette ('+swOp().toFixed(2)+' vs '+vr.getAttribute('opacity')+')');
+    go(T+vh*.5); await wait(60);
+    if(swOp()<.99) fails.push('sea lines not fully shown after cover ('+swOp().toFixed(2)+')');
+    if(!REDUCED.matches && !run()) fails.push('sea lines not animating after cover');
+    go(0); }
   done();
 })();

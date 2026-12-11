@@ -118,6 +118,7 @@
     75%{opacity:.85}
     100%{transform:translateY(240px);opacity:0}
   }
+  .swell.idle>g{animation-play-state:paused}
   @media (prefers-reduced-motion:reduce){.swell{display:none}}
 
   .pin .halo{fill:none;stroke:#F58A55;stroke-width:2;opacity:.35;transition:all .5s}
@@ -890,7 +891,7 @@ setRoute(matchMedia('(max-width:819px)').matches);
     requestAnimationFrame(loop);
   })(performance.now());
 })();const shade=document.getElementById('shade');
-const map=document.getElementById('map'), boatLayer=document.getElementById('boatLayer'), END_Y=4845, vig=document.getElementById('vig'), vigRect=document.getElementById('vigRect'), dock=document.querySelector('.dock');
+const map=document.getElementById('map'), boatLayer=document.getElementById('boatLayer'), END_Y=4845, vig=document.getElementById('vig'), vigRect=document.getElementById('vigRect'), swellG=document.getElementById('swell'), dock=document.querySelector('.dock');
 /* medidas do mapa: escala (px por unidade do mapa), origem e se está no layout de celular */
 let G=null;
 function geom(){
@@ -956,7 +957,10 @@ function up(){
   vig.setAttribute('cx',pt.x); vig.setAttribute('cy',pt.y);
   vig.setAttribute('r',Math.hypot(sc.clientWidth,vh)*.4185/k);   /* 10% menor que antes (.465) */
   /* só aparece depois que o topo está todo coberto (quando o barco começa a andar), surgindo aos poucos em 1/4 de tela de rolagem */
-  vigRect.setAttribute('opacity',Math.min(1,covered/(vh*.25)).toFixed(3));
+  const seaIn=Math.min(1,covered/(vh*.25));
+  vigRect.setAttribute('opacity',seaIn.toFixed(3));
+  /* ondas do mar: mesma regra da vinheta. Paradas e invisíveis enquanto o mar ainda sobe sobre o Hero */
+  swellG.style.opacity=seaIn.toFixed(3); swellG.classList.toggle('idle',covered<=0);
   boat.setAttribute('transform',`translate(${pt.x},${pt.y}) rotate(${ang}) scale(.81)`);
   boatHit.setAttribute('transform',boat.getAttribute('transform'));
   [wake,glow,routeDone].forEach(w=>w.style.strokeDashoffset=L-l);
