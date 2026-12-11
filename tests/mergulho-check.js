@@ -60,8 +60,11 @@
   go(0);
 
   /* onda: mais alta, em camadas, com espuma; agita mais enquanto sobe e acalma depois */
-  const ids=['edgeBack','edgeMid','edgeFront','edgeLine','edgeFoam'], el=Object.fromEntries(ids.map(i=>[i,document.getElementById(i)]));
+  const ids=['edgeBack','edgeFront','edgeLine'], el=Object.fromEntries(ids.map(i=>[i,document.getElementById(i)]));
   ids.forEach(i=>{ if(!el[i]) fails.push('no #'+i); });
+  /* sem a segunda onda azul nem o pontilhado de espuma */
+  ['edgeMid','edgeFoam'].forEach(i=>{ if(document.getElementById(i)) fails.push('#'+i+' still there'); });
+  if(document.querySelector('svg.sea-edge [stroke-dasharray]')) fails.push('dotted line still on the wave');
   if(el.edgeLine && cs(el.edgeLine).stroke!=='rgb(255, 255, 255)') fails.push('foam line not white ('+cs(el.edgeLine).stroke+')');
   const eh=document.querySelector('svg.sea-edge').getBoundingClientRect().height;
   if(eh<80) fails.push('edge height '+Math.round(eh)+'px (want >= 80)');

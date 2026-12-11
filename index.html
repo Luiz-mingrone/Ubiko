@@ -492,10 +492,8 @@
     <section class="sea" id="sea">
       <svg class="sea-edge" viewBox="0 0 1000 100" preserveAspectRatio="none">
         <path id="edgeBack" fill="#F2E1BB" fill-opacity=".22"/>
-        <path id="edgeMid" fill="#1a5a80"/>
         <path id="edgeFront" fill="#154566"/>
         <path id="edgeLine" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-        <path id="edgeFoam" fill="none" stroke="#F2E1BB" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="14 22" vector-effect="non-scaling-stroke"/>
       </svg>
       <div class="sea-intro"><div class="eyebrow" data-i18n="intro.eyebrow">A rota</div><h3 data-i18n="intro.h3">Três ilhas,<br>um caminho.</h3></div>
       <svg id="map" viewBox="0 0 1000 4810">
@@ -831,8 +829,7 @@ function setRoute(mobile){
 setRoute(matchMedia('(max-width:819px)').matches);
 /* borda do mar: ondas maiores, com a altura mudando o tempo todo */
 (function(){
-  const back=document.getElementById('edgeBack'), mid=document.getElementById('edgeMid'), front=document.getElementById('edgeFront'),
-        line=document.getElementById('edgeLine'), foam=document.getElementById('edgeFoam');
+  const back=document.getElementById('edgeBack'), front=document.getElementById('edgeFront'), line=document.getElementById('edgeLine');
   /* k: a onda agita mais enquanto o mar sobe sobre o Hero e acalma quando ele já cobriu (edgeLift) */
   let k=1, clock=0, crestPts=[];
   function wave(t,base,ph){
@@ -849,15 +846,13 @@ setRoute(matchMedia('(max-width:819px)').matches);
   }
   function draw(ms){
     const t=ms/1000;
-    const b=wave(t*.8,48,2.1), m=wave(t*.9,54,1.1), f=wave(t,60,0);
+    const b=wave(t*.8,48,2.1), f=wave(t,60,0);
     crestPts=f.map(pt=>pt.split(',').map(Number));
     back.setAttribute('d','M0,100 L'+b.join(' L')+' L1000,100Z');
-    mid.setAttribute('d','M0,100 L'+m.join(' L')+' L1000,100Z');
     /* a frente desce além da borda da faixa (mesma cor do mar) para cobrir a última linha de pixels,
        senão a onda clara de trás aparece ali como uma linha reta */
     front.setAttribute('d','M0,160 L'+f.join(' L')+' L1000,160Z');
     line.setAttribute('d','M'+f.join(' L'));
-    foam.setAttribute('d','M'+f.map(pt=>{ const [x,y]=pt.split(','); return x+','+(+y+6).toFixed(1); }).join(' L'));
   }
   /* chamada pelo up() a cada rolagem: a forma acompanha a rolagem com o relógio parado;
      só redesenha quando a agitação muda (depois que o mar cobriu o Hero, k fica em 1 e nada muda).
