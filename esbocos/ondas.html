@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Esboço · 3 jeitos de fazer a onda</title>
+<style>
+  body{margin:0;background:#151E3F;color:#F2E1BB;font:15px/1.5 system-ui,sans-serif}
+  main{max-width:1100px;margin:0 auto;padding:28px 20px 60px}
+  h1{font-size:22px;margin:0 0 4px}
+  .intro{opacity:.75;margin:0 0 26px}
+  section{margin:0 0 40px}
+  h2{font-size:17px;margin:0 0 10px}
+  .panel{position:relative;height:340px;border-radius:14px;overflow:hidden;
+         background:url(../img/hero.webp?v=2) center 60%/cover no-repeat}
+  .panel::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:#154566}
+  .strip{position:absolute;left:0;right:0;bottom:68px;height:150px;width:100%;display:block;z-index:1}
+  .panel canvas.strip{height:150px}
+  ul{margin:10px 0 0;padding-left:20px;opacity:.85}
+  li{margin:2px 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Ondulação de baía: 3 jeitos de fazer</h1>
+  <p class="intro">As três usam o mesmo mar: ondas compridas andando numa direção, crista um pouco pontuda e vale largo. Muda o jeito de desenhar.</p>
+
+  <section>
+    <h2>1 · Desenho atual (SVG) com matemática nova</h2>
+    <div class="panel"><svg class="strip" id="svgWave" aria-hidden="true">
+      <defs>
+        <linearGradient id="gFront" gradientUnits="userSpaceOnUse" x1="0" y1="35" x2="0" y2="150">
+          <stop offset="0" stop-color="#4d93b8" stop-opacity=".92"/>
+          <stop offset=".35" stop-color="#1f5d86"/>
+          <stop offset="1" stop-color="#154566"/>
+        </linearGradient>
+      </defs>
+      <path id="sBack" fill="#9cc6d8" fill-opacity=".28"/>
+      <path id="sMid" fill="#2a6d93" fill-opacity=".75"/>
+      <path id="sFront" fill="url(#gFront)"/>
+      <path id="sLine" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>
+      <g id="sFoam" fill="none" stroke="#fff" stroke-linecap="round"></g>
+    </svg></div>
+    <ul>
+      <li>Leve no celular; continua ligado à troca do botão verde e à agitação na rolagem.</li>
+      <li>Espuma em fios na crista; cor em degradê, mais clara e transparente na beirada.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>2 · Desenho pixel a pixel (canvas)</h2>
+    <div class="panel"><canvas class="strip" id="cvWave" aria-hidden="true"></canvas></div>
+    <ul>
+      <li>Espuma em pontinhos que se soltam da crista e brilhos que piscam na água.</li>
+      <li>Gasta mais no celular; a ligação com a troca do botão precisa ser refeita.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>3 · Efeito 3D de água (WebGL)</h2>
+    <div class="panel"><canvas class="strip" id="glWave" aria-hidden="true"></canvas></div>
+    <ul>
+      <li>Luz calculada em cada ponto: reflexo do sol, espuma com textura, profundidade.</li>
+      <li>Mais pesado; celulares simples precisariam de uma versão reserva.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+/* ---------- o mesmo mar para as três: ondas de Gerstner andando para a direita ----------
+   cada componente: A altura (px), L comprimento (px), v velocidade (px/s), s inclinação (soma < 1 = sem laço) */
+const WAVES=[{A:20,L:560,v:34,s:.42,p:0},{A:9,L:260,v:23,s:.3,p:1.7},{A:4,L:110,v:15,s:.18,p:4.1}];
+const LAYERS={back:{base:42,amp:.75,spd:.55,ph:2.3},mid:{base:52,amp:.85,spd:.75,ph:1.1},front:{base:62,amp:1,spd:1,ph:0}};
+const H=150;
+/* pontos da superfície: x, y e "crista" (0..1, alto = perto do topo de uma crista) */
+function surface(W,t,layer,step=6){
+  const pts=[];
+  for(let a=-60;a<=W+60;a+=step){
+    let x=a,y=layer.base,c=0;
+    for(const w of WAVES){
+      const k=2*Math.PI/w.L, th=k*a-k*w.v*layer.spd*t+w.p+layer.ph, A=w.A*layer.amp;
+      x-=(w.s/k)*Math.sin(th); y-=A*Math.cos(th); c+=w.s*Math.cos(th);
+    }
+    pts.push([x,y,c/.9]);
+  }
+  return pts;
+}
+const fill=(pts,W)=>'M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L')+` L${W+60},${H+4} L-60,${H+4}Z`;
+
+/* ---------- 1 · SVG ---------- */
+(function(){
+  const svg=document.getElementById('svgWave'), back=sBack, mid=sMid, front=sFront, line=sLine, foamG=sFoam;
+  const foam=[]; for(let i=0;i<24;i++){ const p=document.createElementNS('http://www.w3.org/2000/svg','path'); foamG.appendChild(p); foam.push(p); }
+  function frame(ms){
+    const t=ms/1000, W=svg.clientWidth; svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    back.setAttribute('d',fill(surface(W,t,LAYERS.back),W));
+    mid.setAttribute('d',fill(surface(W,t,LAYERS.mid),W));
+    const f=surface(W,t,LAYERS.front,4);
+    front.setAttribute('d',fill(f,W));
+    line.setAttribute('d','M'+f.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L'));
+    /* espuma: fios onde a crista está alta; a força da crista decide a opacidade e a espessura */
+    let n=0, run=[], peak=0;
+    const flush=()=>{ if(run.length>2 && n<foam.length){
+        const el=foam[n++]; el.setAttribute('d','M'+run.map(p=>p[0].toFixed(1)+','+(p[1]+1.6).toFixed(1)).join(' L'));
+        el.setAttribute('stroke-opacity',(.35+.6*(peak-.4)/.6).toFixed(2)); el.setAttribute('stroke-width',(1.4+2.4*(peak-.4)/.6).toFixed(1));
+        /* um segundo fio, mais fino, logo abaixo: espuma se espalhando */
+        if(n<foam.length){ const e2=foam[n++]; const mid=run.slice(Math.floor(run.length*.2),Math.ceil(run.length*.8));
+          e2.setAttribute('d','M'+mid.map(p=>(p[0]-6).toFixed(1)+','+(p[1]+6).toFixed(1)).join(' L'));
+          e2.setAttribute('stroke-opacity',(.15+.3*(peak-.4)/.6).toFixed(2)); e2.setAttribute('stroke-width','1'); } }
+      run=[]; peak=0; };
+    for(const p of f){ if(p[2]>.4){ run.push(p); peak=Math.max(peak,Math.min(1,p[2])); } else flush(); }
+    flush();
+    for(let i=n;i<foam.length;i++) foam[i].setAttribute('d','');
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ---------- 2 · Canvas ---------- */
+(function(){
+  const cv=document.getElementById('cvWave'), ctx=cv.getContext('2d');
+  let W=0, dpr=1; const bits=[];   /* espuma solta: {x,y,vx,vy,life,r} */
+  const glints=Array.from({length:70},()=>({x:Math.random(),d:8+Math.random()*60,ph:Math.random()*6.3,sp:1+Math.random()*2,w:2+Math.random()*5}));
+  function size(){ dpr=Math.min(2,devicePixelRatio||1); W=cv.clientWidth; cv.width=W*dpr; cv.height=H*dpr; }
+  size(); addEventListener('resize',size);
+  const path=pts=>{ ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]); for(const p of pts) ctx.lineTo(p[0],p[1]); ctx.lineTo(W+60,H+4); ctx.lineTo(-60,H+4); ctx.closePath(); };
+  let last=0;
+  function frame(ms){
+    const t=ms/1000, dt=Math.min(.05,(ms-last)/1000); last=ms;
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+    path(surface(W,t,LAYERS.back)); ctx.fillStyle='rgba(156,198,216,.28)'; ctx.fill();
+    path(surface(W,t,LAYERS.mid)); ctx.fillStyle='rgba(42,109,147,.78)'; ctx.fill();
+    const f=surface(W,t,LAYERS.front,3);
+    const g=ctx.createLinearGradient(0,35,0,H); g.addColorStop(0,'rgba(77,147,184,.92)'); g.addColorStop(.35,'#1f5d86'); g.addColorStop(1,'#154566');
+    path(f); ctx.fillStyle=g; ctx.fill();
+    /* brilhos: tracinhos claros que piscam abaixo da superfície */
+    ctx.save(); path(f); ctx.clip();
+    const surfY=x=>{ let lo=0,hi=f.length-1; while(hi-lo>1){ const m=(lo+hi)>>1; if(f[m][0]<x) lo=m; else hi=m; } return f[lo][1]; };
+    for(const s of glints){
+      const x=((s.x*W+t*12)%(W+40))-20, y=surfY(x)+s.d, a=Math.max(0,Math.sin(t*s.sp+s.ph))**6*.55*(1-s.d/80);
+      if(a>.01){ ctx.fillStyle=`rgba(255,255,255,${a.toFixed(3)})`; ctx.fillRect(x,y,s.w,1.2); }
+    }
+    ctx.restore();
+    /* linha de luz na superfície */
+    ctx.beginPath(); f.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+    ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=1.2; ctx.stroke();
+    /* espuma: nasce na crista alta, escorre para trás da onda e some */
+    for(const p of f){ if(p[2]>.55 && Math.random()<(p[2]-.55)*.5)
+      bits.push({x:p[0]+Math.random()*4-2,y:p[1]+1+Math.random()*2,vx:-8-Math.random()*10,vy:4+Math.random()*7,life:1,r:.6+Math.random()*1.6}); }
+    for(let i=bits.length-1;i>=0;i--){ const b=bits[i]; b.x+=b.vx*dt; b.y+=b.vy*dt; b.life-=dt*.9; if(b.life<=0){ bits.splice(i,1); continue; }
+      ctx.fillStyle=`rgba(255,255,255,${(b.life*.7).toFixed(3)})`; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,6.3); ctx.fill(); }
+    if(bits.length>900) bits.splice(0,bits.length-900);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ---------- 3 · WebGL ---------- */
+(function(){
+  const cv=document.getElementById('glWave'), gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:false});
+  if(!gl){ cv.replaceWith(Object.assign(document.createElement('p'),{textContent:'Este navegador não tem WebGL.'})); return; }
+  const vs=`attribute vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }`;
+  const fs=`precision highp float;
+  uniform vec2 uRes; uniform float uT, uDpr;
+  const float PI=3.14159265;
+  float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+  float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+    return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
+  /* mesma onda de Gerstner das outras duas; acha o ponto "a" que cai em x com 4 passos */
+  vec3 surf(float x, float base, float amp, float spd, float ph){
+    vec3 A=vec3(20.,9.,4.)*amp, L=vec3(560.,260.,110.), V=vec3(34.,23.,15.)*spd, S=vec3(.42,.3,.18), P=vec3(0.,1.7,4.1)+ph;
+    vec3 K=2.*PI/L; float a=x;
+    for(int i=0;i<4;i++){ vec3 th=K*a-K*V*uT+P; a=x+dot(S/K,sin(th)); }
+    vec3 th=K*a-K*V*uT+P;
+    return vec3(base-dot(A,cos(th)), dot(S,cos(th))/.9, 0.);   /* y da superfície, força da crista */
+  }
+  void main(){
+    float x=gl_FragCoord.x/uDpr, y=(uRes.y-gl_FragCoord.y)/uDpr;   /* y medido de cima, em px */
+    vec3 fr=surf(x,62.,1.,1.,0.), md=surf(x,52.,.85,.75,1.1), bk=surf(x,42.,.75,.55,2.3);
+    vec4 col=vec4(0.);
+    /* camadas de trás, do fundo para a frente */
+    float ab=smoothstep(-.8,.8,y-bk.x)*.28; col=mix(col,vec4(.61,.78,.85,1.),ab);
+    float am=smoothstep(-.8,.8,y-md.x)*.78; col=mix(col,vec4(.165,.427,.576,1.),am);
+    float d=y-fr.x; float af=smoothstep(-.8,.8,d);
+    if(af>0.){
+      /* inclinação da superfície para a luz */
+      float s1=surf(x-1.5,62.,1.,1.,0.).x, s2=surf(x+1.5,62.,1.,1.,0.).x;
+      vec2 n=normalize(vec2(-(s2-s1)/3.,-1.));
+      vec3 shallow=vec3(.30,.58,.72), deep=vec3(.082,.27,.40);
+      vec3 w=mix(shallow,deep,smoothstep(0.,70.,d));
+      /* reflexo do sol vindo da esquerda e de cima, mais forte perto da superfície */
+      float spec=pow(max(0.,dot(n,normalize(vec2(-.55,-1.)))),60.)*exp(-d/10.);
+      /* ondinhas de luz dentro da água */
+      float rip=noise(vec2(x*.035+uT*.4,y*.18-uT*.2))*noise(vec2(x*.06-uT*.3,y*.25));
+      w+=vec3(.9,.95,1.)*(spec*.9+smoothstep(.45,.75,rip)*.10*exp(-d/45.));
+      /* espuma com textura na crista */
+      float fo=smoothstep(.5,.9,fr.y)*exp(-d/5.)*smoothstep(.35,.7,noise(vec2(x*.25-uT*2.,d*.6+uT)));
+      w=mix(w,vec3(1.),clamp(fo*1.3,0.,1.));
+      w+=vec3(1.)*exp(-d/1.2)*.3;   /* fio de luz na beirada */
+      float alpha=mix(.92,1.,smoothstep(0.,25.,d));
+      col=mix(col,vec4(w,1.)*alpha+vec4(0.,0.,0.,0.),af); col.a=max(col.a,af*alpha);
+    }
+    gl_FragColor=vec4(col.rgb*col.a,col.a);
+  }`;
+  const sh=(type,src)=>{ const s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; };
+  const pr=gl.createProgram(); gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs)); gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(pr); gl.useProgram(pr);
+  const buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(pr,'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  const uRes=gl.getUniformLocation(pr,'uRes'), uT=gl.getUniformLocation(pr,'uT'), uDpr=gl.getUniformLocation(pr,'uDpr');
+  let dpr=1; function size(){ dpr=Math.min(2,devicePixelRatio||1); cv.width=cv.clientWidth*dpr; cv.height=H*dpr; gl.viewport(0,0,cv.width,cv.height); }
+  size(); addEventListener('resize',size);
+  function frame(ms){ gl.uniform2f(uRes,cv.width,cv.height); gl.uniform1f(uT,ms/1000); gl.uniform1f(uDpr,dpr);
+    gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); requestAnimationFrame(frame); }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
