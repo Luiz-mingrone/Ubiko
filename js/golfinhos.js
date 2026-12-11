@@ -30,7 +30,7 @@
 
   const NS='http://www.w3.org/2000/svg';
   const DUR=2600, FOLLOW_DELAY=220, SWIM=60, RIPPLE_MS=700;
-  const COLOR='#FBF7EF', FOAM='#E9D3A8';
+  const COLOR='#FFFFFF', FOAM='#F2E1BB';
   const PINK='#E88DB4', PINK_CHANCE=1/20;   /* um a cada 20 golfinhos é rosa (boto-cor-de-rosa) */
 
   function el(tag,attrs){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); return e; }

@@ -14,9 +14,9 @@ e abra `http://localhost:5517/`.
 
 ## Cores
 
-- **Cor principal: azul cobalto `#1D4E9E` (o mar).** É a cor da marca: favicon, ícones e onde for preciso uma cor só.
-- Paleta completa: azul cobalto `#1D4E9E`, areia `#E9D3A8`, claro `#FBF7EF`, azul-noite `#13213D`, telha `#BA4C1B`, telha clara `#F0905F`.
-- Telha sobre areia tem pouco contraste para texto pequeno; nos cards os links ficam em azul cobalto.
+- **Cor principal: azul oceano `#154566`.** É a cor da marca: favicon, ícones e onde for preciso uma cor só.
+- Paleta completa: azul-marinho `#151E3F`, areia `#F2E1BB`, marrom-escuro `#220C10`, azul oceano `#154566`, laranja `#F58A55` (destaque; substituiu o azul claro).
+- Laranja sobre areia tem pouco contraste: dentro dos cards o foco do teclado fica azul oceano.
 
 ## Antes de publicar de verdade
 

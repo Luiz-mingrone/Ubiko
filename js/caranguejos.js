@@ -4,7 +4,7 @@
    uns dos outros e do barco (se o barco chegar perto, saem correndo). */
 (function(){
   const N=5;
-  const BODY='#B4553C', DARK='#7C3326', EYE='#13213D';
+  const BODY='#B4553C', DARK='#7C3326', EYE='#220C10';
   const PAD=14;                 /* folga em volta do texto e do botão */
   const WALK=[32,58], DASH=[115,160];   /* px por segundo */
   const TURN=140;               /* graus por segundo ao girar */

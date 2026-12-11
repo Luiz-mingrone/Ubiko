@@ -121,7 +121,7 @@
 
   /* Review Focus 5: tema noturno mantém o papel */
   const th=sc.dataset.theme; sc.dataset.theme=th==='day'?'night':'day'; await wait(30);
-  if(getComputedStyle(c0).backgroundColor!=='rgb(233, 211, 168)') fails.push('card not paper in other theme ('+getComputedStyle(c0).backgroundColor+')');
+  if(getComputedStyle(c0).backgroundColor!=='rgb(242, 225, 187)') fails.push('card not paper in other theme ('+getComputedStyle(c0).backgroundColor+')');
   sc.dataset.theme=th;
   done();
 })();

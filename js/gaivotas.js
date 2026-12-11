@@ -8,7 +8,7 @@
   const SPEED=[144,204];/* unidades do mapa por segundo (+20% sobre 120-170) */
   const FLAP_MS=1700;   /* ciclo da asa: duas batidas e um planeio */
   const SHADOW={x:18,y:26};
-  const BODY='#FBF7EF', TIP='#13213D', SHADE='#13213D';
+  const BODY='#F7EFDC', TIP='#151E3F', SHADE='#151E3F';
   const NS='http://www.w3.org/2000/svg';
 
   /* intervalo até o próximo bando: 16 a 30 s (golfinhos: 7 a 15 s) */
