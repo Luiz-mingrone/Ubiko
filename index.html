@@ -408,8 +408,8 @@
   .fab.flying{transition:none}
   /* ---- mergulho: enquanto o mar sobe, a foto se aproxima, desfoca e fica azul; o texto afunda com a água ---- */
   .photo{will-change:transform}
-  .photo-blur{position:absolute;inset:-24px;background:url(img/hero.webp?v=2) center 60%/cover no-repeat;
-              filter:blur(6px);opacity:0;pointer-events:none;will-change:transform,opacity}
+  .photo-blur{position:absolute;inset:0;background:url(img/hero.webp?v=2) center 60%/cover no-repeat;
+              filter:blur(6px);opacity:0;pointer-events:none;will-change:opacity}
   .hero .shade{background:var(--ocean);z-index:1}   /* tom azul por cima da foto e embaixo do texto (z-index 2) */
   /* nos cards (papel areia) o laranja some: o foco do teclado fica azul oceano */
   .sea .card :focus-visible{outline-color:var(--ocean)}
@@ -475,8 +475,8 @@
 
   <div class="screen" id="scr" data-theme="day">
     <section class="hero">
-      <div class="photo"><span class="tag" data-i18n="hero.tag">foto do local aqui</span></div>
-      <div class="photo-blur" aria-hidden="true"></div>   <!-- cópia já desfocada: aparece aos poucos no mergulho -->
+      <div class="photo"><span class="tag" data-i18n="hero.tag">foto do local aqui</span>
+        <div class="photo-blur" aria-hidden="true"></div></div>   <!-- cópia já desfocada, dentro da foto (mesmo lugar e mesmo zoom): aparece aos poucos no mergulho -->
       <nav><div class="logo" data-i18n="hero.logo">SEU LOGO</div>
         <div class="lang" role="group" aria-label="Idioma" data-i18n-attr="aria-label:lang"><button type="button" data-lang="pt" lang="pt-BR" aria-label="Português">PT</button><button type="button" data-lang="en" lang="en" aria-label="English">EN</button></div>
       </nav>
@@ -628,15 +628,13 @@ function setFabMode(inHero,mode){
   if(mode==='none'){ settle(); return; }
   /* as animações são escritas no sentido Hero → Rota; na volta tocam ao contrário */
   const opt={duration:mode==='fly'?500:180,easing:mode==='fly'?'cubic-bezier(.2,.8,.2,1)':'linear',direction:inHero?'reverse':'normal'};
-  let anims;
+  let anims, f=null;   /* f: o botão fixo parado no canto (fim do voo) */
   if(mode==='fly'){
-    const b=heroBtn.getBoundingClientRect(), f=fab.getBoundingClientRect(), cs=getComputedStyle(heroBtn);
-    const pill={transform:`translate(${b.right-f.right}px,${b.bottom-f.bottom}px)`,width:b.width+'px',height:b.height+'px',borderRadius:'999px',opacity:1};
-    const dot={transform:'none',width:f.width+'px',height:f.height+'px',borderRadius:'50%',opacity:1};
+    f=fab.getBoundingClientRect(); const cs=getComputedStyle(heroBtn);
     fabTxt.textContent=heroBtn.textContent;
     ['fontFamily','fontSize','fontWeight','letterSpacing'].forEach(p=>fabTxt.style[p]=cs[p]);
     heroBtn.classList.add('gone');
-    anims=[fab.animate([pill,dot],opt),
+    anims=[fab.animate(flyKeys(f),opt),
            fabTxt.animate([{opacity:1},{opacity:0,offset:.4},{opacity:0}],opt),
            fabIcon.animate([{opacity:0},{opacity:0,offset:.5},{opacity:1}],opt)];
   } else {
@@ -645,9 +643,17 @@ function setFabMode(inHero,mode){
   }
   fab.classList.remove('hero-mode'); fab.classList.add('flying');
   if(!inHero && fabFocus) fab.focus({preventScroll:true});
-  flight={mode,anims};
+  flight={mode,anims,f};
   anims[0].onfinish=settle;
 }
+/* quadros do voo: do retângulo atual do botão verde (pílula) até o canto do botão fixo (f, círculo) */
+function flyKeys(f){
+  const b=heroBtn.getBoundingClientRect();
+  return [{transform:`translate(${b.right-f.right}px,${b.bottom-f.bottom}px)`,width:b.width+'px',height:b.height+'px',borderRadius:'999px',opacity:1},
+          {transform:'none',width:f.width+'px',height:f.height+'px',borderRadius:'50%',opacity:1}];
+}
+/* o botão verde desce com o texto: se a pessoa continua rolando durante o voo, a pílula acompanha o botão */
+function retargetFlight(){ if(flight && flight.mode==='fly') flight.anims[0].effect.setKeyframes(flyKeys(flight.f)); }
 /* onde o botão fixo fica parado (topo, em px a partir do topo de #scr), mesmo no meio da animação */
 let fabH=0;
 function fabRest(){
@@ -895,7 +901,7 @@ const heroPhoto=document.querySelector('.hero .photo'), heroBlur=document.queryS
       heroTxt=document.querySelector('.hero-txt'), heroFade=document.querySelectorAll('.hero-txt h1, .hero-txt p');
 function heroDive(p,reduced){
   const e=p*p*(3-2*p), s=reduced?'':`scale(${(1+.22*e).toFixed(4)})`;
-  heroPhoto.style.transform=heroBlur.style.transform=s;
+  heroPhoto.style.transform=s;   /* a cópia desfocada está dentro da foto e cresce junto */
   heroBlur.style.opacity=reduced?0:e.toFixed(3);
   shade.style.opacity=(.6*e).toFixed(3);
   /* o texto desce com a água; o botão verde desce junto mas fica opaco (vira o botão fixo na troca) */
@@ -961,6 +967,7 @@ function up(){
   const jump=lastEdgeGap===null||Math.abs(edgeGap-lastEdgeGap)>vh*.5; lastEdgeGap=edgeGap;
   if(fabInHero===null) setFabMode(inHero,'none');
   else if(inHero!==fabInHero) setFabMode(inHero,(jump||fab.classList.contains('off'))?'none':REDUCED.matches?'fade':'fly');
+  retargetFlight();
   const fr=(fab.classList.contains('off')||fab.classList.contains('hero-mode'))?null:fab.getBoundingClientRect();
   const hits=(a,b)=>!(a.right<b.left||a.left>b.right||a.bottom<b.top||a.top>b.bottom);
   cards.forEach((c,i)=>{

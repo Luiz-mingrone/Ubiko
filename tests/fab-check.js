@@ -48,6 +48,18 @@
     if(Math.abs(w2-w1)>5) fails.push('reverse jumps ('+Math.round(w1)+' to '+Math.round(w2)+'px)');
     await wait(800); onlyGreen('after reverse');
   }
+  /* volta ao Hero continuando a rolar para cima durante o voo: o botão verde sobe junto (ele desce com o texto),
+     e o voo tem de pousar onde ele está agora, não onde estava no começo */
+  if(!reduced){
+    go(past); await wait(700);
+    go(before); await wait(30); go(Math.max(0,before-160)); await wait(10);
+    const a=fab.getAnimations()[0];
+    if(!a) fails.push('no flight back to hero');
+    else { a.pause(); a.currentTime=499.9; const fr=fab.getBoundingClientRect(), br=hb.getBoundingClientRect();
+      if(Math.abs(fr.bottom-br.bottom)>3||Math.abs(fr.right-br.right)>3) fails.push('flight lands off the button ('+Math.round(fr.bottom-br.bottom)+'px)');
+      a.play(); }
+    await wait(800); onlyGreen('scroll up during flight');
+  }
   /* o cálculo dos cards usa o lugar de descanso do botão fixo, não o lugar dele no meio da animação */
   if(typeof fabRest!=='function') fails.push('no fabRest()');
   else if(!reduced){

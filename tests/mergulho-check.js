@@ -27,6 +27,9 @@
   /* só transform e opacity mudam a cada quadro: a foto não tem filtro calculado; a cópia desfocada tem um filtro fixo */
   if(cs(photo).filter!=='none') fails.push('photo filter static: photo has filter '+cs(photo).filter);
   const fHalf=blur?cs(blur).filter:'';
+  /* a cópia desfocada fica exatamente em cima da foto (senão a imagem aparece dobrada no meio da passagem) */
+  if(blur){ const a=photo.getBoundingClientRect(), b=blur.getBoundingClientRect();
+    if(['left','top','width','height'].some(k=>Math.abs(a[k]-b[k])>1)) fails.push('blur copy misaligned ('+[b.left-a.left,b.top-a.top,b.width-a.width].map(Math.round)+')'); }
   /* a cor de cima é o azul oceano, abaixo do texto (não mais o azul-marinho por cima de tudo) */
   if(cs(shade).backgroundColor!=='rgb(21, 69, 102)') fails.push('no navy shade: shade is '+cs(shade).backgroundColor);
   if(!(+cs(shade).zIndex < +cs(txt).zIndex)) fails.push('shade not below text (z '+cs(shade).zIndex+' vs '+cs(txt).zIndex+')');
