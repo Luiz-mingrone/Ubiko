@@ -1070,23 +1070,34 @@ function fitCards(){
   });
 }
 /* celular: o card fica fixo na tela, então o navegador não passa a rolagem dele para a página (#scr).
-   Quando o card já está no começo/fim (ou nem rola), a roda e o dedo movem a página daqui. */
+   Quem passa é este código, com uma trava: a rolagem que começou rolando o card nunca escorrega para a página
+   ao chegar no fim. Só uma rolagem nova, que já começa com o card no limite (ou num card que nem rola), move a página.
+   Roda do mouse: uma "rolagem" é uma sequência de eventos com menos de 300ms entre eles (inclui o embalo do touchpad). */
 function edgeHandoff(c){
   const phone=()=>matchMedia('(max-width:819px)').matches;
   const canScroll=dy=>c.classList.contains('scrolls') &&
     (dy>0 ? c.scrollTop+c.clientHeight<c.scrollHeight-1 : c.scrollTop>0);
+  /* limites do card no começo da rolagem: só nessas direções a página pode andar */
+  const limits=()=>({down:!canScroll(1),up:!canScroll(-1)});
+  let wheelLim=null, lastWheel=0;
   c.addEventListener('wheel',e=>{
-    if(!phone()||e.ctrlKey||canScroll(e.deltaY)) return;
+    if(!phone()||e.ctrlKey) return;
+    const now=performance.now();
+    if(!wheelLim||now-lastWheel>300) wheelLim=limits();
+    lastWheel=now;
+    if(canScroll(e.deltaY)) return;
     e.preventDefault();
+    if(!wheelLim[e.deltaY>0?'down':'up']) return;   /* trava: esta rolagem era do card */
     sc.scrollTop+=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?sc.clientHeight:1);
   },{passive:false});
-  let lastY=null;
-  c.addEventListener('touchstart',e=>{ lastY=e.touches.length===1?e.touches[0].clientY:null; },{passive:true});
+  let lastY=null, touchLim=null;
+  c.addEventListener('touchstart',e=>{ lastY=e.touches.length===1?e.touches[0].clientY:null; touchLim=limits(); },{passive:true});
   c.addEventListener('touchmove',e=>{
     if(lastY===null||!phone()) return;
     const y=e.touches[0].clientY, dy=lastY-y; lastY=y;
     if(!dy||canScroll(dy)) return;
     if(e.cancelable) e.preventDefault();
+    if(!touchLim[dy>0?'down':'up']) return;   /* trava: este arrasto era do card */
     sc.scrollTop+=dy;
   },{passive:false});
   c.addEventListener('touchend',()=>{ lastY=null; },{passive:true});
