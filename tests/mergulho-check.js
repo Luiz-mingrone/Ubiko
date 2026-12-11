@@ -117,13 +117,19 @@
     if(!REDUCED.matches && !run()) fails.push('sea lines not animating after cover');
     go(0); }
   /* texto do mar ("A rota / Três ilhas, um caminho"): invisível e surgindo conforme sobe na tela */
-  { const it=document.querySelector('.sea-intro'), op=()=>+cs(it).opacity, topAt=()=>it.getBoundingClientRect().top-sc.getBoundingClientRect().top;
+  { const it=document.querySelector('.sea-intro'), op=()=>+cs(it).opacity,
+      /* topo do texto sem a escala (a escala não pode mudar o ponto em que ele começa a surgir) */
+      topAt=()=>it.offsetParent.getBoundingClientRect().top+it.offsetTop-sc.getBoundingClientRect().top,
+      scl=()=>{ const t=cs(it).transform; return t==='none'?1:new DOMMatrix(t).a; };
     /* rola até o topo do texto ficar na fração f da altura da tela */
     const place=f=>{ go(0); go(Math.max(0,topAt()-vh*f)); };
     go(0); if(op()>.001) fails.push('sea text visible at page top ('+op().toFixed(2)+')');
-    place(.95); if(topAt()>vh*.9 && op()>.001) fails.push('sea text visible near the bottom edge ('+op().toFixed(2)+')');
-    place(.65); const mid=op(); if(!(mid>.2 && mid<.8)) fails.push('sea text not fading in midway ('+mid.toFixed(2)+')');
+    place(.95); if(topAt()>vh*.9){ if(op()>.001) fails.push('sea text visible near the bottom edge ('+op().toFixed(2)+')');
+      if(!REDUCED.matches && scl()>.65) fails.push('sea text not small near the bottom edge ('+scl().toFixed(2)+')'); }
+    place(.65); const mid=op(), ms=scl(); if(!(mid>.2 && mid<.8)) fails.push('sea text not fading in midway ('+mid.toFixed(2)+')');
+    if(!REDUCED.matches && !(ms>.65 && ms<.95)) fails.push('sea text not growing midway ('+ms.toFixed(2)+')');
     place(.3); if(op()<.99) fails.push('sea text not fully shown high on screen ('+op().toFixed(2)+')');
+    if(Math.abs(scl()-1)>.005) fails.push('sea text not at full size high on screen ('+scl().toFixed(2)+')');
     go(0); }
   done();
 })();

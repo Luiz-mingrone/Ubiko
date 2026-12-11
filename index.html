@@ -129,7 +129,7 @@
   .pin.on text{fill:#151E3F}
   /* sem o rastro do trecho já navegado: fica só o pontilhado do caminho à frente */
   #wake,#wakeGlow{display:none}
-  .sea-intro{position:absolute;top:70px;left:40px;color:var(--cream);z-index:2}
+  .sea-intro{position:absolute;top:70px;left:40px;color:var(--cream);z-index:2;transform-origin:left bottom}
   .sea-intro .eyebrow{margin-bottom:8px}
   .sea-intro h3{margin:0;font-size:36px;font-weight:700;letter-spacing:-.02em;line-height:1.05}
 
@@ -961,9 +961,12 @@ function up(){
   vigRect.setAttribute('opacity',seaIn.toFixed(3));
   /* ondas do mar: mesma regra da vinheta. Paradas e invisíveis enquanto o mar ainda sobe sobre o Hero */
   swellG.style.opacity=seaIn.toFixed(3); swellG.classList.toggle('idle',covered<=0);
-  /* texto do mar: invisível lá embaixo, surge conforme sobe na tela (0 com o topo a 90% da altura, inteiro a 40%) */
-  const introTop=seaIntro.getBoundingClientRect().top-sc.getBoundingClientRect().top;
-  seaIntro.style.opacity=Math.min(1,Math.max(0,(vh*.9-introTop)/(vh*.5))).toFixed(3);
+  /* texto do mar: invisível lá embaixo, surge conforme sobe na tela (0 com o topo a 90% da altura, inteiro a 40%),
+     crescendo de 60% até o tamanho original, como se subisse de dentro da água. Topo medido sem a escala. */
+  const introTop=seaIntro.offsetParent.getBoundingClientRect().top+seaIntro.offsetTop-sc.getBoundingClientRect().top;
+  const introIn=Math.min(1,Math.max(0,(vh*.9-introTop)/(vh*.5)));
+  seaIntro.style.opacity=introIn.toFixed(3);
+  seaIntro.style.transform=(REDUCED.matches||introIn>=1)?'':`scale(${(.6+.4*introIn).toFixed(3)})`;
   boat.setAttribute('transform',`translate(${pt.x},${pt.y}) rotate(${ang}) scale(.81)`);
   boatHit.setAttribute('transform',boat.getAttribute('transform'));
   [wake,glow,routeDone].forEach(w=>w.style.strokeDashoffset=L-l);
