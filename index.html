@@ -406,6 +406,11 @@
   .fab{overflow:hidden}
   .fab.hero-mode{visibility:hidden;opacity:0;pointer-events:none;transition:none}
   .fab.flying{transition:none}
+  /* ---- mergulho: enquanto o mar sobe, a foto se aproxima, desfoca e fica azul; o texto afunda com a água ---- */
+  .photo{will-change:transform}
+  .photo-blur{position:absolute;inset:-24px;background:url(img/hero.webp?v=2) center 60%/cover no-repeat;
+              filter:blur(6px);opacity:0;pointer-events:none;will-change:transform,opacity}
+  .hero .shade{background:var(--ocean);z-index:1}   /* tom azul por cima da foto e embaixo do texto (z-index 2) */
   /* nos cards (papel areia) o laranja some: o foco do teclado fica azul oceano */
   .sea .card :focus-visible{outline-color:var(--ocean)}
   .hero .btn.gone{visibility:hidden}
@@ -471,6 +476,7 @@
   <div class="screen" id="scr" data-theme="day">
     <section class="hero">
       <div class="photo"><span class="tag" data-i18n="hero.tag">foto do local aqui</span></div>
+      <div class="photo-blur" aria-hidden="true"></div>   <!-- cópia já desfocada: aparece aos poucos no mergulho -->
       <nav><div class="logo" data-i18n="hero.logo">SEU LOGO</div>
         <div class="lang" role="group" aria-label="Idioma" data-i18n-attr="aria-label:lang"><button type="button" data-lang="pt" lang="pt-BR" aria-label="Português">PT</button><button type="button" data-lang="en" lang="en" aria-label="English">EN</button></div>
       </nav>
@@ -873,10 +879,23 @@ function geom(){
   boatHit.firstChild.setAttribute('r',Math.max(64,28/(G.k*.81)).toFixed(1));
   Object.assign(boatLayer.style,{left:(mr.left-scr.left)+'px',top:(mr.top-scr.top+sc.scrollTop)+'px',width:mr.width+'px',height:mr.height+'px'});
 }
+/* mergulho do Hero. p: quanto o mar já cobriu (0 no topo, 1 coberto). Só muda transform e opacity,
+   que o navegador anima sem redesenhar a foto; o desfoque vem da cópia .photo-blur, desfocada uma vez só */
+const heroPhoto=document.querySelector('.hero .photo'), heroBlur=document.querySelector('.hero .photo-blur'),
+      heroTxt=document.querySelector('.hero-txt'), heroFade=document.querySelectorAll('.hero-txt h1, .hero-txt p');
+function heroDive(p,reduced){
+  const e=p*p*(3-2*p), s=reduced?'':`scale(${(1+.22*e).toFixed(4)})`;
+  heroPhoto.style.transform=heroBlur.style.transform=s;
+  heroBlur.style.opacity=reduced?0:e.toFixed(3);
+  shade.style.opacity=(.6*e).toFixed(3);
+  /* o texto desce com a água; o botão verde desce junto mas fica opaco (vira o botão fixo na troca) */
+  heroTxt.style.transform=reduced?'':`translateY(calc(-50% + ${(.18*sc.clientHeight*e).toFixed(1)}px))`;
+  heroFade.forEach(el=>el.style.opacity=Math.max(0,1-1.1*e).toFixed(3));
+}
 function up(){
   if(!G) geom();
   const vh=sc.clientHeight, k=G.k;
-  shade.style.opacity=Math.min(.6,sc.scrollTop/vh*.6);
+  heroDive(Math.min(1,Math.max(0,sc.scrollTop/sea.offsetTop)),REDUCED.matches);
   /* desktop: barco no centro da tela (card centralizado junto); celular: mais acima, para não ficar atrás do painel */
   const anchor=vh*(G.mobile?.34:.5);
   /* só começa a andar quando o mar cobriu todo o topo */
