@@ -77,6 +77,37 @@
     else if(el.edgeFoam.children.length>12) fails.push('foam bounded: '+el.edgeFoam.children.length);
   }
   if(svgE.querySelector('[stroke-dasharray]')) fails.push('dashed foam still there');
+  /* nenhum filtro na faixa (pesa no celular): nem atributo nem CSS */
+  [svgE,...svgE.querySelectorAll('*')].forEach(n=>{ if(n.hasAttribute('filter')||(cs(n).filter&&cs(n).filter!=='none')) fails.push('filter on '+(n.id||n.tagName)); });
+  if(el.edgeLine && el.edgeFoam){
+    /* espuma: em vários quadros, todo fio desenhado tem pelo menos 2 pontos e fica abaixo do fio de luz
+       (a borda de cima do traço não passa da linha) */
+    const lineYat=x=>{ const p=linePts(); let j=0; while(j<p.length-2&&p[j+1][0]<x) j++; const a=p[j], b=p[j+1], f=b[0]===a[0]?0:(x-a[0])/(b[0]-a[0]); return a[1]+(b[1]-a[1])*f; };
+    let worstUp=-Infinity, empty=0;
+    for(let r=0;r<30;r++){ await new Promise(res=>requestAnimationFrame(res));
+      for(const s of el.edgeFoam.children){ const d=s.getAttribute('d'); if(!d) continue;
+        const pts=d.slice(1).split(' L').map(q=>q.split(',').map(Number)); if(pts.length<2){ empty++; continue; }
+        const hw=+s.getAttribute('stroke-width')/2;
+        for(const [x,y] of pts) worstUp=Math.max(worstUp,lineYat(x)-(y-hw)); } }
+    if(empty) fails.push('foam strand with a single point ('+empty+'x)');
+    if(worstUp>.05) fails.push('foam pokes above the light line by '+worstUp.toFixed(2)+'px');
+  }
+  /* emenda: na última linha de pixels da faixa só aparece a frente (nunca a camada clara de trás) */
+  { const r=svgE.getBoundingClientRect(); let bad=0;
+    for(let x=r.left+5;x<r.right-5;x+=Math.max(10,r.width/40)){ const hit=document.elementFromPoint(x,r.bottom-1);
+      if(hit===el.edgeBack||hit===el.edgeMid) bad++; }
+    if(bad) fails.push('back layer shows at the seam ('+bad+' points)'); }
+  /* uma janela redimensionada redesenha a onda uma vez só */
+  if(el.edgeLine){ let n=0; const o=el.edgeLine.setAttribute; el.edgeLine.setAttribute=function(){ n++; return o.apply(this,arguments); };
+    dispatchEvent(new Event('resize')); delete el.edgeLine.setAttribute;
+    if(n!==1) fails.push('wave redrawn '+n+'x on one resize'); }
+  /* se a faixa medir 0 de largura num navegador, o tamanho vem do retângulo real (não do tamanho antigo) */
+  if(typeof edgeSize==='function'){ svgE.style.width='50%';
+    Object.defineProperty(svgE,'clientWidth',{get:()=>0,configurable:true}); Object.defineProperty(svgE,'clientHeight',{get:()=>0,configurable:true});
+    edgeSize(); const want=svgE.getBoundingClientRect().width, got=vb()?vb().width:0;
+    if(Math.abs(got-want)>1) fails.push('size when strip measures 0: viewBox '+Math.round(got)+' vs real '+Math.round(want));
+    delete svgE.clientWidth; delete svgE.clientHeight; svgE.style.width=''; edgeSize();
+    }
   if(el.edgeFront && !/^url\(/.test(cs(el.edgeFront).fill)) fails.push('front has no gradient');
   if(el.edgeLine){
     /* y da linha em x uniforme (interpolado), para comparar dois momentos */

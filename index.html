@@ -849,9 +849,11 @@ setRoute(matchMedia('(max-width:819px)').matches);
   for(let i=0;i<FOAM;i++){ const f=document.createElementNS('http://www.w3.org/2000/svg','path'); foamG.appendChild(f); foam.push(f); }
   /* k: a onda agita mais enquanto o mar sobe sobre o Hero e acalma quando ele já cobriu (edgeLift) */
   let k=1, clock=0, crestPts=[], W=1000, H=150;
-  /* medidas da faixa: lidas só aqui (início, resize, relayout), nunca no desenho de cada quadro */
+  /* medidas da faixa: lidas só aqui (início e relayout, que roda no resize), nunca no desenho de cada quadro.
+     clientWidth do <svg> pode vir 0 em alguns navegadores: aí vale o retângulo real */
   window.edgeSize=()=>{
-    W=svg.clientWidth||W; H=svg.clientHeight||H;
+    const r=svg.getBoundingClientRect();
+    W=svg.clientWidth||r.width||W; H=svg.clientHeight||r.height||H;
     svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
     grad.setAttribute('y1',(H*.23).toFixed(1)); grad.setAttribute('y2',H);
     draw(REDUCED.matches?0:clock);
@@ -880,18 +882,20 @@ setRoute(matchMedia('(max-width:819px)').matches);
     const f=surface(t,LAYERS.front,4);
     crestPts=f;
     /* a frente desce além da faixa (mesma cor do mar) para cobrir a emenda de baixo */
-    front.setAttribute('d',fillOf(f,H+60));
-    line.setAttribute('d','M'+pathOf(f));
+    const fp=pathOf(f);   /* a mesma linha serve para a frente e para o fio de luz */
+    front.setAttribute('d','M'+fp+` L${W+60},${H+60} L-60,${H+60}Z`);
+    line.setAttribute('d','M'+fp);
     /* espuma: fios onde a crista passa de 40% da força; a força decide opacidade e espessura.
        Cada trecho ganha um fio principal e um mais fino logo abaixo, espalhando (no máximo 12 no total) */
     let n=0, run=[], peak=0;
     const flush=()=>{
       if(run.length>2 && n<FOAM){
-        const q=(peak-.4)/.6, a=foam[n++];
-        a.setAttribute('d','M'+run.map(p=>p[0].toFixed(1)+','+(p[1]+1.6).toFixed(1)).join(' L'));
-        a.setAttribute('stroke-opacity',(.35+.6*q).toFixed(2)); a.setAttribute('stroke-width',(1.4+2.4*q).toFixed(1));
-        if(n<FOAM){ const b=foam[n++], m=run.slice(Math.floor(run.length*.2),Math.ceil(run.length*.8));
-          b.setAttribute('d','M'+m.map(p=>(p[0]-6).toFixed(1)+','+(p[1]+6).toFixed(1)).join(' L'));
+        const q=(peak-.4)/.6, a=foam[n++], sw=1.4+2.4*q, off=Math.max(1.6,sw/2+.1);   /* o traço inteiro fica abaixo do fio de luz */
+        a.setAttribute('d','M'+run.map(p=>p[0].toFixed(1)+','+(p[1]+off).toFixed(1)).join(' L'));
+        a.setAttribute('stroke-opacity',(.35+.6*q).toFixed(2)); a.setAttribute('stroke-width',sw.toFixed(1));
+        const m=run.slice(Math.floor(run.length*.2),Math.ceil(run.length*.8));
+        if(n<FOAM && m.length>1){ const b=foam[n++];   /* fio secundário só se tiver ao menos 2 pontos */
+          b.setAttribute('d','M'+m.map(p=>p[0].toFixed(1)+','+(p[1]+6).toFixed(1)).join(' L'));   /* logo abaixo, no mesmo x: na encosta íngreme um x deslocado furava a linha */
           b.setAttribute('stroke-opacity',(.15+.3*q).toFixed(2)); b.setAttribute('stroke-width','1'); }
       }
       run=[]; peak=0;
@@ -913,7 +917,7 @@ setRoute(matchMedia('(max-width:819px)').matches);
     }
     return y;
   };
-  edgeSize(); addEventListener('resize',edgeSize);
+  edgeSize();   /* depois disso, relayout() chama edgeSize no resize, na troca de idioma e quando as fontes carregam */
   /* relógio próprio: congela enquanto a página rola e continua de onde parou; parado com movimento reduzido */
   let last=null, lastScroll=-1e9, onScreen=true;
   document.getElementById('scr').addEventListener('scroll',()=>{lastScroll=performance.now();},{passive:true});
