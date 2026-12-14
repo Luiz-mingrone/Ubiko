@@ -9,7 +9,6 @@
   const EN={
     'doc.title':'Ubiko · Boat tours in Cananéia',
     'hero.tag':'your photo here',
-    'hero.logo':'YOUR LOGO',
     'hero.p':'Discover its history, nature and beauty',
     'btn.book':'Book on WhatsApp →',
     'hero.hint':'scroll to sail<br>↓',

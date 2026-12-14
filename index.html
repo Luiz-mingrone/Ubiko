@@ -56,7 +56,9 @@
   .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(21,30,63,.85) 0%,rgba(21,30,63,.35) 55%,rgba(21,30,63,0) 100%),linear-gradient(transparent 70%,var(--sea1))}
   .photo .tag{position:absolute;top:86px;right:22px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;background:rgba(0,0,0,.3);padding:5px 9px;border-radius:6px;z-index:1}
   nav{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:22px 40px;z-index:2}
-  .logo{border:1.5px dashed rgba(242,225,187,.7);padding:7px 12px;border-radius:8px;font-size:11px;letter-spacing:.18em}
+  /* logo Ubiko Passeios (branco, fundo transparente); a imagem tem 376x160, o dobro ou mais do tamanho mostrado */
+  .logo{display:block;height:64px;width:auto}
+  @media (max-width:819px){ .logo{height:46px} }
   /* troca de idioma: PT | EN */
   .lang{display:flex;padding:3px;border:1.5px solid rgba(242,225,187,.55);border-radius:999px;background:rgba(21,30,63,.25)}
   .lang button{font:700 12px/1 Sora,sans-serif;letter-spacing:.08em;color:#F2E1BB;background:none;border:0;border-radius:999px;
@@ -486,7 +488,7 @@
     <section class="hero">
       <div class="photo"><span class="tag" data-i18n="hero.tag">foto do local aqui</span>
         <div class="photo-blur" aria-hidden="true"></div></div>   <!-- cópia já desfocada, dentro da foto (mesmo lugar e mesmo zoom): aparece aos poucos no mergulho -->
-      <nav><div class="logo" data-i18n="hero.logo">SEU LOGO</div>
+      <nav><img class="logo" src="img/logo-ubiko.webp" alt="Ubiko Passeios" width="376" height="160">
         <div class="lang" role="group" aria-label="Idioma" data-i18n-attr="aria-label:lang"><button type="button" data-lang="pt" lang="pt-BR" aria-label="Português">PT</button><button type="button" data-lang="en" lang="en" aria-label="English">EN</button></div>
       </nav>
       <div class="hero-txt">
