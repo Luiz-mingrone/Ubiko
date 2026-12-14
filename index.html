@@ -57,8 +57,11 @@
   .photo .tag{position:absolute;top:86px;right:22px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;background:rgba(0,0,0,.3);padding:5px 9px;border-radius:6px;z-index:1}
   nav{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:22px 40px;z-index:2}
   /* logo Ubiko Passeios (branco, fundo transparente); a imagem tem 376x160, o dobro ou mais do tamanho mostrado */
-  .logo{display:block;height:64px;width:auto}
-  @media (max-width:819px){ .logo{height:46px} }
+  .logo{display:block;height:84px;width:auto;margin-left:clamp(10px,1.6vw,26px)}
+  @media (max-width:819px){ .logo{height:58px} }
+  /* sombra azul-noite suave no canto do logo: destaca o branco sobre o céu claro da foto */
+  nav::before{content:"";position:absolute;left:0;top:0;width:min(560px,85vw);height:clamp(150px,22vh,220px);z-index:-1;pointer-events:none;
+              background:radial-gradient(ellipse 100% 100% at 0 0,rgba(21,30,63,.62) 0%,rgba(21,30,63,.3) 45%,rgba(21,30,63,0) 75%)}
   /* troca de idioma: PT | EN */
   .lang{display:flex;padding:3px;border:1.5px solid rgba(242,225,187,.55);border-radius:999px;background:rgba(21,30,63,.25)}
   .lang button{font:700 12px/1 Sora,sans-serif;letter-spacing:.08em;color:#F2E1BB;background:none;border:0;border-radius:999px;
