@@ -144,7 +144,6 @@
     place(.3); if(op()<.99) fails.push(sel+' not fully shown high on screen ('+op().toFixed(2)+')');
     if(Math.abs(scl()-1)>.005) fails.push(sel+' not at full size high on screen ('+scl().toFixed(2)+')');
     /* parado (a 30%): fora da rota, do barco e do botão do WhatsApp, dentro da tela; golfinhos desviam */
-    if(sel==='.sea-intro'){ go(0); continue; }   /* o título ganha estas checagens quando sai do topo (etapa 2) */
     const r=it.getBoundingClientRect(), sr=sc.getBoundingClientRect(), hit=(a,b,p=0)=>!(a.right+p<b.left||a.left-p>b.right||a.bottom+p<b.top||a.top-p>b.bottom);
     const map=document.getElementById('map'), route=document.getElementById('route'), mr=map.getBoundingClientRect(), v=map.viewBox.baseVal, k=mr.width/v.width;
     for(let l=0,L=route.getTotalLength();l<L;l+=5){ const q=route.getPointAtLength(l), x=mr.left+(q.x-v.x)*k, y=mr.top+q.y*k;
@@ -152,6 +151,15 @@
     if(hit(r,document.getElementById('boat').getBoundingClientRect())) fails.push(sel+' under the boat');
     const fab=document.querySelector('.fab'); if(fab&&!fab.classList.contains('off')&&cs(fab).visibility!=='hidden'&&hit(r,fab.getBoundingClientRect())) fails.push(sel+' under the WhatsApp button');
     if(r.left<sr.left+4||r.right>sr.left+sc.clientWidth-4) fails.push(sel+' off screen x '+Math.round(r.left)+'..'+Math.round(r.right));
+    if(sel==='.sea-intro'){
+      if(typeof INTRO_Y==='undefined'){ fails.push('INTRO_Y not defined'); }
+      else { const cy=((r.top+r.bottom)/2-mr.top)/k;
+        if(!(INTRO_Y>=900&&INTRO_Y<=1300)) fails.push('INTRO_Y '+INTRO_Y);
+        if(Math.abs(cy-INTRO_Y)>60) fails.push('title centre at map y '+Math.round(cy)+', want '+INTRO_Y); }
+      if(hit(r,document.querySelector('.sea-about').getBoundingClientRect())) fails.push('title over the about text');
+      /* do repouso do título até a ilha 01: com o card aberto, o título está escondido */
+      if(typeof INTRO_Y!=='undefined'){ const card0=document.querySelector('.card'), from=sc.scrollTop, to=from+(+card0.dataset.y-INTRO_Y)*k+vh;
+      for(let y=from;y<=to;y+=vh/40){ go(y); if(card0.classList.contains('show')&&op()>.001){ fails.push('title shown with the open card ('+op().toFixed(2)+')'); break; } } } }
     if(typeof window.__galAvoid==='function'){ const cx=v.x+((r.left+r.right)/2-mr.left)/k, cy=((r.top+r.bottom)/2-mr.top)/k;
       if(!window.__galAvoid().some(a=>'x0' in a&&cx>a.x0&&cx<a.x1&&cy>a.y0&&cy<a.y1)) fails.push(sel+' not avoided by dolphins'); }
     go(0); }

@@ -202,8 +202,9 @@
   .sea #map{max-width:1400px;margin:0 auto;overflow:visible}          /* o mapa para de crescer em telas muito largas */
   /* "svg.sea-edge" para vencer a regra geral ".sea svg{height:auto}", que esticava a faixa da onda em telas largas */
   .sea svg.sea-edge{height:var(--edge);top:calc(2px - var(--edge));overflow:visible;z-index:2;pointer-events:none}
-  .sea-intro{left:var(--gut);top:clamp(150px,19vw,300px)}  /* longe das ondas do topo (era clamp(48px,7vw,90px)) */
-  @media (max-width:819px){ .sea-intro{top:112px} }         /* celular: o barco sai logo abaixo do título (rota começa em y=620) */
+  /* título dos destinos: perto da ilha 01, alinhado à direita (a rota passa pela esquerda); a altura vem de layoutCards (INTRO_Y) */
+  .sea-intro{left:auto;right:var(--gut);top:0;text-align:right;max-width:min(14em,58vw);transform-origin:right bottom}
+  @media (max-width:819px){ .sea-intro{max-width:68vw} }
   .sea-intro h3{font-size:clamp(28px,4vw,48px)}
   /* texto sobre a empresa: no topo do mar, à direita (a rota desce pela esquerda); no celular, largura toda acima da saída do barco */
   .sea-about{position:absolute;z-index:2;color:var(--cream);right:var(--gut);top:clamp(150px,19vw,300px);
@@ -637,6 +638,9 @@
 <script>
 /* altura do mapa do mar (unidades do viewBox) e alturas das 5 polaroides da galeria, depois do Marujá (y=3820) */
 const MAP_H=6000, GAL_TOP=4400;
+/* título "Escolha um de nossos destinos": centro na altura 1020 do mapa, antes da ilha 01; ali a rota passa pela esquerda
+   (computador x≈340, celular x≤265), então o título fica à direita */
+const INTRO_Y=1020;
 /* galeria: um montinho de 4 polaroides do lado esquerdo, a rota contorna pela direita.
    Centro do montinho em unidades do mapa; posição de cada polaroide em larguras-base (dx, dy) e tamanho relativo (s) */
 const GAL_C={x:380,y:4870}, GAL_POS=[{dx:-.45,dy:-.95,s:1.04},{dx:.47,dy:-.55,s:.92},{dx:-.42,dy:.32,s:1.1},{dx:.5,dy:.72,s:.95}];
@@ -885,7 +889,7 @@ const labels=cards.map(c=>{
    as ilhas ficam no mesmo lugar. No computador a saída continua em y=470 (o barco aparece logo na primeira tela). */
 const routeDone=document.getElementById('routeDone');
 const ROUTE_D=route.getAttribute('d');
-const ROUTE_D_MOBILE=ROUTE_D.replace(/^M500,470 C500,[\d.]+ 180,[\d.]+ 180,1420/,'M500,720 C500,1220 180,900 180,1420');
+const ROUTE_D_MOBILE=ROUTE_D.replace(/^M500,470 C500,[\d.]+ 180,[\d.]+ 180,1420/,'M320,720 C320,940 180,900 180,1420');
 let L=0, START_Y=470;
 function setRoute(mobile){
   const d=mobile?ROUTE_D_MOBILE:ROUTE_D;
@@ -1049,6 +1053,8 @@ function up(){
   let active = (d[near]>-win && d[near]<Math.min(win,half(near))) ? near : -1;
   /* celular: o painel (no topo da tela) some quando a seção final sobe até ele */
   if(G.mobile && active>=0 && dock.getBoundingClientRect().top < cards[active].getBoundingClientRect().bottom) active=-1;
+  /* o título dos destinos some enquanto o card da Pereirinha está aberto: os dois nunca dividem a tela */
+  if(active===0) seaIntro.style.opacity='0';
   /* card e polaroide nunca dividem a tela: as polaroides só surgem depois que o card do Marujá fecha
      (no celular o Marujá e a primeira polaroide cabem juntos na tela) */
   const lastC=cards.length-1, galOpen=d[lastC]>Math.min(win,half(lastC));
@@ -1117,6 +1123,7 @@ function layoutCards(){
     lb.style.left=left+'px'; lb.style.right=''; lb.style.width=w+'px'; lb.style.maxWidth='';
   });
   layoutGaleria();
+  seaIntro.style.top=Math.round(G.mapTop+INTRO_Y*G.k-seaIntro.offsetHeight/2)+'px';
 }
 /* polaroides: um montinho centrado em GAL_C. Largura-base 29% da tela (celular) até 220px, e no máximo 20% da altura
    da tela, para o montinho (~3 larguras de altura) caber quase inteiro; cada uma com o tamanho próprio s, encostando nas vizinhas */
