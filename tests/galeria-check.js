@@ -7,18 +7,18 @@
   const map=$('#map'), boatLayer=$('#boatLayer'), route=$('#route');
 
   /* ---- mapa ---- */
-  if(typeof GAL_Y==='undefined'||typeof MAP_H==='undefined'){ fails.push('MAP_H/GAL_Y not defined'); return done(); }
-  if(map.viewBox.baseVal.height!==6600) fails.push('map height '+map.viewBox.baseVal.height);
-  if(boatLayer.viewBox.baseVal.height!==6600) fails.push('boatLayer height '+boatLayer.viewBox.baseVal.height);
-  ['.seafill','#vigRect'].forEach(s=>{ if(+$(s).getAttribute('height')<6600) fails.push(s+' short'); });
+  if(typeof GAL_TOP==='undefined'||typeof MAP_H==='undefined'){ fails.push('MAP_H/GAL_TOP not defined'); return done(); }
+  if(map.viewBox.baseVal.height!==6000) fails.push('map height '+map.viewBox.baseVal.height);
+  if(boatLayer.viewBox.baseVal.height!==6000) fails.push('boatLayer height '+boatLayer.viewBox.baseVal.height);
+  ['.seafill','#vigRect'].forEach(s=>{ if(+$(s).getAttribute('height')<6000) fails.push(s+' short'); });
   const L=route.getTotalLength(), end=route.getPointAtLength(L);
-  if(!(end.y>=6580)) fails.push('route ends at '+Math.round(end.y));
+  if(!(end.y>=5980)) fails.push('route ends at '+Math.round(end.y));
   /* x da rota numa altura y (a rota sempre desce) */
   const routeXAt=y=>{ let lo=0,hi=L; for(let i=0;i<30;i++){ const m=(lo+hi)/2; if(route.getPointAtLength(m).y<y) lo=m; else hi=m; } return route.getPointAtLength(lo).x; };
-  /* na altura de cada polaroide a rota está do lado oposto: i par (polaroide à esquerda) → rota à direita */
-  GAL_Y.forEach((y,i)=>{ const x=routeXAt(y); if(i%2?x>360:x<640) fails.push('route at '+y+' x='+Math.round(x)); });
+  /* a rota contorna o montinho pela direita */
+  for(let y=4450;y<=5250;y+=50){ const x=routeXAt(y); if(x<640){ fails.push('route at '+y+' x='+Math.round(x)); break; } }
   const swellY=[...document.querySelectorAll('#swell path')].map(p=>p.getBBox().y);
-  if(Math.max(...swellY)<6000) fails.push('swell stops at '+Math.round(Math.max(...swellY)));
+  if(Math.max(...swellY)<5500) fails.push('swell stops at '+Math.round(Math.max(...swellY)));
 
   /* ---- polaroides ---- */
   const sc=$('#scr'), sea=$('#sea'), vh=sc.clientHeight, cs=el=>getComputedStyle(el);
@@ -33,8 +33,11 @@
   const hits=(a,b,pad=0)=>!(a.right+pad<b.left||a.left-pad>b.right||a.bottom+pad<b.top||a.top-pad>b.bottom);
   const fab=$('.fab'), mapR=()=>map.getBoundingClientRect(), vb=()=>map.viewBox.baseVal;
   const routePx=()=>{ const out=[], mr=mapR(), v=vb(), k=mr.width/v.width; for(let l=0;l<L;l+=5){ const p=route.getPointAtLength(l); if(p.y>4100&&p.y<6100) out.push([mr.left+(p.x-v.x)*k, mr.top+p.y*k]); } return out; };
-  const sides=polas.map(p=>p.dataset.side);
-  if(sides.join()!=='left,right,left,right,left') fails.push('sides '+sides.join());
+  /* um montinho só: cada polaroide encosta (16px) em outra; tamanhos levemente diferentes (maior/menor entre 1,1 e 1,3) */
+  { place(polas[2],.5); const R=polas.map(p=>p.getBoundingClientRect());
+    R.forEach((r,i)=>{ if(!R.some((o,j)=>j!==i&&hits(r,o,16))) fails.push('pola '+i+' apart from the group'); });
+    const W=polas.map(p=>p.offsetWidth), q=Math.max(...W)/Math.min(...W);
+    if(!(q>=1.1&&q<=1.3)) fails.push('size ratio '+q.toFixed(2)+' ('+W.join()+')'); }
   polas.forEach((p,i)=>{
     place(p,.95);
     if(+cs(p).opacity>.001) fails.push('pola '+i+' visible near bottom ('+(+cs(p).opacity).toFixed(2)+')');
@@ -58,9 +61,9 @@
   if($('.galeria').getAttribute('aria-label')!=='Cananéia up close') fails.push('en gallery label');
   Idioma.set('pt');
   if(cap(p0)!==ptCap) fails.push('back to pt failed');
-  /* card do Marujá fechado antes da primeira polaroide: barco na altura GAL_Y[0]-20 */
+  /* card do Marujá fechado antes da primeira polaroide: barco na altura GAL_TOP-20 */
   { let lo=0,hi=sc.scrollHeight; const boatY=()=>{ const b=$('#boat').getBoundingClientRect(), mr=mapR(); return ((b.top+b.bottom)/2-mr.top)/(mr.width/vb().width); };
-    for(let i=0;i<30;i++){ const m=(lo+hi)/2; go(m); if(boatY()<GAL_Y[0]-20) lo=m; else hi=m; }
+    for(let i=0;i<30;i++){ const m=(lo+hi)/2; go(m); if(boatY()<GAL_TOP-20) lo=m; else hi=m; }
     go(lo); if(document.querySelector('.card.show')) fails.push('Marujá card still open at the gallery'); }
   /* card aberto e polaroide visível nunca dividem a tela: varre do Marujá até a primeira polaroide */
   { const mar=[...document.querySelectorAll('.card')].pop(), from=sea.offsetTop+mar.offsetTop-vh, to=sea.offsetTop+polas[0].offsetTop;
@@ -81,8 +84,8 @@
   if(polas[1].dataset.photo===first) fails.push('visible polaroid did not swap in 5.6s');
   if(new Set(shownNow()).size!==5) fails.push('repeated photo '+shownNow().join());
   /* polaroide fora da tela não troca */
-  { const far=polas[4], ph=far.dataset.photo; place(polas[0],.35); await wait(6000);
-    if(far.dataset.photo!==ph) fails.push('off-screen polaroid swapped'); }
+  { const ph=shownNow().join(); go(0); await wait(6000);
+    if(shownNow().join()!==ph) fails.push('off-screen polaroid swapped'); }
   /* mouse por cima e foco: não troca */
   place(polas[1],.35); polas[1].dispatchEvent(new PointerEvent('pointerenter',{pointerType:'mouse'}));
   { const ph=polas[1].dataset.photo; await wait(6000); if(polas[1].dataset.photo!==ph) fails.push('hovered polaroid swapped'); }

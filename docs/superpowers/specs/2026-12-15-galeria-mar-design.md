@@ -8,7 +8,7 @@ Depois das três ilhas, quem rolou a rota inteira ganha um trecho a mais de mar 
 
 - Um trecho novo de mar entre o card do Marujá (ilha 3) e a faixa de areia, com a mesma estética: azul, ondas (`#swell`), vinheta que segue o barco, golfinhos.
 - A rota do barco continua em curvas por esse trecho e termina na areia, como hoje termina depois do Marujá.
-- **5 polaroides** boiando na água, alternando os lados da rota, levemente tortas, com sombra na água.
+- **5 polaroides** boiando na água num montinho só (encostando umas nas outras, tamanhos levemente diferentes: 92% a 110%), levemente tortas, com sombra na água. A rota contorna o montinho pela direita. (Mudança pedida depois da primeira versão, que alternava os lados da rota.)
 - As polaroides mostram fotos de um **acervo maior** (as placeholders começam com 12) e se revezam: cada uma troca de foto mais ou menos a cada 5 s, com esmaecer suave, em sequência (uma de cada vez, nunca todas juntas). A mesma foto nunca aparece em duas polaroides ao mesmo tempo. A legenda troca junto.
 - Tocar numa polaroide abre o **mesmo visualizador em tela cheia das ilhas** (`#lb`), na foto que estava aparecendo, e as setas, o teclado e o arrastar percorrem o acervo inteiro da galeria.
 
@@ -32,8 +32,8 @@ Depois das três ilhas, quem rolou a rota inteira ganha um trecho a mais de mar 
 - Inclinação fixa por polaroide, entre −6° e +6°, variando de uma para outra.
 - Sombra suave na água, deslocada para baixo e à direita.
 - Surgem como o texto "A rota" (`.sea-intro`): invisíveis perto do pé da tela, aparecendo e chegando ao tamanho original conforme sobem. Com movimento reduzido, só a transparência muda.
-- Computador: alternam esquerda/direita da rota, longe o bastante para o arco não encostar (mesma ideia do `gap` em `layoutCards`).
-- Celular: menores, ainda alternando os lados, sem sair da tela. O botão do WhatsApp é fixo e as polaroides rolam por baixo dele como qualquer conteúdo; não somem ao passar (o botão fica por cima e recebe o toque). Na posição de repouso de cada polaroide (quando ela está no ponto de maior destaque da tela) ela não fica sob o botão.
+- Computador: o montinho fica à esquerda da rota, longe o bastante para não encostar nela.
+- Celular: menores, o montinho à esquerda da rota, sem sair da tela. O botão do WhatsApp é fixo e as polaroides rolam por baixo dele como qualquer conteúdo; não somem ao passar (o botão fica por cima e recebe o toque). Na posição de repouso de cada polaroide (quando ela está no ponto de maior destaque da tela) ela não fica sob o botão.
 
 **Revezamento**
 - Ritmo por polaroide: cada uma troca a cada ~5 s, com as polaroides defasadas entre si (nunca duas no mesmo instante). Como só 2 ou 3 ficam na tela por vez, o conjunto troca menos que uma vez por segundo, e está certo assim.

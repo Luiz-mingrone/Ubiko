@@ -520,16 +520,16 @@
         <path id="edgeLine" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
       </svg>
       <div class="sea-intro"><div class="eyebrow" data-i18n="intro.eyebrow">A rota</div><h3 data-i18n="intro.h3">Três ilhas,<br>um caminho.</h3></div>
-      <svg id="map" viewBox="0 0 1000 6600">
-        <rect x="-2000" width="5000" height="6600" class="seafill"/>        <g class="swell" id="swell"></g>
+      <svg id="map" viewBox="0 0 1000 6000">
+        <rect x="-2000" width="5000" height="6000" class="seafill"/>        <g class="swell" id="swell"></g>
         <g id="dolphins" pointer-events="none"></g>
         <!-- esconde o pontilhado do trecho já navegado: o traço preto cresce junto com o barco -->
-        <mask id="routeAhead" maskUnits="userSpaceOnUse" x="-2000" y="0" width="5000" height="7000"><rect x="-2000" y="0" width="5000" height="7000" fill="#fff"/><path id="routeDone" d="M500,470 C500,1135 180,755 180,1420 C180,2260 820,1780 820,2620 C820,3460 180,2980 180,3820 C180,4177 700,3973 700,4330 C700,4596 300,4444 300,4710 C300,4976 700,4824 700,5090 C700,5356 300,5204 300,5470 C300,5736 700,5584 700,5850 C700,6347 500,6063 500,6560 L500,6635" fill="none" stroke="#000" stroke-width="16"/></mask>
-        <path id="route" mask="url(#routeAhead)" d="M500,470 C500,1135 180,755 180,1420 C180,2260 820,1780 820,2620 C820,3460 180,2980 180,3820 C180,4177 700,3973 700,4330 C700,4596 300,4444 300,4710 C300,4976 700,4824 700,5090 C700,5356 300,5204 300,5470 C300,5736 700,5584 700,5850 C700,6347 500,6063 500,6560 L500,6635"
+        <mask id="routeAhead" maskUnits="userSpaceOnUse" x="-2000" y="0" width="5000" height="7000"><rect x="-2000" y="0" width="5000" height="7000" fill="#fff"/><path id="routeDone" d="M500,470 C500,1135 180,755 180,1420 C180,2260 820,1780 820,2620 C820,3460 180,2980 180,3820 C180,4350 830,4150 830,4800 C830,5450 500,5300 500,5960 L500,6035" fill="none" stroke="#000" stroke-width="16"/></mask>
+        <path id="route" mask="url(#routeAhead)" d="M500,470 C500,1135 180,755 180,1420 C180,2260 820,1780 820,2620 C820,3460 180,2980 180,3820 C180,4350 830,4150 830,4800 C830,5450 500,5300 500,5960 L500,6035"
               fill="none" style="stroke:var(--route)" stroke-width="2" stroke-dasharray="1 12" stroke-linecap="round"/>
-        <path id="wakeGlow" d="M500,470 C500,1135 180,755 180,1420 C180,2260 820,1780 820,2620 C820,3460 180,2980 180,3820 C180,4177 700,3973 700,4330 C700,4596 300,4444 300,4710 C300,4976 700,4824 700,5090 C700,5356 300,5204 300,5470 C300,5736 700,5584 700,5850 C700,6347 500,6063 500,6560 L500,6635"
+        <path id="wakeGlow" d="M500,470 C500,1135 180,755 180,1420 C180,2260 820,1780 820,2620 C820,3460 180,2980 180,3820 C180,4350 830,4150 830,4800 C830,5450 500,5300 500,5960 L500,6035"
               fill="none" style="stroke:var(--wake)" stroke-opacity=".18" stroke-width="16" stroke-linecap="round"/>
-        <path id="wake" d="M500,470 C500,1135 180,755 180,1420 C180,2260 820,1780 820,2620 C820,3460 180,2980 180,3820 C180,4177 700,3973 700,4330 C700,4596 300,4444 300,4710 C300,4976 700,4824 700,5090 C700,5356 300,5204 300,5470 C300,5736 700,5584 700,5850 C700,6347 500,6063 500,6560 L500,6635"
+        <path id="wake" d="M500,470 C500,1135 180,755 180,1420 C180,2260 820,1780 820,2620 C820,3460 180,2980 180,3820 C180,4350 830,4150 830,4800 C830,5450 500,5300 500,5960 L500,6035"
               fill="none" style="stroke:var(--wake)" stroke-width="3" stroke-linecap="round"/>
         <!-- vinheta leve: escurece as bordas da tela, com o centro sempre no barco (posição atualizada no up()) -->
         <defs>
@@ -539,7 +539,7 @@
             <stop offset="1" stop-color="#0a0e1e" stop-opacity=".32"/>
           </radialGradient>
         </defs>
-        <rect id="vigRect" x="-2000" width="5000" height="6600" fill="url(#vig)" pointer-events="none" opacity="0"/>
+        <rect id="vigRect" x="-2000" width="5000" height="6000" fill="url(#vig)" pointer-events="none" opacity="0"/>
         <g class="pins"style="font-family:Sora,sans-serif;font-weight:700">
           <g class="pin" data-y="1420"><circle class="halo" cx="180" cy="1420" r="34"/><circle class="dot" cx="180" cy="1420" r="20"/><text x="180" y="1421" text-anchor="middle" dominant-baseline="central">01</text></g>
           <g class="pin" data-y="2620"><circle class="halo" cx="820" cy="2620" r="34"/><circle class="dot" cx="820" cy="2620" r="20"/><text x="820" y="2621" text-anchor="middle" dominant-baseline="central">02</text></g>
@@ -578,11 +578,11 @@
       </div>
       <!-- galeria geral: 5 polaroides boiando no trecho depois do Marujá; as fotos se revezam (js/galeria.js) -->
       <div class="galeria" role="group" aria-label="Cananéia de perto" data-i18n-attr="aria-label:gal.title">
-        <button type="button" class="pola" data-side="left" data-tilt="-4"><span class="ph"><img alt=""><img alt=""></span><span class="cap"></span></button>
-        <button type="button" class="pola" data-side="right" data-tilt="3.5"><span class="ph"><img alt=""><img alt=""></span><span class="cap"></span></button>
-        <button type="button" class="pola" data-side="left" data-tilt="-2.5"><span class="ph"><img alt=""><img alt=""></span><span class="cap"></span></button>
-        <button type="button" class="pola" data-side="right" data-tilt="5"><span class="ph"><img alt=""><img alt=""></span><span class="cap"></span></button>
-        <button type="button" class="pola" data-side="left" data-tilt="-3.5"><span class="ph"><img alt=""><img alt=""></span><span class="cap"></span></button>
+        <button type="button" class="pola" data-tilt="-4"><span class="ph"><img alt=""><img alt=""></span><span class="cap"></span></button>
+        <button type="button" class="pola" data-tilt="3.5"><span class="ph"><img alt=""><img alt=""></span><span class="cap"></span></button>
+        <button type="button" class="pola" data-tilt="-2.5"><span class="ph"><img alt=""><img alt=""></span><span class="cap"></span></button>
+        <button type="button" class="pola" data-tilt="5"><span class="ph"><img alt=""><img alt=""></span><span class="cap"></span></button>
+        <button type="button" class="pola" data-tilt="-3.5"><span class="ph"><img alt=""><img alt=""></span><span class="cap"></span></button>
       </div>
     </section>
 
@@ -604,7 +604,7 @@
       </div>
     </section>
     <!-- camada só do barco, por cima do mar e da areia, alinhada ao mapa pelo JS (geom) -->
-    <svg id="boatLayer" class="boat-layer" viewBox="0 0 1000 6600" aria-hidden="true"><g id="boat"><use href="#boatShape"/></g><g id="boatHit"><circle class="boat-hit" r="64"/></g><g id="gulls" pointer-events="none"></g></svg>
+    <svg id="boatLayer" class="boat-layer" viewBox="0 0 1000 6000" aria-hidden="true"><g id="boat"><use href="#boatShape"/></g><g id="boatHit"><circle class="boat-hit" r="64"/></g><g id="gulls" pointer-events="none"></g></svg>
     <footer><span data-i18n="foot.name">© 2026 Nome da empresa</span><span>CNPJ · Cadastur</span></footer>
   </div>
 </div>
@@ -624,7 +624,10 @@
 <script src="js/galeria.js"></script>
 <script>
 /* altura do mapa do mar (unidades do viewBox) e alturas das 5 polaroides da galeria, depois do Marujá (y=3820) */
-const MAP_H=6600, GAL_Y=[4330,4710,5090,5470,5850];
+const MAP_H=6000, GAL_TOP=4400;
+/* galeria: um montinho de 5 polaroides do lado esquerdo, a rota contorna pela direita.
+   Centro do montinho em unidades do mapa; posição de cada polaroide em larguras-base (dx, dy) e tamanho relativo (s) */
+const GAL_C={x:380,y:4870}, GAL_POS=[{dx:-.45,dy:-1.35,s:1.04},{dx:.45,dy:-.95,s:.92},{dx:-.5,dy:-.1,s:1.1},{dx:.5,dy:.45,s:.95},{dx:-.15,dy:1.3,s:1}];
 /* acervo da galeria (as legendas ficam em js/idioma.js, chaves gal1…gal12) e polaroides; lado = onde fica a polaroide (a rota passa do outro lado) */
 const GAL_FOTOS=Array.from({length:12},(_,i)=>({src:`img/galeria/foto-${String(i+1).padStart(2,'0')}.svg`,key:'gal'+(i+1)}));
 const galPolas=[...document.querySelectorAll('.pola')];
@@ -1023,7 +1026,7 @@ function up(){
   /* só fica aberto o card da parada mais perto do barco: abre ao chegar perto (como antes)
      e fecha quando o barco passa da metade do caminho até a próxima (ou da última até a areia) */
   let near=0; d.forEach((v,i)=>{ if(Math.abs(v)<Math.abs(d[near])) near=i; });
-  const ys=cards.map(c=>+c.dataset.y), half=i=>(i<ys.length-1 ? ys[i+1]-ys[i] : GAL_Y[0]-ys[i])/2*k;   /* o último (Marujá) fecha antes da primeira polaroide da galeria */
+  const ys=cards.map(c=>+c.dataset.y), half=i=>(i<ys.length-1 ? ys[i+1]-ys[i] : GAL_TOP-ys[i])/2*k;   /* o último (Marujá) fecha antes da primeira polaroide da galeria */
   /* fecha na mesma distância em que abre (depois da marca), assim dá para ver o card fechar e o nome aparecer no lugar */
   /* distância (fração da altura da tela) em que o card abre antes da marca e fecha depois dela; era .35 / .2 */
   const win=vh*(G.mobile?.12:.2);
@@ -1101,15 +1104,16 @@ function layoutCards(){
   });
   layoutGaleria();
 }
-/* polaroides: centradas em x=260 (lado esquerdo) ou 740 (direito) do mapa, na altura GAL_Y; largura 20% da tela entre 130 e 260px,
-   mas nunca mais que 68% do espaço entre duas polaroides (celular estreito: ~111px), senão a borda de cima encosta na rota */
+/* polaroides: um montinho centrado em GAL_C. Largura-base 29% da tela (celular) até 220px, e no máximo 20% da altura
+   da tela, para o montinho (~4 larguras de altura) caber quase inteiro; cada uma com o tamanho próprio s, encostando nas vizinhas */
 function layoutGaleria(){
-  const k=G.k, w=Math.round(Math.min(Math.max(130,Math.min(260,G.seaW*.2)),(GAL_Y[1]-GAL_Y[0])*k*.68));
+  const k=G.k, w=Math.max(96,Math.min(220,G.seaW*.29,sc.clientHeight*.2));
+  const cx=Math.max(8+1.05*w,G.mapLeft+(GAL_C.x-G.x0)*k), cy=G.mapTop+GAL_C.y*k;
   galPolas.forEach((p,i)=>{
-    const cx=G.mapLeft+((p.dataset.side==='left'?260:740)-G.x0)*k, py=G.mapTop+GAL_Y[i]*k;
-    p.style.width=w+'px';
-    p.style.left=Math.max(8,Math.min(cx-w/2,G.seaW-w-8))+'px';
-    p.style.top=(py-p.offsetHeight/2)+'px';
+    const g=GAL_POS[i], pw=Math.round(w*g.s);
+    p.style.width=pw+'px';
+    p.style.left=Math.round(cx+g.dx*w-pw/2)+'px';
+    p.style.top=Math.round(cy+g.dy*w-p.offsetHeight/2)+'px';
   });
 }
 /* descrição longa: o card nunca passa da altura da tela. Se não couber, mostra as primeiras linhas
