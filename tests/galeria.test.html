@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head><meta charset="utf-8"><title>Testes: galeria</title></head>
+<body>
+<pre id="out">rodando…</pre>
+<script src="../js/galeria.js"></script>
+<script>
+(function(){
+  const res={pass:0,fail:0,errors:[]};
+  function ok(name,cond){ if(cond) res.pass++; else { res.fail++; res.errors.push(name); } }
+  function run(name,fn){ try{ fn(); }catch(e){ res.fail++; res.errors.push(name+' threw: '+e.message); } }
+  const Gl=window.Galeria||{};
+
+  run('pure',()=>{
+    ok('SWAP_MS', Gl.SWAP_MS===5000);
+    ok('initial', JSON.stringify(Gl.initialPhotos(5,12))==='[0,1,2,3,4]');
+    ok('next skips shown', Gl.nextPhoto(0,[0,1,2,3,4],12)===5);
+    ok('next wraps', Gl.nextPhoto(11,[11,0,1,2,3],12)===4);
+    ok('next all taken', Gl.nextPhoto(2,[0,1,2],3)===2);
+  });
+
+  /* rotator com relógio falso */
+  function make(active){
+    let t=0; const swaps=[];
+    const r=Gl.createRotator({slots:5,poolSize:12,isActive:s=>active[s],onSwap:(s,p)=>swaps.push({t,s,p}),now:()=>t});
+    return {r,swaps,adv(ms){ for(let i=0;i<ms;i+=100){ t+=100; r.tick(); } },get t(){return t;}};
+  }
+
+  run('rotator rhythm',()=>{
+    const all=[true,true,true,true,true], m=make(all);
+    m.adv(30000);
+    const perTick={}; m.swaps.forEach(w=>perTick[w.t]=(perTick[w.t]||0)+1);
+    ok('one swap per tick', Object.values(perTick).every(n=>n===1));
+    let gapsOk=true;
+    for(let s=0;s<5;s++){ const ts=m.swaps.filter(w=>w.s===s).map(w=>w.t);
+      if(ts.length<4) gapsOk=false;
+      for(let i=1;i<ts.length;i++) if(Math.abs(ts[i]-ts[i-1]-5000)>200) gapsOk=false; }
+    ok('each slot every 5000±200', gapsOk);
+    ok('staggered (first swaps differ)', new Set(m.swaps.slice(0,5).map(w=>w.t)).size===5);
+    const sh=m.r.shown(); ok('shown unique', new Set(sh).size===5);
+  });
+
+  run('no repeats ever',()=>{
+    let t=0, bad=false; const r=Gl.createRotator({slots:5,poolSize:12,isActive:()=>true,onSwap:()=>{ if(new Set(r.shown()).size!==5) bad=true; },now:()=>t});
+    for(let i=0;i<600;i++){ t+=100; r.tick(); }
+    ok('shown never repeats', !bad);
+  });
+
+  run('inactive slot',()=>{
+    const act=[true,false,true,true,true], m=make(act);
+    m.adv(12000);
+    ok('inactive never swaps', !m.swaps.some(w=>w.s===1));
+    act[1]=true; const t0=m.t; m.adv(6000);
+    const first=m.swaps.find(w=>w.s===1&&w.t>t0);
+    ok('waits full 5000 after becoming active', first && first.t-t0>=5000 && first.t-t0<=5300);
+  });
+
+  run('set and hold',()=>{
+    const m=make([true,true,true,true,true]);
+    const sh=m.r.shown();
+    ok('set to photo in other slot refused', m.r.set(0,sh[2])===false && m.r.shown()[0]===sh[0]);
+    ok('set to free photo', m.r.set(0,9)===true && m.r.shown()[0]===9);
+    const t0=m.t; m.r.hold(1); m.adv(5500);
+    const first=m.swaps.find(w=>w.s===1);
+    ok('hold delays slot 1 by 5000', first && first.t-t0>=5000);
+  });
+
+  document.getElementById('out').textContent=(res.fail?'FAIL':'PASS')+'\npass '+res.pass+' fail '+res.fail+(res.errors.length?'\n'+res.errors.join('\n'):'');
+  window.__galTest=res;
+})();
+</script>
+</body>
+</html>
