@@ -13,6 +13,8 @@
     'btn.book':'Book on WhatsApp →',
     'hero.hint':'scroll to sail<br>↓',
     'intro.h3':'Choose one of our destinations',
+    'about.h':'Boat transfers in Cananéia',
+    'about.p':'Ubiko takes you by boat to the islands and beaches of the region. Pick a destination, set the date on WhatsApp and we take care of the crossing.',
     'card.go':'I want this tour',
     'c1.meta':'About 4 h · departs at 9 am (example)','c2.meta':'About 4 h · departs at 9 am (example)','c3.meta':'About 4 h · departs at 9 am (example)',
     'prog':'Islands','prog1':'Go to Praia do Pereirinha','prog2':'Go to Ilha do Bom Abrigo','prog3':'Go to Marujá',

@@ -121,20 +121,39 @@
     Idioma.set('pt'); if(txt()!=='Escolha um de nossos destinos') fails.push('sea title pt "'+txt()+'"');
     Idioma.set('en'); if(txt()!=='Choose one of our destinations') fails.push('sea title en "'+txt()+'"');
     Idioma.set(lang); }
-  /* título do mar: invisível e surgindo conforme sobe na tela */
-  { const it=document.querySelector('.sea-intro'), op=()=>+cs(it).opacity,
+  /* texto sobre a empresa: PT e EN */
+  const about=document.querySelector('.sea-about');
+  if(!about) fails.push('sea-about missing');
+  else { const t=()=>[...about.children].map(e=>e.textContent.replace(/\s+/g,' ').trim()).join(' '), lang=Idioma.lang;
+    Idioma.set('pt'); if(t()!=='Transporte turístico em Cananéia A Ubiko leva você de barco até as ilhas e praias da região. Escolha o destino, combine a data pelo WhatsApp e a gente cuida da travessia.') fails.push('about pt "'+t()+'"');
+    Idioma.set('en'); if(t()!=='Boat transfers in Cananéia Ubiko takes you by boat to the islands and beaches of the region. Pick a destination, set the date on WhatsApp and we take care of the crossing.') fails.push('about en "'+t()+'"');
+    Idioma.set(lang); }
+  /* texto sobre a empresa e título do mar: invisíveis e surgindo conforme sobem na tela */
+  for(const sel of ['.sea-about','.sea-intro']){ const it=document.querySelector(sel); if(!it) continue;
+    const op=()=>+cs(it).opacity,
       /* topo do texto sem a escala (a escala não pode mudar o ponto em que ele começa a surgir) */
       topAt=()=>it.offsetParent.getBoundingClientRect().top+it.offsetTop-sc.getBoundingClientRect().top,
       scl=()=>{ const t=cs(it).transform; return t==='none'?1:new DOMMatrix(t).a; };
     /* rola até o topo do texto ficar na fração f da altura da tela */
     const place=f=>{ go(0); go(Math.max(0,topAt()-vh*f)); };
-    go(0); if(op()>.001) fails.push('sea text visible at page top ('+op().toFixed(2)+')');
-    place(.95); if(topAt()>vh*.9){ if(op()>.001) fails.push('sea text visible near the bottom edge ('+op().toFixed(2)+')');
-      if(!REDUCED.matches && scl()>.65) fails.push('sea text not small near the bottom edge ('+scl().toFixed(2)+')'); }
-    place(.65); const mid=op(), ms=scl(); if(!(mid>.2 && mid<.8)) fails.push('sea text not fading in midway ('+mid.toFixed(2)+')');
-    if(!REDUCED.matches && !(ms>.65 && ms<.95)) fails.push('sea text not growing midway ('+ms.toFixed(2)+')');
-    place(.3); if(op()<.99) fails.push('sea text not fully shown high on screen ('+op().toFixed(2)+')');
-    if(Math.abs(scl()-1)>.005) fails.push('sea text not at full size high on screen ('+scl().toFixed(2)+')');
+    go(0); if(op()>.001) fails.push(sel+' visible at page top ('+op().toFixed(2)+')');
+    place(.95); if(topAt()>vh*.9){ if(op()>.001) fails.push(sel+' visible near the bottom edge ('+op().toFixed(2)+')');
+      if(!REDUCED.matches && scl()>.65) fails.push(sel+' not small near the bottom edge ('+scl().toFixed(2)+')'); }
+    place(.65); const mid=op(), ms=scl(); if(!(mid>.2 && mid<.8)) fails.push(sel+' not fading in midway ('+mid.toFixed(2)+')');
+    if(!REDUCED.matches && !(ms>.65 && ms<.95)) fails.push(sel+' not growing midway ('+ms.toFixed(2)+')');
+    place(.3); if(op()<.99) fails.push(sel+' not fully shown high on screen ('+op().toFixed(2)+')');
+    if(Math.abs(scl()-1)>.005) fails.push(sel+' not at full size high on screen ('+scl().toFixed(2)+')');
+    /* parado (a 30%): fora da rota, do barco e do botão do WhatsApp, dentro da tela; golfinhos desviam */
+    if(sel==='.sea-intro'){ go(0); continue; }   /* o título ganha estas checagens quando sai do topo (etapa 2) */
+    const r=it.getBoundingClientRect(), sr=sc.getBoundingClientRect(), hit=(a,b,p=0)=>!(a.right+p<b.left||a.left-p>b.right||a.bottom+p<b.top||a.top-p>b.bottom);
+    const map=document.getElementById('map'), route=document.getElementById('route'), mr=map.getBoundingClientRect(), v=map.viewBox.baseVal, k=mr.width/v.width;
+    for(let l=0,L=route.getTotalLength();l<L;l+=5){ const q=route.getPointAtLength(l), x=mr.left+(q.x-v.x)*k, y=mr.top+q.y*k;
+      if(x>r.left-12&&x<r.right+12&&y>r.top-12&&y<r.bottom+12){ fails.push(sel+' crosses the route'); break; } }
+    if(hit(r,document.getElementById('boat').getBoundingClientRect())) fails.push(sel+' under the boat');
+    const fab=document.querySelector('.fab'); if(fab&&!fab.classList.contains('off')&&cs(fab).visibility!=='hidden'&&hit(r,fab.getBoundingClientRect())) fails.push(sel+' under the WhatsApp button');
+    if(r.left<sr.left+4||r.right>sr.left+sc.clientWidth-4) fails.push(sel+' off screen x '+Math.round(r.left)+'..'+Math.round(r.right));
+    if(typeof window.__galAvoid==='function'){ const cx=v.x+((r.left+r.right)/2-mr.left)/k, cy=((r.top+r.bottom)/2-mr.top)/k;
+      if(!window.__galAvoid().some(a=>'x0' in a&&cx>a.x0&&cx<a.x1&&cy>a.y0&&cy<a.y1)) fails.push(sel+' not avoided by dolphins'); }
     go(0); }
   done();
 })();

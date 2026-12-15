@@ -205,6 +205,12 @@
   .sea-intro{left:var(--gut);top:clamp(150px,19vw,300px)}  /* longe das ondas do topo (era clamp(48px,7vw,90px)) */
   @media (max-width:819px){ .sea-intro{top:112px} }         /* celular: o barco sai logo abaixo do título (rota começa em y=620) */
   .sea-intro h3{font-size:clamp(28px,4vw,48px)}
+  /* texto sobre a empresa: no topo do mar, à direita (a rota desce pela esquerda); no celular, largura toda acima da saída do barco */
+  .sea-about{position:absolute;z-index:2;color:var(--cream);right:var(--gut);top:clamp(150px,19vw,300px);
+    max-width:min(34em,42vw);text-align:right;transform-origin:right bottom}
+  .sea-about h3{margin:0 0 10px;font-size:clamp(20px,2.4vw,30px);font-weight:700;letter-spacing:-.01em;line-height:1.15}
+  .sea-about p{margin:0;font-size:clamp(15px,1.15vw,19px);line-height:1.5;font-weight:300}
+  @media (max-width:819px){ .sea-about{left:var(--gut);right:var(--gut);top:112px;max-width:none;text-align:left;transform-origin:left bottom} }
   .pins{font-size:14px}
   .sea .card{left:0;top:0;max-width:calc(100% - 32px)}
   .dock{padding:clamp(72px,10vw,120px) var(--gut) 90px}
@@ -525,6 +531,7 @@
         <path id="edgeFront" fill="#154566"/>
         <path id="edgeLine" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
       </svg>
+      <div class="sea-about"><h3 data-i18n="about.h">Transporte turístico em Cananéia</h3><p data-i18n="about.p">A Ubiko leva você de barco até as ilhas e praias da região. Escolha o destino, combine a data pelo WhatsApp e a gente cuida da travessia.</p></div>
       <div class="sea-intro"><h3 data-i18n="intro.h3">Escolha um de nossos destinos</h3></div>
       <svg id="map" viewBox="0 0 1000 6000">
         <rect x="-2000" width="5000" height="6000" class="seafill"/>        <g class="swell" id="swell"></g>
@@ -878,13 +885,13 @@ const labels=cards.map(c=>{
    as ilhas ficam no mesmo lugar. No computador a saída continua em y=470 (o barco aparece logo na primeira tela). */
 const routeDone=document.getElementById('routeDone');
 const ROUTE_D=route.getAttribute('d');
-const ROUTE_D_MOBILE=ROUTE_D.replace(/^M500,470 C500,[\d.]+ 180,[\d.]+ 180,1420/,'M500,620 C500,1180 180,860 180,1420');
+const ROUTE_D_MOBILE=ROUTE_D.replace(/^M500,470 C500,[\d.]+ 180,[\d.]+ 180,1420/,'M500,720 C500,1220 180,900 180,1420');
 let L=0, START_Y=470;
 function setRoute(mobile){
   const d=mobile?ROUTE_D_MOBILE:ROUTE_D;
   if(L && route.getAttribute('d')===d) return;
   [route,glow,wake,routeDone].forEach(p=>p.setAttribute('d',d));
-  L=route.getTotalLength(); START_Y=mobile?620:470;
+  L=route.getTotalLength(); START_Y=mobile?720:470;   /* celular: o barco sai abaixo do texto sobre a empresa (era 620) */
   [wake,glow,routeDone].forEach(p=>p.style.strokeDasharray=L);
 }
 setRoute(matchMedia('(max-width:819px)').matches);
@@ -943,7 +950,7 @@ setRoute(matchMedia('(max-width:819px)').matches);
     requestAnimationFrame(loop);
   })(performance.now());
 })();const shade=document.getElementById('shade');
-const map=document.getElementById('map'), boatLayer=document.getElementById('boatLayer'), END_Y=MAP_H+35, vig=document.getElementById('vig'), vigRect=document.getElementById('vigRect'), swellG=document.getElementById('swell'), seaIntro=document.querySelector('.sea-intro'), dock=document.querySelector('.dock');
+const map=document.getElementById('map'), boatLayer=document.getElementById('boatLayer'), END_Y=MAP_H+35, vig=document.getElementById('vig'), vigRect=document.getElementById('vigRect'), swellG=document.getElementById('swell'), seaAbout=document.querySelector('.sea-about'), seaIntro=document.querySelector('.sea-intro'), dock=document.querySelector('.dock');
 /* medidas do mapa: escala (px por unidade do mapa), origem e se está no layout de celular */
 let G=null;
 function geom(){
@@ -1023,6 +1030,9 @@ function up(){
   const introIn=riseIn(seaIntro);
   seaIntro.style.opacity=introIn.toFixed(3);
   seaIntro.style.transform=(REDUCED.matches||introIn>=1)?'':`scale(${(.6+.4*introIn).toFixed(3)})`;
+  const aboutIn=riseIn(seaAbout);   /* texto sobre a empresa: mesmo surgimento */
+  seaAbout.style.opacity=aboutIn.toFixed(3);
+  seaAbout.style.transform=(REDUCED.matches||aboutIn>=1)?'':`scale(${(.6+.4*aboutIn).toFixed(3)})`;
   boat.setAttribute('transform',`translate(${pt.x},${pt.y}) rotate(${ang}) scale(.81)`);
   boatHit.setAttribute('transform',boat.getAttribute('transform'));
   [wake,glow,routeDone].forEach(w=>w.style.strokeDashoffset=L-l);
@@ -1236,6 +1246,7 @@ dots.forEach((b,i)=>b.addEventListener('click',()=>{
     document.querySelectorAll('.pin .dot').forEach(d=>list.push({x:+d.getAttribute('cx'),y:+d.getAttribute('cy'),r:60}));
     document.querySelectorAll('.card.show, .isle-roll.on').forEach(c=>list.push(toMap(c.getBoundingClientRect(),24)));
     list.push(toMap(document.querySelector('.sea-intro').getBoundingClientRect()));
+    list.push(toMap(document.querySelector('.sea-about').getBoundingClientRect()));
     galPolas.forEach(pl=>{ if(pl.classList.contains('in')) list.push(toMap(pl.getBoundingClientRect(),24)); });   /* polaroides visíveis */
     const sh=document.querySelector('.shore').getBoundingClientRect();   /* faixa de areia e tudo abaixo dela */
     list.push(toMap({left:sh.left,top:sh.top,right:sh.right,bottom:sh.top+1e5}));
@@ -1255,6 +1266,7 @@ dots.forEach((b,i)=>b.addEventListener('click',()=>{
     const list=[];   /* o barco não entra: as gaivotas voam por cima dele */
     document.querySelectorAll('.card.show, .isle-roll.on').forEach(c=>list.push(toMap(c.getBoundingClientRect(),10)));
     list.push(toMap(document.querySelector('.sea-intro').getBoundingClientRect()));
+    list.push(toMap(document.querySelector('.sea-about').getBoundingClientRect()));
     galPolas.forEach(pl=>{ if(pl.classList.contains('in')) list.push(toMap(pl.getBoundingClientRect(),10)); });
     const sh=document.querySelector('.shore').getBoundingClientRect();
     list.push(toMap({left:-1e5,top:sh.top,right:1e5,bottom:sh.top+1e5}));
