@@ -621,6 +621,7 @@
 <script src="js/golfinhos.js"></script>
 <script src="js/gaivotas.js"></script>
 <script src="js/caranguejos.js"></script>
+<script src="js/galeria.js"></script>
 <script>
 /* altura do mapa do mar (unidades do viewBox) e alturas das 5 polaroides da galeria, depois do Marujá (y=3820) */
 const MAP_H=6600, GAL_Y=[4330,4710,5090,5470,5850];
@@ -1301,10 +1302,35 @@ dots.forEach((b,i)=>b.addEventListener('click',()=>{
     lb.querySelector('.lb-x').focus();
   }
   function closeLb(){
+    if(cur===galG) galRot.hold(galG.origin);   /* a polaroide espera um ciclo inteiro antes de trocar de novo */
     lb.classList.remove('open'); lb.setAttribute('aria-hidden','true');
     if(back&&back!==document.body&&back.focus) back.focus({preventScroll:true}); else document.activeElement.blur();
   }
-  function step(d){ show(cur,cur.i+d); paint(); }   /* o card acompanha a foto escolhida */
+  function step(d){ if(cur.go) cur.go(cur.i+d); else show(cur,cur.i+d); paint(); }   /* o card (ou a polaroide) acompanha a foto escolhida */
+
+  /* galeria do mar: o visualizador percorre o acervo inteiro; a polaroide de origem passa a mostrar a foto escolhida,
+     a não ser que outra polaroide já a mostre */
+  const galG={i:0,origin:0,imgs:[],title:'',
+    go(n){ galG.i=(n+GAL_FOTOS.length)%GAL_FOTOS.length;
+      if(galRot.set(galG.origin,galG.i)){ galShown=galRot.shown(); paintPola(galG.origin,galG.i); } }};
+  const galHover=galPolas.map(()=>false);
+  const galRot=Galeria.createRotator({slots:galPolas.length,poolSize:GAL_FOTOS.length,
+    isActive(s){
+      const pl=galPolas[s], r=pl.getBoundingClientRect(), v=sc.getBoundingClientRect();
+      return !document.hidden && !lb.classList.contains('open') && !galHover[s] && document.activeElement!==pl && !REDUCED.matches
+        && pl.style.visibility!=='hidden' && r.bottom>v.top && r.top<v.bottom;
+    },
+    onSwap(s,ph){ galShown=galRot.shown(); paintPola(s,ph); }});
+  galPolas.forEach((pl,s)=>{
+    pl.addEventListener('mouseenter',()=>galHover[s]=true);
+    pl.addEventListener('mouseleave',()=>galHover[s]=false);
+    pl.addEventListener('click',()=>{
+      galG.origin=s; galG.i=+pl.dataset.photo; galG.title=Idioma.t('galT');
+      galG.imgs=GAL_FOTOS.map(f=>({src:f.src,alt:Idioma.t(f.key)}));
+      openLb(galG);
+    });
+  });
+  if(!reduce) setInterval(()=>galRot.tick(),250);
   lb.querySelector('.lb-x').onclick=closeLb;
   lb.querySelector('.lb-prev').onclick=()=>step(-1);
   lb.querySelector('.lb-next').onclick=()=>step(1);

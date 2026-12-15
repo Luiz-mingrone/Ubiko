@@ -70,5 +70,48 @@
     if(!list.some(a=>'x0' in a && cx>a.x0&&cx<a.x1&&cy>a.y0&&cy<a.y1 && (a.y1-a.y0)<1e4)) fails.push('dolphins do not avoid polaroid 1'); }
   go(0);
 
+  /* ---- troca e visualizador (relógio real) ---- */
+  const lbEl=$('#lb'), shownNow=()=>polas.map(p=>p.dataset.photo);
+  place(polas[1],.35); await wait(300);
+  const first=polas[1].dataset.photo; await wait(5600);
+  if(polas[1].dataset.photo===first) fails.push('visible polaroid did not swap in 5.6s');
+  if(new Set(shownNow()).size!==5) fails.push('repeated photo '+shownNow().join());
+  /* polaroide fora da tela não troca */
+  { const far=polas[4], ph=far.dataset.photo; place(polas[0],.35); await wait(6000);
+    if(far.dataset.photo!==ph) fails.push('off-screen polaroid swapped'); }
+  /* mouse por cima e foco: não troca */
+  place(polas[1],.35); polas[1].dispatchEvent(new MouseEvent('mouseenter'));
+  { const ph=polas[1].dataset.photo; await wait(6000); if(polas[1].dataset.photo!==ph) fails.push('hovered polaroid swapped'); }
+  polas[1].dispatchEvent(new MouseEvent('mouseleave'));
+  polas[1].focus({preventScroll:true});
+  { const ph=polas[1].dataset.photo; await wait(6000); if(polas[1].dataset.photo!==ph) fails.push('focused polaroid swapped'); }
+  /* clique abre o visualizador na foto da polaroide */
+  { const ph=+polas[1].dataset.photo; polas[1].click(); await wait(100);
+    if(!lbEl.classList.contains('open')) fails.push('viewer did not open');
+    const count=lbEl.querySelector('figcaption span').textContent, title=lbEl.querySelector('figcaption b').textContent;
+    if(count!==(ph+1)+' / 12') fails.push('count "'+count+'" want '+(ph+1)+' / 12');
+    if(!title.startsWith('Cananéia de perto · ')) fails.push('title "'+title+'"');
+    if(!lbEl.querySelector('img').src.endsWith(`foto-${String(ph+1).padStart(2,'0')}.svg`)) fails.push('viewer image '+lbEl.querySelector('img').src);
+    /* seta até uma foto mostrada em outra polaroide: a de origem não muda; até uma livre: mostra ela */
+    const others=polas.filter((_,i)=>i!==1).map(p=>+p.dataset.photo), next=$('.lb-next');
+    let guard=0; while(!others.includes(+lbEl.querySelector('figcaption span').textContent.split(' / ')[0]-1) && guard++<12) next.click();
+    if(polas[1].dataset.photo!==String(ph) && others.includes(+polas[1].dataset.photo)) fails.push('origin duplicated a photo shown elsewhere');
+    if(new Set(shownNow()).size!==5) fails.push('repeated photo after viewer '+shownNow().join());
+    guard=0; while(others.includes(+lbEl.querySelector('figcaption span').textContent.split(' / ')[0]-1) && guard++<12) next.click();
+    const want=+lbEl.querySelector('figcaption span').textContent.split(' / ')[0]-1;
+    if(+polas[1].dataset.photo!==want) fails.push('origin does not follow the viewer ('+polas[1].dataset.photo+' vs '+want+')');
+    document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'})); window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'})); await wait(50);
+    if(lbEl.classList.contains('open')) fails.push('viewer did not close');
+    if(document.activeElement!==polas[1]) fails.push('focus did not return to the polaroid');
+    polas[1].blur();
+    const after=polas[1].dataset.photo; await wait(4500);
+    if(polas[1].dataset.photo!==after) fails.push('polaroid swapped right after closing the viewer'); }
+  /* movimento reduzido: nenhuma troca */
+  { Object.defineProperty(REDUCED,'matches',{get:()=>true,configurable:true});
+    const snap=shownNow().join(); await wait(6000);
+    if(shownNow().join()!==snap) fails.push('swapped with reduced motion');
+    delete REDUCED.matches; }
+  go(0);
+
   done();
 })();
