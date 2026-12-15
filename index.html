@@ -433,8 +433,14 @@
   /* ---- galeria no mar: polaroides boiando ---- */
   .galeria{position:absolute;inset:0;pointer-events:none;z-index:2}
   .pola{position:absolute;left:0;top:0;display:block;margin:0;padding:10px 10px 0;border:0;border-radius:3px;background:#fbf6ea;
-        font:inherit;text-align:center;cursor:zoom-in;pointer-events:auto;opacity:0;transform-origin:center;
+        font:inherit;text-align:center;cursor:zoom-in;pointer-events:auto;opacity:0;visibility:hidden;transform-origin:center;transform:rotate(var(--tilt,0deg));
         filter:drop-shadow(4px 10px 10px rgba(6,36,58,.45))}   /* sombra na água, para baixo e à direita */
+  /* entrada com pop: cresce de 35% até passar um pouco do tamanho e assenta; escondida fica fora do toque e do Tab */
+  .pola.in{opacity:1;visibility:visible;animation:polaPop .55s cubic-bezier(.34,1.56,.64,1) both}
+  @keyframes polaPop{from{opacity:0;transform:rotate(var(--tilt,0deg)) scale(.35)}
+    30%{opacity:1}
+    to{opacity:1;transform:rotate(var(--tilt,0deg)) scale(1)}}
+  @media (prefers-reduced-motion:reduce){.pola.in{animation:none}}
   .pola .ph{position:relative;display:block;aspect-ratio:1/.92;overflow:hidden;background:#cfd8d8}
   .pola img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}
   .pola img.on{opacity:1}
@@ -582,7 +588,6 @@
         <button type="button" class="pola" data-tilt="3.5"><span class="ph"><img alt=""><img alt=""></span><span class="cap"></span></button>
         <button type="button" class="pola" data-tilt="-2.5"><span class="ph"><img alt=""><img alt=""></span><span class="cap"></span></button>
         <button type="button" class="pola" data-tilt="5"><span class="ph"><img alt=""><img alt=""></span><span class="cap"></span></button>
-        <button type="button" class="pola" data-tilt="-3.5"><span class="ph"><img alt=""><img alt=""></span><span class="cap"></span></button>
       </div>
     </section>
 
@@ -625,12 +630,13 @@
 <script>
 /* altura do mapa do mar (unidades do viewBox) e alturas das 5 polaroides da galeria, depois do Marujá (y=3820) */
 const MAP_H=6000, GAL_TOP=4400;
-/* galeria: um montinho de 5 polaroides do lado esquerdo, a rota contorna pela direita.
+/* galeria: um montinho de 4 polaroides do lado esquerdo, a rota contorna pela direita.
    Centro do montinho em unidades do mapa; posição de cada polaroide em larguras-base (dx, dy) e tamanho relativo (s) */
-const GAL_C={x:380,y:4870}, GAL_POS=[{dx:-.45,dy:-1.35,s:1.04},{dx:.45,dy:-.95,s:.92},{dx:-.5,dy:-.1,s:1.1},{dx:.5,dy:.45,s:.95},{dx:-.15,dy:1.3,s:1}];
+const GAL_C={x:380,y:4870}, GAL_POS=[{dx:-.45,dy:-.95,s:1.04},{dx:.47,dy:-.55,s:.92},{dx:-.42,dy:.32,s:1.1},{dx:.5,dy:.72,s:.95}];
 /* acervo da galeria (as legendas ficam em js/idioma.js, chaves gal1…gal12) e polaroides; lado = onde fica a polaroide (a rota passa do outro lado) */
 const GAL_FOTOS=Array.from({length:12},(_,i)=>({src:`img/galeria/foto-${String(i+1).padStart(2,'0')}.svg`,key:'gal'+(i+1)}));
 const galPolas=[...document.querySelectorAll('.pola')];
+galPolas.forEach(p=>p.style.setProperty('--tilt',p.dataset.tilt+'deg'));
 let galShown=GAL_FOTOS.slice(0,galPolas.length).map((_,i)=>i);
 /* mostra a foto `photo` na polaroide `slot`: troca a imagem de baixo e esmaece (ou só atualiza textos se já é a mesma) */
 function paintPola(slot,photo){
@@ -1033,16 +1039,14 @@ function up(){
   let active = (d[near]>-win && d[near]<Math.min(win,half(near))) ? near : -1;
   /* celular: o painel (no topo da tela) some quando a seção final sobe até ele */
   if(G.mobile && active>=0 && dock.getBoundingClientRect().top < cards[active].getBoundingClientRect().bottom) active=-1;
-  /* card e polaroide nunca dividem a tela: as polaroides só surgem depois que o card do Marujá fecha,
-     aparecendo aos poucos ao longo de 5% da tela de rolagem (no celular o Marujá e a primeira polaroide cabem juntos na tela) */
-  const lastC=cards.length-1, galGate=Math.max(0,Math.min(1,(d[lastC]-Math.min(win,half(lastC)))/(vh*.05)));
-  /* polaroides da galeria: surgem do mesmo jeito, mantendo a inclinação; invisíveis ficam fora do toque e do Tab */
-  const galT=galPolas.map(pl=>{
-    const t=Math.min(galGate,riseIn(pl)), rot=`rotate(${pl.dataset.tilt}deg)`;
-    pl.style.opacity=t.toFixed(3);
-    pl.style.transform=(REDUCED.matches||t>=1)?rot:`${rot} scale(${(.6+.4*t).toFixed(3)})`;
-    pl.style.visibility=t>0?'':'hidden';
-    return t;
+  /* card e polaroide nunca dividem a tela: as polaroides só surgem depois que o card do Marujá fecha
+     (no celular o Marujá e a primeira polaroide cabem juntos na tela) */
+  const lastC=cards.length-1, galOpen=d[lastC]>Math.min(win,half(lastC));
+  /* polaroides: entram com pop quando o topo sobe até 75% da tela (riseIn .3) e só somem de novo abaixo de 90% (riseIn 0),
+     para não piscar com a rolagem parada perto do limite */
+  galPolas.forEach(pl=>{
+    const r=riseIn(pl), on=pl.classList.contains('in'), show=galOpen&&(on?r>0:r>=.3);
+    if(show!==on) pl.classList.toggle('in',show);
   });
   /* botão flutuante do WhatsApp: some quando a seção final (que tem o próprio botão de reserva) entra na tela,
      assim não cobre o rodapé */
@@ -1105,7 +1109,7 @@ function layoutCards(){
   layoutGaleria();
 }
 /* polaroides: um montinho centrado em GAL_C. Largura-base 29% da tela (celular) até 220px, e no máximo 20% da altura
-   da tela, para o montinho (~4 larguras de altura) caber quase inteiro; cada uma com o tamanho próprio s, encostando nas vizinhas */
+   da tela, para o montinho (~3 larguras de altura) caber quase inteiro; cada uma com o tamanho próprio s, encostando nas vizinhas */
 function layoutGaleria(){
   const k=G.k, w=Math.max(96,Math.min(220,G.seaW*.29,sc.clientHeight*.2));
   const cx=Math.max(8+1.05*w,G.mapLeft+(GAL_C.x-G.x0)*k), cy=G.mapTop+GAL_C.y*k;
@@ -1232,7 +1236,7 @@ dots.forEach((b,i)=>b.addEventListener('click',()=>{
     document.querySelectorAll('.pin .dot').forEach(d=>list.push({x:+d.getAttribute('cx'),y:+d.getAttribute('cy'),r:60}));
     document.querySelectorAll('.card.show, .isle-roll.on').forEach(c=>list.push(toMap(c.getBoundingClientRect(),24)));
     list.push(toMap(document.querySelector('.sea-intro').getBoundingClientRect()));
-    galPolas.forEach(pl=>{ if(+pl.style.opacity>0) list.push(toMap(pl.getBoundingClientRect(),24)); });   /* polaroides visíveis */
+    galPolas.forEach(pl=>{ if(pl.classList.contains('in')) list.push(toMap(pl.getBoundingClientRect(),24)); });   /* polaroides visíveis */
     const sh=document.querySelector('.shore').getBoundingClientRect();   /* faixa de areia e tudo abaixo dela */
     list.push(toMap({left:sh.left,top:sh.top,right:sh.right,bottom:sh.top+1e5}));
     return list;
@@ -1251,7 +1255,7 @@ dots.forEach((b,i)=>b.addEventListener('click',()=>{
     const list=[];   /* o barco não entra: as gaivotas voam por cima dele */
     document.querySelectorAll('.card.show, .isle-roll.on').forEach(c=>list.push(toMap(c.getBoundingClientRect(),10)));
     list.push(toMap(document.querySelector('.sea-intro').getBoundingClientRect()));
-    galPolas.forEach(pl=>{ if(+pl.style.opacity>0) list.push(toMap(pl.getBoundingClientRect(),10)); });
+    galPolas.forEach(pl=>{ if(pl.classList.contains('in')) list.push(toMap(pl.getBoundingClientRect(),10)); });
     const sh=document.querySelector('.shore').getBoundingClientRect();
     list.push(toMap({left:-1e5,top:sh.top,right:1e5,bottom:sh.top+1e5}));
     return list;
@@ -1330,7 +1334,7 @@ dots.forEach((b,i)=>b.addEventListener('click',()=>{
     isActive(s){
       const pl=galPolas[s], r=pl.getBoundingClientRect(), v=sc.getBoundingClientRect();
       return !document.hidden && !lb.classList.contains('open') && !galHover[s] && !(galKbd && document.activeElement===pl) && !REDUCED.matches
-        && pl.style.visibility!=='hidden' && r.bottom>v.top && r.top<v.bottom;
+        && pl.classList.contains('in') && r.bottom>v.top && r.top<v.bottom;
     },
     onSwap(s,ph){ galShown=galRot.shown(); paintPola(s,ph); }});
   galPolas.forEach((pl,s)=>{

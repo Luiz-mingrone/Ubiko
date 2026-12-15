@@ -24,7 +24,7 @@
   const sc=$('#scr'), sea=$('#sea'), vh=sc.clientHeight, cs=el=>getComputedStyle(el);
   const go=y=>{ sc.scrollTop=y; up(); };
   const polas=[...document.querySelectorAll('.pola')];
-  if(polas.length!==5){ fails.push('polaroids '+polas.length); return done(); }
+  if(polas.length!==4){ fails.push('polaroids '+polas.length); return done(); }
   const scr=()=>sc.getBoundingClientRect();
   /* rola até o topo (sem transform) da polaroide ficar na fração f da altura da tela */
   const place=(p,f)=>{ go(0); const base=sea.offsetTop+p.offsetTop; go(Math.max(0,base-vh*f)); };
@@ -34,14 +34,24 @@
   const fab=$('.fab'), mapR=()=>map.getBoundingClientRect(), vb=()=>map.viewBox.baseVal;
   const routePx=()=>{ const out=[], mr=mapR(), v=vb(), k=mr.width/v.width; for(let l=0;l<L;l+=5){ const p=route.getPointAtLength(l); if(p.y>4100&&p.y<6100) out.push([mr.left+(p.x-v.x)*k, mr.top+p.y*k]); } return out; };
   /* um montinho só: cada polaroide encosta (16px) em outra; tamanhos levemente diferentes (maior/menor entre 1,1 e 1,3) */
-  { place(polas[2],.5); const R=polas.map(p=>p.getBoundingClientRect());
+  { place(polas[2],.5); await wait(700); const R=polas.map(p=>p.getBoundingClientRect());
     R.forEach((r,i)=>{ if(!R.some((o,j)=>j!==i&&hits(r,o,16))) fails.push('pola '+i+' apart from the group'); });
     const W=polas.map(p=>p.offsetWidth), q=Math.max(...W)/Math.min(...W);
     if(!(q>=1.1&&q<=1.3)) fails.push('size ratio '+q.toFixed(2)+' ('+W.join()+')'); }
-  polas.forEach((p,i)=>{
+  /* pop: ao entrar na tela a polaroide aparece de uma vez, crescendo além do tamanho e assentando (não acompanha a rolagem devagar) */
+  { const p=polas[0]; place(p,.95); await wait(50);
+    /* rola aos poucos até ela entrar (no celular alto, só depois que o card do Marujá fecha) */
+    let f=.95; while(f>.2 && !p.classList.contains('in')){ f-=.01; place(p,f); }
+    if(f>.76) fails.push('popped below 75% of the screen ('+f.toFixed(2)+')');
+    let big=0; const t0=performance.now();
+    while(performance.now()-t0<600){ big=Math.max(big,scl(p)); await wait(16); }
+    if(!(big>1.02)) fails.push('no pop overshoot (max scale '+big.toFixed(3)+')');
+    await wait(250);
+    if(+cs(p).opacity<.99||Math.abs(scl(p)-1)>.005) fails.push('not fully shown 850ms after entering (opacity '+(+cs(p).opacity).toFixed(2)+', scale '+scl(p).toFixed(2)+')'); }
+  for(const [i,p] of polas.entries()){
     place(p,.95);
     if(+cs(p).opacity>.001) fails.push('pola '+i+' visible near bottom ('+(+cs(p).opacity).toFixed(2)+')');
-    place(p,.35);
+    place(p,.35); await wait(700);
     const r=p.getBoundingClientRect(), s=scr();
     if(+cs(p).opacity<.99) fails.push('pola '+i+' not shown at rest ('+(+cs(p).opacity).toFixed(2)+')');
     if(Math.abs(scl(p)-1)>.005) fails.push('pola '+i+' not full size at rest ('+scl(p).toFixed(2)+')');
@@ -49,7 +59,7 @@
     if(r.left<s.left+4||r.right>s.left+sc.clientWidth-4) fails.push('pola '+i+' off screen x '+Math.round(r.left)+'..'+Math.round(r.right));
     if(routePx().some(([x,y])=>x>r.left-12&&x<r.right+12&&y>r.top-12&&y<r.bottom+12)) fails.push('pola '+i+' crosses the route');
     if(fab && !fab.classList.contains('off') && cs(fab).visibility!=='hidden' && hits(r,fab.getBoundingClientRect())) fails.push('pola '+i+' under the WhatsApp button at rest');
-  });
+  }
   /* legenda, alt e rótulo em PT e EN */
   const cap=p=>p.querySelector('.cap').textContent, alt=p=>p.querySelector('img.on').alt, lab=p=>p.getAttribute('aria-label');
   const p0=polas[0], ptCap=cap(p0);
@@ -82,7 +92,7 @@
   place(polas[1],.35); await wait(300);
   const first=polas[1].dataset.photo; await wait(5600);
   if(polas[1].dataset.photo===first) fails.push('visible polaroid did not swap in 5.6s');
-  if(new Set(shownNow()).size!==5) fails.push('repeated photo '+shownNow().join());
+  if(new Set(shownNow()).size!==polas.length) fails.push('repeated photo '+shownNow().join());
   /* polaroide fora da tela não troca */
   { const ph=shownNow().join(); go(0); await wait(6000);
     if(shownNow().join()!==ph) fails.push('off-screen polaroid swapped'); }
@@ -103,7 +113,7 @@
     const others=polas.filter((_,i)=>i!==1).map(p=>+p.dataset.photo), next=$('.lb-next');
     let guard=0; while(!others.includes(+lbEl.querySelector('figcaption span').textContent.split(' / ')[0]-1) && guard++<12) next.click();
     if(polas[1].dataset.photo!==String(ph) && others.includes(+polas[1].dataset.photo)) fails.push('origin duplicated a photo shown elsewhere');
-    if(new Set(shownNow()).size!==5) fails.push('repeated photo after viewer '+shownNow().join());
+    if(new Set(shownNow()).size!==polas.length) fails.push('repeated photo after viewer '+shownNow().join());
     guard=0; while(others.includes(+lbEl.querySelector('figcaption span').textContent.split(' / ')[0]-1) && guard++<12) next.click();
     const want=+lbEl.querySelector('figcaption span').textContent.split(' / ')[0]-1;
     if(+polas[1].dataset.photo!==want) fails.push('origin does not follow the viewer ('+polas[1].dataset.photo+' vs '+want+')');
