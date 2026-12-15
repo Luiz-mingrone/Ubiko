@@ -430,6 +430,16 @@
   .hero .btn.gone{visibility:hidden}
   .fab .fab-txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;opacity:0;pointer-events:none}
   #boatLayer .boat-hit{fill:transparent;pointer-events:all;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+  /* ---- galeria no mar: polaroides boiando ---- */
+  .galeria{position:absolute;inset:0;pointer-events:none;z-index:2}
+  .pola{position:absolute;left:0;top:0;display:block;margin:0;padding:10px 10px 0;border:0;border-radius:3px;background:#fbf6ea;
+        font:inherit;text-align:center;cursor:zoom-in;pointer-events:auto;opacity:0;transform-origin:center;
+        filter:drop-shadow(4px 10px 10px rgba(6,36,58,.45))}   /* sombra na água, para baixo e à direita */
+  .pola .ph{position:relative;display:block;aspect-ratio:1/.92;overflow:hidden;background:#cfd8d8}
+  .pola img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}
+  .pola img.on{opacity:1}
+  .pola .cap{display:block;padding:8px 2px 10px;min-height:2.5em;font-size:clamp(11px,1vw,14px);line-height:1.25;color:#4a3a2e}
+  .pola:focus-visible{outline:3px solid var(--laranja);outline-offset:4px}
 </style>
 </head>
 <body>
@@ -566,6 +576,14 @@
         <p data-i18n="c3.p">Localizado ao sul da Ilha do Cardoso, o Marujá é uma <b>comunidade caiçara</b> que conserva o jeito simples de viver à beira-mar. Com belas paisagens de <b>manguezais</b> e <b>Mata Atlântica</b> pelo caminho, aproveite uma <b>praia extensa</b>, <b>trilhas</b> em meio à natureza e a hospitalidade dos moradores locais. É um destino ideal para quem quer fugir da rotina, conhecer um pouco da cultura caiçara e aproveitar um dia sem pressa.</p>
         <a class="go"><span data-i18n="card.go">Quero esse passeio</span></a>
       </div>
+      <!-- galeria geral: 5 polaroides boiando no trecho depois do Marujá; as fotos se revezam (js/galeria.js) -->
+      <div class="galeria" role="group" aria-label="Cananéia de perto" data-i18n-attr="aria-label:gal.title">
+        <button type="button" class="pola" data-side="left" data-tilt="-4"><span class="ph"><img alt=""><img alt=""></span><span class="cap"></span></button>
+        <button type="button" class="pola" data-side="right" data-tilt="3.5"><span class="ph"><img alt=""><img alt=""></span><span class="cap"></span></button>
+        <button type="button" class="pola" data-side="left" data-tilt="-2.5"><span class="ph"><img alt=""><img alt=""></span><span class="cap"></span></button>
+        <button type="button" class="pola" data-side="right" data-tilt="5"><span class="ph"><img alt=""><img alt=""></span><span class="cap"></span></button>
+        <button type="button" class="pola" data-side="left" data-tilt="-3.5"><span class="ph"><img alt=""><img alt=""></span><span class="cap"></span></button>
+      </div>
     </section>
 
     <section class="dock">
@@ -606,6 +624,23 @@
 <script>
 /* altura do mapa do mar (unidades do viewBox) e alturas das 5 polaroides da galeria, depois do Marujá (y=3820) */
 const MAP_H=6600, GAL_Y=[4330,4710,5090,5470,5850];
+/* acervo da galeria (as legendas ficam em js/idioma.js, chaves gal1…gal12) e polaroides; lado = onde fica a polaroide (a rota passa do outro lado) */
+const GAL_FOTOS=Array.from({length:12},(_,i)=>({src:`img/galeria/foto-${String(i+1).padStart(2,'0')}.svg`,key:'gal'+(i+1)}));
+const galPolas=[...document.querySelectorAll('.pola')];
+let galShown=GAL_FOTOS.slice(0,galPolas.length).map((_,i)=>i);
+/* mostra a foto `photo` na polaroide `slot`: troca a imagem de baixo e esmaece (ou só atualiza textos se já é a mesma) */
+function paintPola(slot,photo){
+  const p=galPolas[slot], f=GAL_FOTOS[photo], txt=Idioma.t(f.key), imgs=[...p.querySelectorAll('img')];
+  let cur=p.querySelector('img.on');
+  if(!cur||cur.dataset.photo!==String(photo)){
+    const nx=imgs.find(im=>im!==cur); nx.src=f.src; nx.dataset.photo=photo;
+    nx.classList.add('on'); if(cur) cur.classList.remove('on'); cur=nx;
+  }
+  cur.alt=txt;
+  p.querySelector('.cap').textContent=txt;
+  p.setAttribute('aria-label',Idioma.t('galOpen',{t:txt}));
+  p.dataset.photo=photo;
+}
 const sc=document.getElementById('scr'), sea=document.getElementById('sea'),
       route=document.getElementById('route'), wake=document.getElementById('wake'), glow=document.getElementById('wakeGlow'),
       boat=document.getElementById('boat'), boatHit=document.getElementById('boatHit'), cards=[...sea.querySelectorAll('.card')],
@@ -933,6 +968,11 @@ function heroDive(p,reduced){
   heroTxt.style.transform=reduced?'':`translateY(calc(-50% + ${(.18*sc.clientHeight*e).toFixed(1)}px))`;
   heroFade.forEach(el=>el.style.opacity=Math.max(0,1-1.1*e).toFixed(3));
 }
+/* 0 a 1: quanto um elemento do mar já surgiu. 0 com o topo a 90% da altura da tela, 1 a 40%. Topo medido sem transform. */
+function riseIn(el){
+  const top=el.offsetParent.getBoundingClientRect().top+el.offsetTop-sc.getBoundingClientRect().top, vh=sc.clientHeight;
+  return Math.min(1,Math.max(0,(vh*.9-top)/(vh*.5)));
+}
 function up(){
   if(!G) geom();
   const vh=sc.clientHeight, k=G.k;
@@ -970,10 +1010,16 @@ function up(){
   swellG.style.opacity=seaIn.toFixed(3); swellG.classList.toggle('idle',covered<=0);
   /* texto do mar: invisível lá embaixo, surge conforme sobe na tela (0 com o topo a 90% da altura, inteiro a 40%),
      crescendo de 60% até o tamanho original, como se subisse de dentro da água. Topo medido sem a escala. */
-  const introTop=seaIntro.offsetParent.getBoundingClientRect().top+seaIntro.offsetTop-sc.getBoundingClientRect().top;
-  const introIn=Math.min(1,Math.max(0,(vh*.9-introTop)/(vh*.5)));
+  const introIn=riseIn(seaIntro);
   seaIntro.style.opacity=introIn.toFixed(3);
   seaIntro.style.transform=(REDUCED.matches||introIn>=1)?'':`scale(${(.6+.4*introIn).toFixed(3)})`;
+  /* polaroides da galeria: surgem do mesmo jeito, mantendo a inclinação; invisíveis ficam fora do toque e do Tab */
+  galPolas.forEach(pl=>{
+    const t=riseIn(pl), rot=`rotate(${pl.dataset.tilt}deg)`;
+    pl.style.opacity=t.toFixed(3);
+    pl.style.transform=(REDUCED.matches||t>=1)?rot:`${rot} scale(${(.6+.4*t).toFixed(3)})`;
+    pl.style.visibility=t>0?'':'hidden';
+  });
   boat.setAttribute('transform',`translate(${pt.x},${pt.y}) rotate(${ang}) scale(.81)`);
   boatHit.setAttribute('transform',boat.getAttribute('transform'));
   [wake,glow,routeDone].forEach(w=>w.style.strokeDashoffset=L-l);
@@ -1048,6 +1094,18 @@ function layoutCards(){
     /* desktop: o rolo fechado ocupa o lugar do card, com a mesma largura, centralizado na marca */
     lb.style.left=left+'px'; lb.style.right=''; lb.style.width=w+'px'; lb.style.maxWidth='';
   });
+  layoutGaleria();
+}
+/* polaroides: centradas em x=260 (lado esquerdo) ou 740 (direito) do mapa, na altura GAL_Y; largura 20% da tela entre 130 e 260px,
+   mas nunca mais que 68% do espaço entre duas polaroides (celular estreito: ~111px), senão a borda de cima encosta na rota */
+function layoutGaleria(){
+  const k=G.k, w=Math.round(Math.min(Math.max(130,Math.min(260,G.seaW*.2)),(GAL_Y[1]-GAL_Y[0])*k*.68));
+  galPolas.forEach((p,i)=>{
+    const cx=G.mapLeft+((p.dataset.side==='left'?260:740)-G.x0)*k, py=G.mapTop+GAL_Y[i]*k;
+    p.style.width=w+'px';
+    p.style.left=Math.max(8,Math.min(cx-w/2,G.seaW-w-8))+'px';
+    p.style.top=(py-p.offsetHeight/2)+'px';
+  });
 }
 /* descrição longa: o card nunca passa da altura da tela. Se não couber, mostra as primeiras linhas
    e um botão "Ler mais"; aberto, o texto rola dentro do próprio card. Se couber, nada muda. */
@@ -1121,6 +1179,8 @@ function edgeHandoff(c){
 }
 /* esmaecido no pé do card enquanto ainda há conteúdo abaixo */
 function moreBelow(c){ c.classList.toggle('more-below',c.classList.contains('scrolls')&&c.scrollTop+c.clientHeight<c.scrollHeight-2); }
+galShown.forEach((ph,i)=>paintPola(i,ph));
+document.addEventListener('langchange',()=>galShown.forEach((ph,i)=>paintPola(i,ph)));   /* legenda e alt no novo idioma na hora */
 function relayout(){fitCards();layoutCards();up();}
 relayout(); addEventListener('resize',relayout);
 document.addEventListener('langchange',relayout);   /* textos em outro idioma mudam a altura dos cards */
@@ -1163,10 +1223,12 @@ dots.forEach((b,i)=>b.addEventListener('click',()=>{
     document.querySelectorAll('.pin .dot').forEach(d=>list.push({x:+d.getAttribute('cx'),y:+d.getAttribute('cy'),r:60}));
     document.querySelectorAll('.card.show, .isle-roll.on').forEach(c=>list.push(toMap(c.getBoundingClientRect(),24)));
     list.push(toMap(document.querySelector('.sea-intro').getBoundingClientRect()));
+    galPolas.forEach(pl=>{ if(+pl.style.opacity>0) list.push(toMap(pl.getBoundingClientRect(),24)); });   /* polaroides visíveis */
     const sh=document.querySelector('.shore').getBoundingClientRect();   /* faixa de areia e tudo abaixo dela */
     list.push(toMap({left:sh.left,top:sh.top,right:sh.right,bottom:sh.top+1e5}));
     return list;
   }
+  window.__galAvoid=getAvoid;   /* para o teste da galeria */
   function isPaused(){
     return performance.now()-lastScroll<180 || sc.scrollTop-sea.offsetTop<=0 || document.hidden;
   }
@@ -1180,6 +1242,7 @@ dots.forEach((b,i)=>b.addEventListener('click',()=>{
     const list=[];   /* o barco não entra: as gaivotas voam por cima dele */
     document.querySelectorAll('.card.show, .isle-roll.on').forEach(c=>list.push(toMap(c.getBoundingClientRect(),10)));
     list.push(toMap(document.querySelector('.sea-intro').getBoundingClientRect()));
+    galPolas.forEach(pl=>{ if(+pl.style.opacity>0) list.push(toMap(pl.getBoundingClientRect(),10)); });
     const sh=document.querySelector('.shore').getBoundingClientRect();
     list.push(toMap({left:-1e5,top:sh.top,right:1e5,bottom:sh.top+1e5}));
     return list;

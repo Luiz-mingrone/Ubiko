@@ -37,15 +37,18 @@
     'foot.name':'© 2026 Company name',
     'fab':'Book on WhatsApp',
     'lb':'Island photos','lb.close':'Close','lb.prev':'Previous photo','lb.next':'Next photo',
+    'gal.title':'Cananéia up close',
     'lang':'Language'
   };
   const JS_TXT={
     pt:{wa:'Olá! Quero reservar um passeio de barco. Data: __ Número de pessoas: __',
         waIsle:'Olá! Quero reservar o passeio para {art} {nome}. Data: __ Número de pessoas: __',
-        photoN:'Foto {n} de {m}', more:'Ler mais', less:'Ler menos'},
+        photoN:'Foto {n} de {m}', more:'Ler mais', less:'Ler menos', galOpen:'Ver fotos: Cananéia de perto · {t}',
+        gal1:'Pôr do sol no canal', gal2:'Golfinhos no caminho', gal3:'Manguezal', gal4:'Aves no fim da tarde', gal5:'Praia deserta', gal6:'Comunidade caiçara', gal7:'Píer do Marujá', gal8:'Trilha na Mata Atlântica', gal9:'Volta ao entardecer', gal10:'Farol do Bom Abrigo', gal11:'Caranguejo na areia', gal12:'Caiaque no estuário'},
     en:{wa:'Hi! I’d like to book a boat tour. Date: __ Number of people: __',
         waIsle:'Hi! I’d like to book the tour to {nome}. Date: __ Number of people: __',
-        photoN:'Photo {n} of {m}', more:'Read more', less:'Show less'}
+        photoN:'Photo {n} of {m}', more:'Read more', less:'Show less', galOpen:'See photos: Cananéia up close · {t}',
+        gal1:'Sunset on the channel', gal2:'Dolphins along the way', gal3:'Mangrove', gal4:'Birds at dusk', gal5:'Empty beach', gal6:'Caiçara community', gal7:'Marujá pier', gal8:'Atlantic Forest trail', gal9:'Heading back at sunset', gal10:'Bom Abrigo lighthouse', gal11:'Crab on the sand', gal12:'Kayaking the estuary'}
   };
   const KEY='ubiko-lang';
   const PT={}, PT_ATTR=new Map();
