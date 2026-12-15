@@ -27,7 +27,7 @@
   if(polas.length!==5){ fails.push('polaroids '+polas.length); return done(); }
   const scr=()=>sc.getBoundingClientRect();
   /* rola até o topo (sem transform) da polaroide ficar na fração f da altura da tela */
-  const place=(p,f)=>{ go(0); const top=p.getBoundingClientRect().top; go(0); const base=sea.offsetTop+p.offsetTop; go(Math.max(0,base-vh*f)); };
+  const place=(p,f)=>{ go(0); const base=sea.offsetTop+p.offsetTop; go(Math.max(0,base-vh*f)); };
   const tilt=p=>{ const m=new DOMMatrix(cs(p).transform==='none'?undefined:cs(p).transform); return Math.atan2(m.b,m.a)*180/Math.PI; };
   const scl=p=>{ const m=new DOMMatrix(cs(p).transform==='none'?undefined:cs(p).transform); return Math.hypot(m.a,m.b); };
   const hits=(a,b,pad=0)=>!(a.right+pad<b.left||a.left-pad>b.right||a.bottom+pad<b.top||a.top-pad>b.bottom);
@@ -62,6 +62,10 @@
   { let lo=0,hi=sc.scrollHeight; const boatY=()=>{ const b=$('#boat').getBoundingClientRect(), mr=mapR(); return ((b.top+b.bottom)/2-mr.top)/(mr.width/vb().width); };
     for(let i=0;i<30;i++){ const m=(lo+hi)/2; go(m); if(boatY()<GAL_Y[0]-20) lo=m; else hi=m; }
     go(lo); if(document.querySelector('.card.show')) fails.push('Marujá card still open at the gallery'); }
+  /* card aberto e polaroide visível nunca dividem a tela: varre do Marujá até a primeira polaroide */
+  { const mar=[...document.querySelectorAll('.card')].pop(), from=sea.offsetTop+mar.offsetTop-vh, to=sea.offsetTop+polas[0].offsetTop;
+    for(let y=from;y<=to;y+=vh/40){ go(y); if(document.querySelector('.card.show')){ const v=polas.filter(p=>+cs(p).opacity>.001);
+      if(v.length){ fails.push('card open with polaroid '+polas.indexOf(v[0])+' at '+(+cs(v[0]).opacity).toFixed(2)); break; } } } }
   /* golfinhos desviam das polaroides visíveis */
   place(polas[1],.35);
   if(typeof window.__galAvoid!=='function') fails.push('__galAvoid missing');
@@ -80,10 +84,10 @@
   { const far=polas[4], ph=far.dataset.photo; place(polas[0],.35); await wait(6000);
     if(far.dataset.photo!==ph) fails.push('off-screen polaroid swapped'); }
   /* mouse por cima e foco: não troca */
-  place(polas[1],.35); polas[1].dispatchEvent(new MouseEvent('mouseenter'));
+  place(polas[1],.35); polas[1].dispatchEvent(new PointerEvent('pointerenter',{pointerType:'mouse'}));
   { const ph=polas[1].dataset.photo; await wait(6000); if(polas[1].dataset.photo!==ph) fails.push('hovered polaroid swapped'); }
-  polas[1].dispatchEvent(new MouseEvent('mouseleave'));
-  polas[1].focus({preventScroll:true});
+  polas[1].dispatchEvent(new PointerEvent('pointerleave',{pointerType:'mouse'}));
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Tab'})); polas[1].focus({preventScroll:true});
   { const ph=polas[1].dataset.photo; await wait(6000); if(polas[1].dataset.photo!==ph) fails.push('focused polaroid swapped'); }
   /* clique abre o visualizador na foto da polaroide */
   { const ph=+polas[1].dataset.photo; polas[1].click(); await wait(100);
@@ -106,6 +110,13 @@
     polas[1].blur();
     const after=polas[1].dataset.photo; await wait(4500);
     if(polas[1].dataset.photo!==after) fails.push('polaroid swapped right after closing the viewer'); }
+  /* toque no celular: o navegador manda mouseenter de compatibilidade e deixa o foco no botão; a polaroide continua trocando */
+  { place(polas[1],.35); const p=polas[1];
+    p.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',bubbles:true})); p.dispatchEvent(new PointerEvent('pointerenter',{pointerType:'touch'}));
+    p.dispatchEvent(new MouseEvent('mouseenter')); p.focus({preventScroll:true}); p.click(); await wait(100);
+    document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'})); window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'})); await wait(50);
+    const ph=p.dataset.photo; await wait(6000);
+    if(p.dataset.photo===ph) fails.push('tapped polaroid froze (focus/hover after touch)'); p.blur(); }
   /* movimento reduzido: nenhuma troca */
   { Object.defineProperty(REDUCED,'matches',{get:()=>true,configurable:true});
     const snap=shownNow().join(); await wait(6000);

@@ -1014,13 +1014,6 @@ function up(){
   const introIn=riseIn(seaIntro);
   seaIntro.style.opacity=introIn.toFixed(3);
   seaIntro.style.transform=(REDUCED.matches||introIn>=1)?'':`scale(${(.6+.4*introIn).toFixed(3)})`;
-  /* polaroides da galeria: surgem do mesmo jeito, mantendo a inclinação; invisíveis ficam fora do toque e do Tab */
-  galPolas.forEach(pl=>{
-    const t=riseIn(pl), rot=`rotate(${pl.dataset.tilt}deg)`;
-    pl.style.opacity=t.toFixed(3);
-    pl.style.transform=(REDUCED.matches||t>=1)?rot:`${rot} scale(${(.6+.4*t).toFixed(3)})`;
-    pl.style.visibility=t>0?'':'hidden';
-  });
   boat.setAttribute('transform',`translate(${pt.x},${pt.y}) rotate(${ang}) scale(.81)`);
   boatHit.setAttribute('transform',boat.getAttribute('transform'));
   [wake,glow,routeDone].forEach(w=>w.style.strokeDashoffset=L-l);
@@ -1037,6 +1030,17 @@ function up(){
   let active = (d[near]>-win && d[near]<Math.min(win,half(near))) ? near : -1;
   /* celular: o painel (no topo da tela) some quando a seção final sobe até ele */
   if(G.mobile && active>=0 && dock.getBoundingClientRect().top < cards[active].getBoundingClientRect().bottom) active=-1;
+  /* card e polaroide nunca dividem a tela: as polaroides só surgem depois que o card do Marujá fecha,
+     aparecendo aos poucos ao longo de 5% da tela de rolagem (no celular o Marujá e a primeira polaroide cabem juntos na tela) */
+  const lastC=cards.length-1, galGate=Math.max(0,Math.min(1,(d[lastC]-Math.min(win,half(lastC)))/(vh*.05)));
+  /* polaroides da galeria: surgem do mesmo jeito, mantendo a inclinação; invisíveis ficam fora do toque e do Tab */
+  const galT=galPolas.map(pl=>{
+    const t=Math.min(galGate,riseIn(pl)), rot=`rotate(${pl.dataset.tilt}deg)`;
+    pl.style.opacity=t.toFixed(3);
+    pl.style.transform=(REDUCED.matches||t>=1)?rot:`${rot} scale(${(.6+.4*t).toFixed(3)})`;
+    pl.style.visibility=t>0?'':'hidden';
+    return t;
+  });
   /* botão flutuante do WhatsApp: some quando a seção final (que tem o próprio botão de reserva) entra na tela,
      assim não cobre o rodapé */
   const scTop=sc.getBoundingClientRect().top;
@@ -1314,16 +1318,21 @@ dots.forEach((b,i)=>b.addEventListener('click',()=>{
     go(n){ galG.i=(n+GAL_FOTOS.length)%GAL_FOTOS.length;
       if(galRot.set(galG.origin,galG.i)){ galShown=galRot.shown(); paintPola(galG.origin,galG.i); } }};
   const galHover=galPolas.map(()=>false);
+  /* a pausa por foco vale só para quem navega pelo teclado: um toque ou clique também deixa o foco no botão */
+  let galKbd=false;
+  addEventListener('keydown',e=>{ if(e.key==='Tab'||e.key==='Enter'||e.key===' ') galKbd=true; },true);
+  addEventListener('pointerdown',()=>galKbd=false,true);
   const galRot=Galeria.createRotator({slots:galPolas.length,poolSize:GAL_FOTOS.length,
     isActive(s){
       const pl=galPolas[s], r=pl.getBoundingClientRect(), v=sc.getBoundingClientRect();
-      return !document.hidden && !lb.classList.contains('open') && !galHover[s] && document.activeElement!==pl && !REDUCED.matches
+      return !document.hidden && !lb.classList.contains('open') && !galHover[s] && !(galKbd && document.activeElement===pl) && !REDUCED.matches
         && pl.style.visibility!=='hidden' && r.bottom>v.top && r.top<v.bottom;
     },
     onSwap(s,ph){ galShown=galRot.shown(); paintPola(s,ph); }});
   galPolas.forEach((pl,s)=>{
-    pl.addEventListener('mouseenter',()=>galHover[s]=true);
-    pl.addEventListener('mouseleave',()=>galHover[s]=false);
+    /* só mouse de verdade: no toque o navegador simula um mouseenter e não manda o mouseleave */
+    pl.addEventListener('pointerenter',e=>{ if(e.pointerType==='mouse') galHover[s]=true; });
+    pl.addEventListener('pointerleave',()=>galHover[s]=false);
     pl.addEventListener('click',()=>{
       galG.origin=s; galG.i=+pl.dataset.photo; galG.title=Idioma.t('galT');
       galG.imgs=GAL_FOTOS.map(f=>({src:f.src,alt:Idioma.t(f.key)}));
