@@ -510,16 +510,16 @@
         <path id="edgeLine" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
       </svg>
       <div class="sea-intro"><div class="eyebrow" data-i18n="intro.eyebrow">A rota</div><h3 data-i18n="intro.h3">Três ilhas,<br>um caminho.</h3></div>
-      <svg id="map" viewBox="0 0 1000 4810">
-        <rect x="-2000" width="5000" height="4810" class="seafill"/>        <g class="swell" id="swell"></g>
+      <svg id="map" viewBox="0 0 1000 6600">
+        <rect x="-2000" width="5000" height="6600" class="seafill"/>        <g class="swell" id="swell"></g>
         <g id="dolphins" pointer-events="none"></g>
         <!-- esconde o pontilhado do trecho já navegado: o traço preto cresce junto com o barco -->
-        <mask id="routeAhead" maskUnits="userSpaceOnUse" x="-2000" y="0" width="5000" height="5000"><rect x="-2000" y="0" width="5000" height="5000" fill="#fff"/><path id="routeDone" d="M500,470 C500,1135 180,755 180,1420 C180,2260 820,1780 820,2620 C820,3460 180,2980 180,3820 C180,4485 500,4105 500,4770 L500,4845" fill="none" stroke="#000" stroke-width="16"/></mask>
-        <path id="route" mask="url(#routeAhead)" d="M500,470 C500,1135 180,755 180,1420 C180,2260 820,1780 820,2620 C820,3460 180,2980 180,3820 C180,4485 500,4105 500,4770 L500,4845"
+        <mask id="routeAhead" maskUnits="userSpaceOnUse" x="-2000" y="0" width="5000" height="7000"><rect x="-2000" y="0" width="5000" height="7000" fill="#fff"/><path id="routeDone" d="M500,470 C500,1135 180,755 180,1420 C180,2260 820,1780 820,2620 C820,3460 180,2980 180,3820 C180,4177 700,3973 700,4330 C700,4596 300,4444 300,4710 C300,4976 700,4824 700,5090 C700,5356 300,5204 300,5470 C300,5736 700,5584 700,5850 C700,6347 500,6063 500,6560 L500,6635" fill="none" stroke="#000" stroke-width="16"/></mask>
+        <path id="route" mask="url(#routeAhead)" d="M500,470 C500,1135 180,755 180,1420 C180,2260 820,1780 820,2620 C820,3460 180,2980 180,3820 C180,4177 700,3973 700,4330 C700,4596 300,4444 300,4710 C300,4976 700,4824 700,5090 C700,5356 300,5204 300,5470 C300,5736 700,5584 700,5850 C700,6347 500,6063 500,6560 L500,6635"
               fill="none" style="stroke:var(--route)" stroke-width="2" stroke-dasharray="1 12" stroke-linecap="round"/>
-        <path id="wakeGlow" d="M500,470 C500,1135 180,755 180,1420 C180,2260 820,1780 820,2620 C820,3460 180,2980 180,3820 C180,4485 500,4105 500,4770 L500,4845"
+        <path id="wakeGlow" d="M500,470 C500,1135 180,755 180,1420 C180,2260 820,1780 820,2620 C820,3460 180,2980 180,3820 C180,4177 700,3973 700,4330 C700,4596 300,4444 300,4710 C300,4976 700,4824 700,5090 C700,5356 300,5204 300,5470 C300,5736 700,5584 700,5850 C700,6347 500,6063 500,6560 L500,6635"
               fill="none" style="stroke:var(--wake)" stroke-opacity=".18" stroke-width="16" stroke-linecap="round"/>
-        <path id="wake" d="M500,470 C500,1135 180,755 180,1420 C180,2260 820,1780 820,2620 C820,3460 180,2980 180,3820 C180,4485 500,4105 500,4770 L500,4845"
+        <path id="wake" d="M500,470 C500,1135 180,755 180,1420 C180,2260 820,1780 820,2620 C820,3460 180,2980 180,3820 C180,4177 700,3973 700,4330 C700,4596 300,4444 300,4710 C300,4976 700,4824 700,5090 C700,5356 300,5204 300,5470 C300,5736 700,5584 700,5850 C700,6347 500,6063 500,6560 L500,6635"
               fill="none" style="stroke:var(--wake)" stroke-width="3" stroke-linecap="round"/>
         <!-- vinheta leve: escurece as bordas da tela, com o centro sempre no barco (posição atualizada no up()) -->
         <defs>
@@ -529,7 +529,7 @@
             <stop offset="1" stop-color="#0a0e1e" stop-opacity=".32"/>
           </radialGradient>
         </defs>
-        <rect id="vigRect" x="-2000" width="5000" height="4810" fill="url(#vig)" pointer-events="none" opacity="0"/>
+        <rect id="vigRect" x="-2000" width="5000" height="6600" fill="url(#vig)" pointer-events="none" opacity="0"/>
         <g class="pins"style="font-family:Sora,sans-serif;font-weight:700">
           <g class="pin" data-y="1420"><circle class="halo" cx="180" cy="1420" r="34"/><circle class="dot" cx="180" cy="1420" r="20"/><text x="180" y="1421" text-anchor="middle" dominant-baseline="central">01</text></g>
           <g class="pin" data-y="2620"><circle class="halo" cx="820" cy="2620" r="34"/><circle class="dot" cx="820" cy="2620" r="20"/><text x="820" y="2621" text-anchor="middle" dominant-baseline="central">02</text></g>
@@ -586,7 +586,7 @@
       </div>
     </section>
     <!-- camada só do barco, por cima do mar e da areia, alinhada ao mapa pelo JS (geom) -->
-    <svg id="boatLayer" class="boat-layer" viewBox="0 0 1000 4810" aria-hidden="true"><g id="boat"><use href="#boatShape"/></g><g id="boatHit"><circle class="boat-hit" r="64"/></g><g id="gulls" pointer-events="none"></g></svg>
+    <svg id="boatLayer" class="boat-layer" viewBox="0 0 1000 6600" aria-hidden="true"><g id="boat"><use href="#boatShape"/></g><g id="boatHit"><circle class="boat-hit" r="64"/></g><g id="gulls" pointer-events="none"></g></svg>
     <footer><span data-i18n="foot.name">© 2026 Nome da empresa</span><span>CNPJ · Cadastur</span></footer>
   </div>
 </div>
@@ -604,6 +604,8 @@
 <script src="js/gaivotas.js"></script>
 <script src="js/caranguejos.js"></script>
 <script>
+/* altura do mapa do mar (unidades do viewBox) e alturas das 5 polaroides da galeria, depois do Marujá (y=3820) */
+const MAP_H=6600, GAL_Y=[4330,4710,5090,5470,5850];
 const sc=document.getElementById('scr'), sea=document.getElementById('sea'),
       route=document.getElementById('route'), wake=document.getElementById('wake'), glow=document.getElementById('wakeGlow'),
       boat=document.getElementById('boat'), boatHit=document.getElementById('boatHit'), cards=[...sea.querySelectorAll('.card')],
@@ -812,7 +814,7 @@ const labels=cards.map(c=>{
     }
     return d;
   }
-  for(let y=150,k=0;y<4810;y+=500,k++){
+  for(let y=150,k=0;y<MAP_H;y+=500,k++){
     /* um grupo por onda: duração sorteada entre 5 e 7s e um atraso negativo para cada uma começar em outra fase */
     const wg=document.createElementNS(ns,'g'), dur=5+Math.random()*2;
     wg.style.setProperty('--dur',dur.toFixed(2)+'s');
@@ -896,14 +898,14 @@ setRoute(matchMedia('(max-width:819px)').matches);
     requestAnimationFrame(loop);
   })(performance.now());
 })();const shade=document.getElementById('shade');
-const map=document.getElementById('map'), boatLayer=document.getElementById('boatLayer'), END_Y=4845, vig=document.getElementById('vig'), vigRect=document.getElementById('vigRect'), swellG=document.getElementById('swell'), seaIntro=document.querySelector('.sea-intro'), dock=document.querySelector('.dock');
+const map=document.getElementById('map'), boatLayer=document.getElementById('boatLayer'), END_Y=MAP_H+35, vig=document.getElementById('vig'), vigRect=document.getElementById('vigRect'), swellG=document.getElementById('swell'), seaIntro=document.querySelector('.sea-intro'), dock=document.querySelector('.dock');
 /* medidas do mapa: escala (px por unidade do mapa), origem e se está no layout de celular */
 let G=null;
 function geom(){
   const mobile=matchMedia('(max-width:819px)').matches;   /* mesma regra do CSS (a largura sem a barra de rolagem errava entre 820 e ~835px) */
   setRoute(mobile);
   /* no celular mostra só a faixa do mapa onde a rota passa, assim as paradas ficam maiores */
-  const vb=mobile?'80 0 840 4810':'0 0 1000 4810';
+  const vb=mobile?`80 0 840 ${MAP_H}`:`0 0 1000 ${MAP_H}`;
   if(map.getAttribute('viewBox')!==vb) map.setAttribute('viewBox',vb);
   const v=map.viewBox.baseVal, mr=map.getBoundingClientRect(), sr=sea.getBoundingClientRect();
   G={mobile,k:mr.width/v.width,x0:v.x,mapLeft:mr.left-sr.left,mapTop:mr.top-sr.top,seaW:sr.width,
@@ -945,7 +947,7 @@ function up(){
   /* a rota termina um pouco depois da borda do mar: o barco para em cima da faixa de areia */
   /* ponto final: centro do barco logo acima da borda do bloco bege (popa na areia molhada, proa na areia seca),
      calculado pela altura real da faixa de areia para ficar igual em qualquer tela */
-  const endY=Math.min(END_Y,4810-G.shoreH*.1/k);
+  const endY=Math.min(END_Y,MAP_H-G.shoreH*.1/k);
   /* telas altas e estreitas: a página acaba antes do barco chegar na areia; no último meio-tela de rolagem
      o barco desce na tela o que faltar, para terminar sempre na faixa de areia */
   const remaining=Math.max(0,sc.scrollHeight-vh-sc.scrollTop);
@@ -981,7 +983,7 @@ function up(){
   /* só fica aberto o card da parada mais perto do barco: abre ao chegar perto (como antes)
      e fecha quando o barco passa da metade do caminho até a próxima (ou da última até a areia) */
   let near=0; d.forEach((v,i)=>{ if(Math.abs(v)<Math.abs(d[near])) near=i; });
-  const ys=cards.map(c=>+c.dataset.y), half=i=>(i<ys.length-1 ? ys[i+1]-ys[i] : ys[i]-ys[i-1])/2*k;
+  const ys=cards.map(c=>+c.dataset.y), half=i=>(i<ys.length-1 ? ys[i+1]-ys[i] : GAL_Y[0]-ys[i])/2*k;   /* o último (Marujá) fecha antes da primeira polaroide da galeria */
   /* fecha na mesma distância em que abre (depois da marca), assim dá para ver o card fechar e o nome aparecer no lugar */
   /* distância (fração da altura da tela) em que o card abre antes da marca e fecha depois dela; era .35 / .2 */
   const win=vh*(G.mobile?.12:.2);
@@ -1153,7 +1155,7 @@ dots.forEach((b,i)=>b.addEventListener('click',()=>{
   }
   function getView(){
     const v=map.viewBox.baseVal, s=sc.getBoundingClientRect(), r=toMap({left:s.left,top:s.top,right:s.left+sc.clientWidth,bottom:s.top+sc.clientHeight});
-    return {x0:Math.max(v.x,r.x0), y0:Math.max(0,r.y0), x1:Math.min(v.x+v.width,r.x1), y1:Math.min(4810,r.y1)};
+    return {x0:Math.max(v.x,r.x0), y0:Math.max(0,r.y0), x1:Math.min(v.x+v.width,r.x1), y1:Math.min(MAP_H,r.y1)};
   }
   function getAvoid(){
     const b=toMap(boat.getBoundingClientRect());
@@ -1172,7 +1174,7 @@ dots.forEach((b,i)=>b.addEventListener('click',()=>{
   /* gaivotas: atravessam a tela inteira (sem limitar ao viewBox), passando por cima do barco e desviando dos cards abertos, dos rolos e do título */
   function getViewFull(){
     const s=sc.getBoundingClientRect(), r=toMap({left:s.left,top:s.top,right:s.left+sc.clientWidth,bottom:s.top+sc.clientHeight});
-    return {x0:r.x0, y0:Math.max(0,r.y0), x1:r.x1, y1:Math.min(4810,r.y1)};
+    return {x0:r.x0, y0:Math.max(0,r.y0), x1:r.x1, y1:Math.min(MAP_H,r.y1)};
   }
   function getAvoidGulls(){
     const list=[];   /* o barco não entra: as gaivotas voam por cima dele */
