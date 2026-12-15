@@ -116,7 +116,12 @@
     if(swOp()<.99) fails.push('sea lines not fully shown after cover ('+swOp().toFixed(2)+')');
     if(!REDUCED.matches && !run()) fails.push('sea lines not animating after cover');
     go(0); }
-  /* texto do mar ("A rota / Três ilhas, um caminho"): invisível e surgindo conforme sobe na tela */
+  /* título do mar antes das ilhas: só "Escolha um de nossos destinos", em PT e EN */
+  { const it=document.querySelector('.sea-intro'), txt=()=>it.textContent.replace(/\s+/g,' ').trim(), lang=Idioma.lang;
+    Idioma.set('pt'); if(txt()!=='Escolha um de nossos destinos') fails.push('sea title pt "'+txt()+'"');
+    Idioma.set('en'); if(txt()!=='Choose one of our destinations') fails.push('sea title en "'+txt()+'"');
+    Idioma.set(lang); }
+  /* título do mar: invisível e surgindo conforme sobe na tela */
   { const it=document.querySelector('.sea-intro'), op=()=>+cs(it).opacity,
       /* topo do texto sem a escala (a escala não pode mudar o ponto em que ele começa a surgir) */
       topAt=()=>it.offsetParent.getBoundingClientRect().top+it.offsetTop-sc.getBoundingClientRect().top,
