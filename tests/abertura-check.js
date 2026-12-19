@@ -25,6 +25,8 @@
       if(cs(a).backgroundColor!=='rgb(21, 69, 102)') fails.push(tag+'abertura bg '+cs(a).backgroundColor);
       if(a.getAttribute('role')!=='status') fails.push(tag+'abertura role');
       if(a.getAttribute('aria-label')!==(en?'Loading':'Carregando')) fails.push(tag+'abertura label '+a.getAttribute('aria-label'));
+      /* saída de emergência só em CSS: some sozinha mesmo se um script quebrar antes de registrar o limite */
+      if(!/abSai/.test(cs(a).animationName)||parseFloat(cs(a).animationDelay)>4.5) fails.push(tag+'no css failsafe');
       const sim=a.querySelector('svg'); if(!sim||parseFloat(cs(sim).animationDelay)<0.3) fails.push(tag+'symbol shows without delay');
     }
     let max; try{ max=W.eval('ABERTURA_MAX'); }catch(e){ max=undefined; }
