@@ -1,0 +1,52 @@
+/* Teste da tela de abertura: abre a página num iframe (mesmo site, tamanho da janela) para ver a tela desde o começo.
+   Desenho: docs/superpowers/specs/2026-12-19-tela-abertura-design.md. Resultado em window.__abertura = {pass, fails}. */
+(async function(){
+  const fails=[], wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const htmlText=await (await fetch('index.html?'+Date.now(),{cache:'no-store'})).text();
+  if(!/<noscript>[^]*#abertura[^]*<\/noscript>/.test(htmlText)) fails.push('noscript rule missing');
+
+  async function rodada(en){
+    const tag=(en?'en ':'pt ');
+    const tok='abertura='+Date.now()+(en?'&lang=en':'');
+    const fr=document.createElement('iframe');
+    fr.style.cssText=`position:fixed;left:-10000px;top:0;width:${innerWidth}px;height:${innerHeight}px;border:0`;
+    document.body.appendChild(fr); fr.src='./?'+tok;
+    let W,doc;
+    for(let i=0;i<600;i++){ W=fr.contentWindow; try{ doc=W.document; }catch(e){ doc=null; }
+      if(doc&&W.location.href.includes(tok)&&doc.readyState!=='loading') break; await wait(10); }
+    if(!doc||!W.location.href.includes(tok)){ fails.push(tag+'iframe never loaded'); fr.remove(); return; }
+    const cs=el=>W.getComputedStyle(el);
+    const a=doc.getElementById('abertura');
+    if(!a){ fails.push(tag+'abertura missing'); }
+    else {
+      const r=a.getBoundingClientRect();
+      if(r.left>0||r.top>0||r.right<W.innerWidth||r.bottom<W.innerHeight) fails.push(tag+'abertura does not cover the viewport');
+      const fab=doc.querySelector('.fab'); if(fab&&(parseInt(cs(a).zIndex)||0)<=(parseInt(cs(fab).zIndex)||0)) fails.push(tag+'abertura below the fab');
+      if(cs(a).backgroundColor!=='rgb(21, 69, 102)') fails.push(tag+'abertura bg '+cs(a).backgroundColor);
+      if(a.getAttribute('role')!=='status') fails.push(tag+'abertura role');
+      if(a.getAttribute('aria-label')!==(en?'Loading':'Carregando')) fails.push(tag+'abertura label '+a.getAttribute('aria-label'));
+      const sim=a.querySelector('svg'); if(!sim||parseFloat(cs(sim).animationDelay)<0.3) fails.push(tag+'symbol shows without delay');
+    }
+    let max; try{ max=W.eval('ABERTURA_MAX'); }catch(e){ max=undefined; }
+    if(max!==4000) fails.push(tag+'ABERTURA_MAX '+max);
+    /* espera sair do DOM; no instante em que sai, guarda as posições do h1 do Hero e do título do mar */
+    let gone=false;
+    for(let t=0;t<(max||4000)+1500;t+=50){ if(!doc.getElementById('abertura')){ gone=true; break; } await wait(50); }
+    if(a&&!gone) fails.push(tag+'abertura never removed');
+    if(gone){
+      const h1=doc.querySelector('.hero h1'), it=doc.querySelector('.sea-intro');
+      const h1T0=h1.getBoundingClientRect().top, itT0=it.style.top;
+      const f=W.__aberturaFechou;
+      if(!f) fails.push(tag+'__aberturaFechou missing');
+      else { if(f.ms>(max||4000)+100) fails.push(tag+'closed late '+Math.round(f.ms));
+        if(f.motivo==='pronta'&&(f.fontes!=='loaded'||!f.foto)) fails.push(tag+'closed as ready before fonts/photo'); }
+      await wait(1000);
+      if(Math.abs(h1.getBoundingClientRect().top-h1T0)>1||it.style.top!==itT0) fails.push(tag+'layout moved after reveal ('+itT0+' → '+it.style.top+')');
+    }
+    if(!doc.querySelector('link[rel=preload][as=image][href="img/hero.webp?v=2"]')) fails.push(tag+'hero preload missing');
+    if(!doc.querySelector('link[rel=preconnect][href="https://fonts.gstatic.com"][crossorigin]')) fails.push(tag+'gstatic preconnect missing');
+    fr.remove();
+  }
+  await rodada(false); await rodada(true);
+  window.__abertura={pass:fails.length===0,fails};
+})();

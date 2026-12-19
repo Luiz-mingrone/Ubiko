@@ -9,6 +9,8 @@
 <link rel="icon" href="img/icones/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/icones/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="img/hero.webp?v=2">   <!-- foto do Hero com prioridade: a tela de abertura sai mais cedo -->
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
 <style>
   :root{
@@ -454,9 +456,28 @@
   .pola img.on{opacity:1}
   .pola .cap{display:block;padding:8px 2px 10px;min-height:2.5em;font-size:clamp(11px,1vw,14px);line-height:1.25;color:#4a3a2e}
   .pola:focus-visible{outline:3px solid var(--laranja);outline-offset:4px}
+  /* tela de abertura: cobre a página enquanto fontes, foto e layout do mar se acertam (sai com .sai e é removida) */
+  #abertura{position:fixed;inset:0;z-index:1000;background:#154566;display:grid;place-items:center;transition:opacity .4s ease}
+  #abertura.sai{opacity:0;pointer-events:none}
+  #abertura svg{width:120px;height:120px;opacity:0;animation:abAparece .3s ease .3s forwards}   /* só surge se a espera passar de 0,3 s */
+  @media (max-width:819px){ #abertura svg{width:96px;height:96px} }
+  #abertura .agua{animation:abEnche 2.6s ease-in-out infinite}
+  #abertura .onda{animation:abOnda 1.2s linear infinite}
+  @keyframes abAparece{to{opacity:1}}
+  @keyframes abEnche{0%{transform:translateY(120px)}70%,100%{transform:translateY(0)}}
+  @keyframes abOnda{to{transform:translateX(-60px)}}
+  @media (prefers-reduced-motion:reduce){ #abertura .agua,#abertura .onda{animation:none} }   /* símbolo cheio e parado */
 </style>
+<noscript><style>#abertura{display:none}</style></noscript>
 </head>
 <body>
+<div id="abertura" role="status" aria-label="Carregando" data-i18n-attr="aria-label:abertura">
+  <svg viewBox="16 14 88 92" aria-hidden="true">   <!-- enquadra só o símbolo -->
+    <defs><clipPath id="abClip"><path transform="translate(60,60) scale(.3) translate(-249,-252) matrix(1.067267,0,0,1.067267,-16.832114,-28.518793)" d="M156.949,211.325C180.753,170.971 211.281,134.988 249.687,104.128C249.879,103.973 250.154,103.982 250.336,104.147C288.636,138.909 340.956,212.913 340.956,212.913C340.956,212.913 305.826,245.798 305.826,272.542C305.826,308.235 280.839,337.213 250.061,337.213C219.284,337.213 194.296,308.235 194.296,272.542C194.296,244.775 157.265,211.443 156.949,211.325Z"/><path transform="translate(60,60) scale(.3) translate(-249,-252) matrix(1,0,0,1,-0.026632,0.211213)" d="M142.788,239.449C161.996,252.864 174.571,275.135 174.571,300.32C174.571,341.269 207.817,374.515 248.767,374.515C289.716,374.515 322.962,341.269 322.962,300.32C322.962,275.711 334.969,253.884 353.439,240.383C364.327,267.349 368.18,293.584 367.737,319.373C367.468,335.082 365.604,350.626 362.766,366.068C359.264,385.121 354.278,404.019 348.972,422.884L147.785,422.884C142.592,403.618 138.12,384.59 134.928,365.984C132.184,349.991 130.386,334.31 129.89,319.058C128.97,290.803 132.516,264.02 142.788,239.449Z"/></clipPath></defs>
+    <g fill="none" stroke="#F2E1BB" stroke-width="8" opacity=".45"><path vector-effect="none" transform="translate(60,60) scale(.3) translate(-249,-252) matrix(1.067267,0,0,1.067267,-16.832114,-28.518793)" d="M156.949,211.325C180.753,170.971 211.281,134.988 249.687,104.128C249.879,103.973 250.154,103.982 250.336,104.147C288.636,138.909 340.956,212.913 340.956,212.913C340.956,212.913 305.826,245.798 305.826,272.542C305.826,308.235 280.839,337.213 250.061,337.213C219.284,337.213 194.296,308.235 194.296,272.542C194.296,244.775 157.265,211.443 156.949,211.325Z"/><path vector-effect="none" transform="translate(60,60) scale(.3) translate(-249,-252) matrix(1,0,0,1,-0.026632,0.211213)" d="M142.788,239.449C161.996,252.864 174.571,275.135 174.571,300.32C174.571,341.269 207.817,374.515 248.767,374.515C289.716,374.515 322.962,341.269 322.962,300.32C322.962,275.711 334.969,253.884 353.439,240.383C364.327,267.349 368.18,293.584 367.737,319.373C367.468,335.082 365.604,350.626 362.766,366.068C359.264,385.121 354.278,404.019 348.972,422.884L147.785,422.884C142.592,403.618 138.12,384.59 134.928,365.984C132.184,349.991 130.386,334.31 129.89,319.058C128.97,290.803 132.516,264.02 142.788,239.449Z"/></g>
+    <g clip-path="url(#abClip)"><g class="agua"><g class="onda"><path d="M0,6 q15,-6 30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 V140 H0Z" fill="#F2E1BB"/></g></g></g>
+  </svg>
+</div>
 
 <svg width="0" height="0" style="position:absolute">
   <defs>
@@ -1216,6 +1237,19 @@ function relayout(){fitCards();layoutCards();up();}
 relayout(); addEventListener('resize',relayout);
 document.addEventListener('langchange',relayout);   /* textos em outro idioma mudam a altura dos cards */
 document.fonts&&document.fonts.ready.then(relayout);
+/* tela de abertura: sai quando fontes (+ relayout) e foto do Hero estão prontas, mais dois quadros; no máximo aos 4 s */
+const ABERTURA_MAX=4000;
+function fecharAbertura(motivo){
+  const el=document.getElementById('abertura'); if(!el||el.classList.contains('sai')) return;
+  window.__aberturaFechou={ms:performance.now(),motivo,fontes:document.fonts?document.fonts.status:'loaded',foto:fotoOk};
+  el.classList.add('sai');
+  const tira=()=>el.remove(); el.addEventListener('transitionend',tira,{once:true}); setTimeout(tira,600);
+}
+let fotoOk=false;
+const fotoPronta=new Promise(res=>{ const im=new Image(); im.onload=()=>{fotoOk=true;res();}; im.onerror=res; im.src='img/hero.webp?v=2'; });
+const fontesProntas=document.fonts?document.fonts.ready.then(relayout):Promise.resolve();
+Promise.all([fontesProntas,fotoPronta]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>fecharAbertura('pronta'))));
+setTimeout(()=>fecharAbertura('limite'),Math.max(0,ABERTURA_MAX-performance.now()));
 sc.addEventListener('scroll',up,{passive:true});
 /* barco: cada clique passa para a próxima cor; toda visita começa no branco (nada é guardado) */
 const BOAT_COLORS=['#FFFFFF','#F2E1BB','#F58A55','#FFD166'];

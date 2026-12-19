@@ -39,7 +39,8 @@
     'fab':'Book on WhatsApp',
     'lb':'Island photos','lb.close':'Close','lb.prev':'Previous photo','lb.next':'Next photo',
     'gal.title':'Cananéia up close',
-    'lang':'Language'
+    'lang':'Language',
+    'abertura':'Loading'
   };
   const JS_TXT={
     pt:{wa:'Olá! Quero reservar um passeio de barco. Data: __ Número de pessoas: __',
