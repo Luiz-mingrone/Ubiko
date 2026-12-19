@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Esboço · tela de abertura</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ocean:#154566;--navy:#151E3F;--cream:#F2E1BB}
+  *{box-sizing:border-box;margin:0}
+  body{font-family:Sora,system-ui,sans-serif;background:#0e1730;color:var(--cream);padding:32px 20px 60px}
+  header{max-width:1000px;margin:0 auto 28px}
+  h1{font-size:26px;font-weight:700;margin-bottom:8px}
+  header p{font-weight:300;opacity:.8;line-height:1.5;max-width:60em}
+  .row{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
+  figure{width:260px}
+  .phone{position:relative;height:500px;border-radius:28px;overflow:hidden;background:var(--ocean);border:2px solid rgba(242,225,187,.15);
+    display:flex;align-items:center;justify-content:center}
+  figcaption{margin-top:14px}
+  figcaption b{display:block;font-size:17px;margin-bottom:4px}
+  figcaption span{font-size:14px;font-weight:300;opacity:.8;line-height:1.45}
+  .stack{display:flex;flex-direction:column;align-items:center;gap:22px}
+  /* A: logo + onda correndo */
+  .logo{width:150px;height:auto}
+  .waveA{width:120px;height:24px;overflow:hidden}
+  .waveA svg{width:480px;height:24px;animation:run 1.2s linear infinite}
+  @keyframes run{to{transform:translateX(-60px)}}
+  /* B: barco balançando */
+  .boatB{width:84px;height:84px;animation:bob 2.4s ease-in-out infinite;transform-origin:50% 80%}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-8px) rotate(6deg)}}
+  .waveB{width:170px;height:24px;overflow:hidden;margin-top:-14px}
+  .waveB svg{width:480px;height:24px;animation:runB 1.6s linear infinite}
+  @keyframes runB{to{transform:translateX(-60px)}}
+  .small-logo{width:96px;opacity:.85;margin-top:18px}
+  /* C: maré enchendo o símbolo */
+  .tide{width:120px;height:120px}
+  .tide .water{animation:fill 2.6s ease-in-out infinite}
+  @keyframes fill{0%{transform:translateY(120px)}70%,100%{transform:translateY(0)}}
+  .tide .ripple{animation:runC 1.2s linear infinite}
+  @keyframes runC{to{transform:translateX(-60px)}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<header>
+  <h1>Tela de abertura: qual estilo?</h1>
+  <p>Fundo azul-oceano do site, cobrindo a página enquanto ela se arruma. Nos três casos ela some com um fade de ~0,4 s quando tudo estiver no lugar, e o logo só aparece se a espera passar de ~0,3 s (em conexão rápida, a pessoa nem percebe a tela).</p>
+</header>
+<div class="row">
+  <figure><div class="phone"><div class="stack">
+    <img class="logo" src="../img/logo-ubiko.webp" alt="">
+    <div class="waveA"><svg viewBox="0 0 480 24"><path d="M0,12 q15,-9 30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0" fill="none" stroke="#F2E1BB" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+  </div></div>
+  <figcaption><b>A · Logo e onda</b><span>O logo Ubiko parado, com uma pequena onda correndo embaixo. Discreto e direto.</span></figcaption></figure>
+
+  <figure><div class="phone"><div class="stack" style="gap:0">
+    <svg class="boatB" viewBox="-80 -80 160 160"><g fill="#F2E1BB"><g transform="scale(.3) translate(-249,-252)"><g transform="matrix(1.067267,0,0,1.067267,-16.832114,-28.518793)"><path d="M156.949,211.325C180.753,170.971 211.281,134.988 249.687,104.128C249.879,103.973 250.154,103.982 250.336,104.147C288.636,138.909 340.956,212.913 340.956,212.913C340.956,212.913 305.826,245.798 305.826,272.542C305.826,308.235 280.839,337.213 250.061,337.213C219.284,337.213 194.296,308.235 194.296,272.542C194.296,244.775 157.265,211.443 156.949,211.325Z"/></g><g transform="matrix(1,0,0,1,-0.026632,0.211213)"><path d="M142.788,239.449C161.996,252.864 174.571,275.135 174.571,300.32C174.571,341.269 207.817,374.515 248.767,374.515C289.716,374.515 322.962,341.269 322.962,300.32C322.962,275.711 334.969,253.884 353.439,240.383C364.327,267.349 368.18,293.584 367.737,319.373C367.468,335.082 365.604,350.626 362.766,366.068C359.264,385.121 354.278,404.019 348.972,422.884L147.785,422.884C142.592,403.618 138.12,384.59 134.928,365.984C132.184,349.991 130.386,334.31 129.89,319.058C128.97,290.803 132.516,264.02 142.788,239.449Z"/></g></g></g></svg>
+    <div class="waveB"><svg viewBox="0 0 480 24"><path d="M0,12 q15,-9 30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0" fill="none" stroke="#F2E1BB" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+    <img class="small-logo" src="../img/logo-ubiko.webp" alt="">
+  </div></div>
+  <figcaption><b>B · Barco no mar</b><span>O símbolo da Ubiko (o mesmo barco da rota) balançando numa onda, com o logo pequeno embaixo. Já antecipa o passeio de barco.</span></figcaption></figure>
+
+  <figure><div class="phone">
+    <svg class="tide" viewBox="0 0 120 120">
+      <defs><clipPath id="isoClip"><path transform="translate(60,60) scale(.3) translate(-249,-252) matrix(1.067267,0,0,1.067267,-16.832114,-28.518793)" d="M156.949,211.325C180.753,170.971 211.281,134.988 249.687,104.128C249.879,103.973 250.154,103.982 250.336,104.147C288.636,138.909 340.956,212.913 340.956,212.913C340.956,212.913 305.826,245.798 305.826,272.542C305.826,308.235 280.839,337.213 250.061,337.213C219.284,337.213 194.296,308.235 194.296,272.542C194.296,244.775 157.265,211.443 156.949,211.325Z"/><path transform="translate(60,60) scale(.3) translate(-249,-252) matrix(1,0,0,1,-0.026632,0.211213)" d="M142.788,239.449C161.996,252.864 174.571,275.135 174.571,300.32C174.571,341.269 207.817,374.515 248.767,374.515C289.716,374.515 322.962,341.269 322.962,300.32C322.962,275.711 334.969,253.884 353.439,240.383C364.327,267.349 368.18,293.584 367.737,319.373C367.468,335.082 365.604,350.626 362.766,366.068C359.264,385.121 354.278,404.019 348.972,422.884L147.785,422.884C142.592,403.618 138.12,384.59 134.928,365.984C132.184,349.991 130.386,334.31 129.89,319.058C128.97,290.803 132.516,264.02 142.788,239.449Z"/></clipPath></defs>
+      <g transform="translate(60,60) scale(.3) translate(-249,-252)" fill="none" stroke="#F2E1BB" stroke-width="8" opacity=".45"><g transform="matrix(1.067267,0,0,1.067267,-16.832114,-28.518793)"><path d="M156.949,211.325C180.753,170.971 211.281,134.988 249.687,104.128C249.879,103.973 250.154,103.982 250.336,104.147C288.636,138.909 340.956,212.913 340.956,212.913C340.956,212.913 305.826,245.798 305.826,272.542C305.826,308.235 280.839,337.213 250.061,337.213C219.284,337.213 194.296,308.235 194.296,272.542C194.296,244.775 157.265,211.443 156.949,211.325Z"/></g><g transform="matrix(1,0,0,1,-0.026632,0.211213)"><path d="M142.788,239.449C161.996,252.864 174.571,275.135 174.571,300.32C174.571,341.269 207.817,374.515 248.767,374.515C289.716,374.515 322.962,341.269 322.962,300.32C322.962,275.711 334.969,253.884 353.439,240.383C364.327,267.349 368.18,293.584 367.737,319.373C367.468,335.082 365.604,350.626 362.766,366.068C359.264,385.121 354.278,404.019 348.972,422.884L147.785,422.884C142.592,403.618 138.12,384.59 134.928,365.984C132.184,349.991 130.386,334.31 129.89,319.058C128.97,290.803 132.516,264.02 142.788,239.449Z"/></g></g>
+      <g clip-path="url(#isoClip)"><g class="water">
+        <g class="ripple"><path d="M0,6 q15,-6 30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 V140 H0Z" fill="#F2E1BB"/></g>
+      </g></g>
+    </svg>
+  </div>
+  <figcaption><b>C · Maré enchendo</b><span>O símbolo vazio vai se enchendo de água de baixo para cima, como uma barra de carregamento. Conversa com o mar que sobe sobre o Hero.</span></figcaption></figure>
+</div>
+</body></html>
