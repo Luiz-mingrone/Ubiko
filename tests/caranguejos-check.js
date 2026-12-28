@@ -8,6 +8,9 @@
   if(!K){ window.__crabs={pass:false,fails:['window.Caranguejos missing']}; return; }
   const crabs=K.crabs;
   if(crabs.length!==5) fails.push('expected 5 crabs, found '+crabs.length);
+  /* largura: 30 a 40 px no computador, 15% menor no tablet e 32% menor no celular */
+  const k=innerWidth<600?.68:innerWidth<820?.85:1;
+  crabs.forEach((c,i)=>{ if(c.w<30*k-.1||c.w>40*k+.1) fails.push('crab '+(i+1)+' width '+c.w.toFixed(1)); });
   const start=crabs.map(c=>[c.x,c.y]);
   let overlap=0, outside=0, sideways=0, steps=0;
   for(let i=0;i<40;i++){

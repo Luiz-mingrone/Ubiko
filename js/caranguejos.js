@@ -50,12 +50,13 @@
     const box=document.createElement('div'); box.className='crabs'; box.setAttribute('aria-hidden','true');
     dock.prepend(box);
     const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const small=matchMedia('(max-width:819px)').matches;
+    /* tamanho por tela: celular 68%, tablet 85%, computador 100% */
+    const scale=matchMedia('(max-width:599px)').matches?.68:matchMedia('(max-width:819px)').matches?.85:1;
 
     const crabs=[];
     for(let i=0;i<N;i++){
       const el=document.createElement('div'); el.className='crab'; el.innerHTML=SVG; box.appendChild(el);
-      const w=rand(30,40)*(small?.85:1);
+      const w=rand(30,40)*scale;
       el.style.width=w+'px';
       /* sea: os 2 primeiros preferem a faixa entre o mar e o texto; os outros 3 andam soltos pela areia */
       crabs.push({el,w,h:w*36/44,r:w*.5,x:-99,y:-99,rot:rand(-20,20),state:'pause',t:rand(.2,2),tx:0,ty:0,trot:0,speed:0,check:0,sea:i<2});
