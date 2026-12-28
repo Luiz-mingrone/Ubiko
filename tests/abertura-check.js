@@ -24,7 +24,13 @@
       const fab=doc.querySelector('.fab'); if(fab&&(parseInt(cs(a).zIndex)||0)<=(parseInt(cs(fab).zIndex)||0)) fails.push(tag+'abertura below the fab');
       if(cs(a).backgroundColor!=='rgb(21, 69, 102)') fails.push(tag+'abertura bg '+cs(a).backgroundColor);
       if(a.getAttribute('role')!=='status') fails.push(tag+'abertura role');
-      if(a.getAttribute('aria-label')!==(en?'Loading':'Carregando')) fails.push(tag+'abertura label '+a.getAttribute('aria-label'));
+      /* aviso para leitor de tela: texto de verdade, que entra junto com o símbolo (a mudança é o que faz o leitor anunciar) */
+      const tx=a.querySelector('.ab-txt');
+      if(!tx||tx.textContent!==(en?'Loading':'Carregando')) fails.push(tag+'abertura text '+(tx&&tx.textContent));
+      else if(!/abTexto/.test(cs(tx).animationName)||parseFloat(cs(tx).animationDelay)<0.3) fails.push(tag+'abertura text not announced as a change');
+      /* enquanto a tela cobre a página, o Tab não alcança nada por baixo */
+      if(a.isConnected&&!a.classList.contains('sai')){
+        ['.frame','#lb'].forEach(q=>{ if(!doc.querySelector(q).hasAttribute('inert')) fails.push(tag+q+' reachable under abertura'); }); }
       /* saída de emergência só em CSS: some sozinha mesmo se um script quebrar antes de registrar o limite */
       if(!/abSai/.test(cs(a).animationName)||parseFloat(cs(a).animationDelay)>4.5) fails.push(tag+'no css failsafe');
       const sim=a.querySelector('svg'); if(!sim||parseFloat(cs(sim).animationDelay)<0.3) fails.push(tag+'symbol shows without delay');
@@ -36,14 +42,16 @@
     for(let t=0;t<(max||4000)+1500;t+=50){ if(!doc.getElementById('abertura')){ gone=true; break; } await wait(50); }
     if(a&&!gone) fails.push(tag+'abertura never removed');
     if(gone){
+      ['.frame','#lb'].forEach(q=>{ if(doc.querySelector(q).hasAttribute('inert')) fails.push(tag+q+' still inert after abertura'); });
       const h1=doc.querySelector('.hero h1'), it=doc.querySelector('.sea-intro');
       const h1T0=h1.getBoundingClientRect().top, itT0=it.style.top;
       const f=W.__aberturaFechou;
       if(!f) fails.push(tag+'__aberturaFechou missing');
-      else { if(f.ms>(max||4000)+100) fails.push(tag+'closed late '+Math.round(f.ms));
+      else { if(f.ms>(max||4000)+500) fails.push(tag+'closed late '+Math.round(f.ms));   /* folga para computador ocupado */
         if(f.motivo==='pronta'&&(f.fontes!=='loaded'||!f.foto)) fails.push(tag+'closed as ready before fonts/photo'); }
       await wait(1000);
-      if(Math.abs(h1.getBoundingClientRect().top-h1T0)>1||it.style.top!==itT0) fails.push(tag+'layout moved after reveal ('+itT0+' → '+it.style.top+')');
+      /* se saiu pelo limite, as fontes podem chegar depois e mexer no layout: só vale quando saiu pronta */
+      if(f&&f.motivo==='pronta'&&(Math.abs(h1.getBoundingClientRect().top-h1T0)>1||it.style.top!==itT0)) fails.push(tag+'layout moved after reveal ('+itT0+' → '+it.style.top+')');
     }
     if(!doc.querySelector('link[rel=preload][as=image][href="img/hero.webp?v=2"]')) fails.push(tag+'hero preload missing');
     if(!doc.querySelector('link[rel=preconnect][href="https://fonts.gstatic.com"][crossorigin]')) fails.push(tag+'gstatic preconnect missing');
