@@ -1,9 +1,10 @@
-/* Português / inglês.
-   - O texto em português fica no próprio HTML; aqui só está o inglês.
+/* Português / inglês / espanhol.
+   - O texto em português fica no próprio HTML; aqui estão o inglês (EN) e o espanhol (ES).
    - Elementos traduzidos: data-i18n="chave" (troca o conteúdo, aceita <br> e <span>)
      e data-i18n-attr="atributo:chave;outro:chave" (alt, aria-label, title).
-   - Textos montados pelo JS (mensagens do WhatsApp, rótulos das bolinhas) ficam em JS_TXT, nos dois idiomas.
-   - Escolha: ?lang=en no endereço > escolha salva no navegador > português.
+   - Textos montados pelo JS (mensagens do WhatsApp, rótulos das bolinhas) ficam em JS_TXT, nos três idiomas.
+   - Novo idioma: um bloco de textos aqui, uma linha em LANGS, um bloco em JS_TXT e um botão em .lang-menu, no index.html.
+   - Escolha: ?lang=en ou ?lang=es no endereço > escolha salva no navegador > português.
    - Ao trocar, dispara o evento "langchange" no document. */
 (function(){
   const EN={
@@ -42,6 +43,48 @@
     'lang':'Language',
     'abertura':'Loading'
   };
+  const ES={
+    'doc.title':'Ubiko · Paseos en barco en Cananéia',
+    'hero.tag':'tu foto aquí',
+    'hero.p':'Descubre su historia, su naturaleza y su belleza',
+    'btn.book':'Reservar por WhatsApp →',
+    'hero.hint':'desliza para navegar<br>↓',
+    'intro.h3':'Elige uno de nuestros destinos',
+    'about.h':'Transporte turístico en Cananéia',
+    'about.p':'Ubiko te lleva en barco a las islas y playas de la región. Elige el destino, acuerda la fecha por WhatsApp y nosotros nos encargamos de la travesía.',
+    'card.go':'Quiero este paseo',
+    'c1.meta':'Unas 4 h · salida a las 9 h (ejemplo)','c2.meta':'Unas 4 h · salida a las 9 h (ejemplo)','c3.meta':'Unas 4 h · salida a las 9 h (ejemplo)',
+    'prog':'Islas','prog1':'Ir a Praia do Pereirinha','prog2':'Ir a Ilha do Bom Abrigo','prog3':'Ir a Marujá',
+    'c1.sub':'Un encuentro con los delfines de Ilha do Cardoso',
+    'c1.p':'Praia do Pereirinha es uno de los paseos más conocidos de Cananéia, famoso por la posibilidad de ver <b>delfines costeros</b>.<br>Además de su extensa franja de arena y sus aguas generalmente tranquilas, el lugar permite conocer de cerca la naturaleza preservada de Ilha do Cardoso.',
+    'c1.gal':'Ver fotos: Praia do Pereirinha',
+    'c1.a2':'Delfines costeros','c1.a3':'Bosque de Ilha do Cardoso',
+    'c2.p':'Uno de los destinos más especiales de la costa de Cananéia. Su pequeña <b>playa resguardada</b> y sus aguas que, en días de buenas condiciones, se vuelven <b>cristalinas</b> hacen del lugar un escenario perfecto para apreciar el paisaje y relajarse. En lo alto de la isla, el <b>faro</b> completa la vista y evoca la historia de la navegación en la región. El paseo depende de las <b>condiciones del mar</b>.',
+    'c2.sub':'Mar abierto, aguas claras y naturaleza preservada',
+    'c2.gal':'Ver fotos: Ilha do Bom Abrigo',
+    'c2.a1':'Faro de Bom Abrigo','c2.a2':'Delfines en el camino','c2.a3':'Playa de la isla',
+    'c3.p':'Al sur de Ilha do Cardoso, Marujá es una <b>comunidad caiçara</b> (pescadores tradicionales de la costa) que conserva un modo de vida sencillo junto al mar. Con hermosas vistas de <b>manglares</b> y de la <b>Mata Atlántica</b> por el camino, disfruta de una <b>playa extensa</b>, <b>senderos</b> en plena naturaleza y la hospitalidad de su gente. Es el destino perfecto para quien quiere salir de la rutina, conocer la cultura caiçara y pasar un día sin prisa.',
+    'c3.sub':'Playa y tradición caiçara',
+    'c3.gal':'Ver fotos: Marujá',
+    'c3.a2':'Manglar','c3.a3':'Sendero en la Mata Atlántica',
+    'dock.eyebrow':'Fin de la ruta',
+    'dock.h3':'¿Todo listo<br>para embarcar?',
+    'dock.p':'Envíanos un mensaje con la fecha y el número de personas. Te respondemos con horarios y precios.',
+    'info.board':'<b>Embarque</b>Muelle de Cananéia (ejemplo)',
+    'info.hours':'<b>Horario</b>Todos los días, de 8 h a 17 h',
+    'foot.name':'© 2026 Nombre de la empresa',
+    'fab':'Reservar por WhatsApp',
+    'lb':'Fotos de la isla','lb.close':'Cerrar','lb.prev':'Foto anterior','lb.next':'Foto siguiente',
+    'gal.title':'Cananéia de cerca',
+    'lang':'Idioma',
+    'abertura':'Cargando'
+  };
+  /* idiomas do menu: código do <html lang>, sigla e rótulo do botão, textos (o português vem do HTML) */
+  const LANGS={
+    pt:{html:'pt-BR',sigla:'PT',rotulo:'Idioma: Português',txt:{}},
+    en:{html:'en',sigla:'EN',rotulo:'Language: English',txt:EN},
+    es:{html:'es',sigla:'ES',rotulo:'Idioma: Español',txt:ES}
+  };
   const JS_TXT={
     pt:{wa:'Olá! Quero reservar um passeio de barco.\n\nData: \nNúmero de pessoas: ',
         waIsle:'Olá! Quero reservar o passeio para {art} {nome}.\n\nData: \nNúmero de pessoas: ',
@@ -50,7 +93,11 @@
     en:{wa:'Hi! I’d like to book a boat tour.\n\nDate: \nNumber of people: ',
         waIsle:'Hi! I’d like to book the tour to {nome}.\n\nDate: \nNumber of people: ',
         photoN:'Photo {n} of {m}', more:'Read more', less:'Show less', galT:'Cananéia up close', galOpen:'See photos: Cananéia up close · {t}',
-        gal1:'Sunset on the channel', gal2:'Dolphins along the way', gal3:'Mangrove', gal4:'Birds at dusk', gal5:'Empty beach', gal6:'Caiçara community', gal7:'Marujá pier', gal8:'Atlantic Forest trail', gal9:'Heading back at sunset', gal10:'Bom Abrigo lighthouse', gal11:'Crab on the sand', gal12:'Kayaking the estuary'}
+        gal1:'Sunset on the channel', gal2:'Dolphins along the way', gal3:'Mangrove', gal4:'Birds at dusk', gal5:'Empty beach', gal6:'Caiçara community', gal7:'Marujá pier', gal8:'Atlantic Forest trail', gal9:'Heading back at sunset', gal10:'Bom Abrigo lighthouse', gal11:'Crab on the sand', gal12:'Kayaking the estuary'},
+    es:{wa:'¡Hola! Quiero reservar un paseo en barco.\n\nFecha: \nNúmero de personas: ',
+        waIsle:'¡Hola! Quiero reservar el paseo a {nome}.\n\nFecha: \nNúmero de personas: ',
+        photoN:'Foto {n} de {m}', more:'Leer más', less:'Leer menos', galT:'Cananéia de cerca', galOpen:'Ver fotos: Cananéia de cerca · {t}',
+        gal1:'Atardecer en el canal', gal2:'Delfines en el camino', gal3:'Manglar', gal4:'Aves al caer la tarde', gal5:'Playa desierta', gal6:'Comunidad caiçara', gal7:'Muelle de Marujá', gal8:'Sendero en la Mata Atlántica', gal9:'Regreso al atardecer', gal10:'Faro de Bom Abrigo', gal11:'Cangrejo en la arena', gal12:'Kayak en el estuario'}
   };
   const KEY='ubiko-lang';
   const PT={}, PT_ATTR=new Map();
@@ -64,21 +111,22 @@
   });
   PT['doc.title']=document.title;
 
+  const valido=l=>Object.hasOwn(LANGS,l)?l:'pt';
   function apply(){
-    const en=lang==='en';
-    document.documentElement.lang=en?'en':'pt-BR';
-    document.title=en?EN['doc.title']:PT['doc.title'];
+    const L=LANGS[lang], T=L.txt;
+    document.documentElement.lang=L.html;
+    document.title=T['doc.title']||PT['doc.title'];
     document.querySelectorAll('[data-i18n]').forEach(el=>{
-      const k=el.dataset.i18n, v=en&&k in EN?EN[k]:PT[k];
+      const k=el.dataset.i18n, v=k in T?T[k]:PT[k];
       if(el.innerHTML!==v) el.innerHTML=v;
     });
-    PT_ATTR.forEach((list,el)=>list.forEach(([a,k,pt])=>el.setAttribute(a,en&&k in EN?EN[k]:pt)));
+    PT_ATTR.forEach((list,el)=>list.forEach(([a,k,pt])=>el.setAttribute(a,k in T?T[k]:pt)));
     langOps.forEach(b=>b.setAttribute('aria-checked',String(b.dataset.lang===lang)));
-    if(langBtn){ langBtn.querySelector('.lang-atual').textContent=en?'EN':'PT'; langBtn.setAttribute('aria-label',en?'Language: English':'Idioma: Português'); }
+    if(langBtn){ langBtn.querySelector('.lang-atual').textContent=L.sigla; langBtn.setAttribute('aria-label',L.rotulo); }
     document.dispatchEvent(new CustomEvent('langchange',{detail:{lang}}));
   }
   function set(l){
-    l=l==='en'?'en':'pt';
+    l=valido(l);
     if(l===lang&&document.documentElement.dataset.langReady) return;
     lang=l; document.documentElement.dataset.langReady='1';
     try{ localStorage.setItem(KEY,lang); }catch(e){}
@@ -110,7 +158,7 @@
   }
   let start=new URLSearchParams(location.search).get('lang');
   if(!start){ try{ start=localStorage.getItem(KEY); }catch(e){} }
-  lang=start==='en'?'en':'pt';
+  lang=valido(start);
   document.documentElement.dataset.langReady='1';
   apply();
   window.Idioma={get lang(){return lang},set,t};

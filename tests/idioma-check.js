@@ -23,10 +23,11 @@
   bt.click(); await wait(250);
   if(!open()) fails.push('menu did not open');
   if(document.activeElement!==op('pt')) fails.push('focus not on current language');
-  ['pt','en'].forEach(l=>{ const r=op(l).getBoundingClientRect(), h=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);
+  ['pt','en','es'].forEach(l=>{ if(!op(l)){ fails.push(l+' option missing'); return; } const r=op(l).getBoundingClientRect(), h=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);
     if(!op(l).contains(h)) fails.push(l+' option covered');
     if(r.left<0||r.right>innerWidth||r.height<44) fails.push(l+' option size/position '+Math.round(r.left)+'..'+Math.round(r.right)+' h'+Math.round(r.height)); });
   key('ArrowDown'); if(document.activeElement!==op('en')) fails.push('arrow down');
+  key('End'); if(document.activeElement!==op('es')) fails.push('End key');
   key('Escape'); await wait(250);
   if(open()||document.activeElement!==bt) fails.push('Esc did not close and return focus');
   bt.click(); await wait(50); document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); await wait(250);
@@ -48,6 +49,20 @@
   if(!decodeURIComponent(go.href).includes(nome)) fails.push('island name missing in EN WhatsApp message');
   if(op('en').getAttribute('aria-checked')!=='true'||op('pt').getAttribute('aria-checked')!=='false') fails.push('EN not marked as chosen');
   try{ if(localStorage.getItem('ubiko-lang')!=='en') fails.push('choice not saved'); }catch(e){}
+
+  /* espanhol: tudo traduzido, nada igual ao português nem ao inglês nos textos, mensagens e rótulos certos */
+  if(op('es')){ op('es').click(); await wait(50);
+    const es=snap();
+    if(Idioma.lang!=='es'||document.documentElement.lang!=='es') fails.push('es: lang '+Idioma.lang+' / '+document.documentElement.lang);
+    if(bt.textContent.trim()!=='ES'||bt.getAttribute('aria-label')!=='Idioma: Español') fails.push('es button '+bt.textContent.trim()+' / '+bt.getAttribute('aria-label'));
+    pt.html.forEach((h,i)=>{ if(es.html[i]===h||es.html[i]===en.html[i]) fails.push('es not translated: '+h.slice(0,40)); });
+    pt.attrs.forEach((h,i)=>{ if(es.attrs[i]===en.attrs[i]||(es.attrs[i]===h&&!/^(Idioma|Foto anterior|Ver fotos: .*)$/.test(h))) fails.push('es attr not translated: '+h.slice(0,40)); });   /* estes são iguais nas duas línguas */
+    if(es.title===pt.title||es.title===en.title) fails.push('es title');
+    if(es.wa.some(u=>!/¡Hola! Quiero reservar/.test(u)||!/\n\nFecha: \nNúmero de personas: /.test(u))) fails.push('es WhatsApp message');
+    if(['pt','en','es'].map(l=>op(l).getAttribute('aria-checked')).join()!=='false,false,true') fails.push('ES not marked as chosen');
+    for(const k of ['wa','waIsle','photoN','more','less','galT','galOpen',...Array.from({length:12},(_,i)=>'gal'+(i+1))]){ const e=Idioma.t(k); Idioma.set('pt'); const q=Idioma.t(k); Idioma.set('es'); if(!e||(e===q&&!/^gal(3|10)$|^photoN$|^galT$/.test(k))) fails.push('es JS text '+k); }
+    if(document.documentElement.scrollWidth>innerWidth) fails.push('es horizontal overflow');
+  }
 
   op('pt').click(); await wait(50);
   const back=snap();
