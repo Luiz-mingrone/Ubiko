@@ -169,6 +169,8 @@
   .dock .btn{background:var(--navy);color:var(--cream)}
   .dock .info{display:flex;gap:40px;margin-top:40px;border-top:1px solid rgba(34,12,16,.15);padding-top:18px;font-size:13px}
   .dock .info b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ocean);margin-bottom:4px}
+  .dock .info .insta{display:inline-block;padding:14px 12px 14px 0;margin:-14px 0;color:var(--ocean);font-weight:600;text-decoration:underline;text-underline-offset:3px}   /* a folga aumenta a área de toque sem mexer no texto */
+  .dock .info .insta:focus-visible{outline:2px solid var(--ocean);outline-offset:-6px;border-radius:8px}
   footer{background:var(--wine);color:rgba(242,225,187,.7);font-size:12px;padding:20px 40px;display:flex;justify-content:space-between}
 
   /* ---- sobreposições fixas no quadro ---- */
@@ -697,7 +699,7 @@
       <div class="info">
         <div data-i18n="info.board"><b>Embarque</b>Cais de Cananéia (exemplo)</div>
         <div data-i18n="info.hours"><b>Horário</b>Todos os dias, 8h às 17h</div>
-        <div><b>Instagram</b>@seuperfil</div>
+        <div><b>Instagram</b><a class="insta" href="https://www.instagram.com/ubiko.turismo/" target="_blank" rel="noopener">@ubiko.turismo</a></div>
       </div>
     </section>
     <!-- camada só do barco, por cima do mar e da areia, alinhada ao mapa pelo JS (geom) -->
