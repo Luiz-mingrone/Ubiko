@@ -18,8 +18,9 @@
   const routeXAt=y=>{ let lo=0,hi=L; for(let i=0;i<30;i++){ const m=(lo+hi)/2; if(route.getPointAtLength(m).y<y) lo=m; else hi=m; } return route.getPointAtLength(lo).x; };
   /* a rota contorna o montinho pela direita */
   for(let y=4450+FS;y<=5250+FS;y+=50){ const x=routeXAt(y); if(x<640){ fails.push('route at '+y+' x='+Math.round(x)); break; } }
+  /* ondas de 500 em 500: a última fica a no máximo 500 (mais a altura dela) do fim do mapa */
   const swellY=[...document.querySelectorAll('#swell path')].map(p=>p.getBBox().y);
-  if(Math.max(...swellY)<5500+FS) fails.push('swell stops at '+Math.round(Math.max(...swellY)));
+  if(Math.max(...swellY)<5400+FS) fails.push('swell stops at '+Math.round(Math.max(...swellY)));
 
   /* ---- polaroides ---- */
   const sc=$('#scr'), sea=$('#sea'), vh=sc.clientHeight, cs=el=>getComputedStyle(el);

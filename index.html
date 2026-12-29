@@ -990,11 +990,18 @@ const labels=cards.map(c=>{
 const routeDone=document.getElementById('routeDone');
 const ROUTE_D=route.getAttribute('d');
 const ROUTE_D_MOBILE=ROUTE_D.replace(/^M500,470 C500,[\d.]+ 180,[\d.]+ 180,1420/,'M320,720 C320,940 180,900 180,1420');
-/* trecho das perguntas: a rota desce reta depois do Marujá por FAQ_S unidades e o resto segue igual, mais abaixo */
-const comFaq=d=>{ const [a,b]=d.split('180,3820'); return FAQ_S?a+'180,3820 L180,'+(3820+FAQ_S)+b.replace(/([\d.]+),([\d.]+)/g,(_,x,y)=>x+','+(+y+FAQ_S)):d; };
+/* trecho das perguntas: depois do Marujá a rota desce serpenteando de leve (nunca reta) por FAQ_S unidades,
+   sem passar para a esquerda de x=180, e o resto segue igual, mais abaixo */
+function comFaq(d,mobile){
+  if(!FAQ_S) return d;
+  const [a,b]=d.split('180,3820'), n=2*Math.max(1,Math.round(FAQ_S/760)), h=FAQ_S/n, x=[180,180+(mobile?36:60)];
+  let s=a+'180,3820';
+  for(let i=0;i<n;i++){ const y=3820+i*h; s+=` C${x[i%2]},${(y+h/2).toFixed(1)} ${x[(i+1)%2]},${(y+h/2).toFixed(1)} ${x[(i+1)%2]},${(y+h).toFixed(1)}`; }
+  return s+b.replace(/([\d.]+),([\d.]+)/g,(_,px,py)=>px+','+(+py+FAQ_S));
+}
 let L=0, START_Y=470;
 function setRoute(mobile){
-  const d=comFaq(mobile?ROUTE_D_MOBILE:ROUTE_D);
+  const d=comFaq(mobile?ROUTE_D_MOBILE:ROUTE_D,mobile);
   if(L && route.getAttribute('d')===d) return;
   [route,glow,wake,routeDone].forEach(p=>p.setAttribute('d',d));
   L=route.getTotalLength(); START_Y=mobile?720:470;   /* celular: o barco sai abaixo do texto sobre a empresa (era 620) */
@@ -1240,11 +1247,11 @@ function layoutGaleria(){
     p.style.top=Math.round(cy+g.dy*w-p.offsetHeight/2)+'px';
   });
 }
-/* perguntas frequentes: ficam à direita da rota, que ali desce reta em x=180. O mapa cresce o tanto que elas ocupam,
+/* perguntas frequentes: ficam à direita da rota, que ali desce perto de x=180. O mapa cresce o tanto que elas ocupam,
    já contando a resposta mais comprida aberta (só uma abre por vez), assim abrir uma pergunta não empurra o mar nem a rota */
 const faq=document.querySelector('.faq');
 function layoutFaq(){
-  const k=G.k, px=G.mapLeft+(180-G.x0)*k, left=Math.round(px+(G.mobile?30:140*k+24)), dir=G.mobile?12:40;
+  const k=G.k, px=G.mapLeft+(180-G.x0)*k, left=Math.round(px+(G.mobile?Math.max(42,78*k+8):140*k+24)), dir=G.mobile?12:40;
   faq.style.left=left+'px'; faq.style.width=Math.min(780,Math.round(G.seaW-left-dir))+'px';
   const copia=faq.cloneNode(true); copia.style.visibility='hidden'; copia.inert=true;
   copia.querySelectorAll('details').forEach(d=>{ d.removeAttribute('name'); d.open=true; });
