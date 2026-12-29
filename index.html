@@ -468,6 +468,22 @@
   .pola img.on{opacity:1}
   .pola .cap{display:block;padding:8px 2px 10px;min-height:2.5em;font-size:clamp(11px,1vw,14px);line-height:1.25;color:#4a3a2e}
   .pola:focus-visible{outline:3px solid var(--laranja);outline-offset:4px}
+  /* ---- perguntas frequentes: papel no mar; posição e largura vêm de layoutFaq ---- */
+  .faq{position:absolute;z-index:2;box-sizing:border-box;padding:clamp(22px,3vw,40px) clamp(16px,3vw,44px) clamp(14px,2vw,26px);background:var(--cream);color:var(--wine);border-radius:3px;
+       box-shadow:0 18px 40px rgba(8,20,40,.35);opacity:0;pointer-events:none;transition:opacity .4s}
+  .faq.in{opacity:1;pointer-events:auto}
+  .faq h3{margin:0 0 16px;font-family:Sora,sans-serif;font-size:clamp(25px,3vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1.08}
+  .faq details{border-top:1px solid rgba(34,12,16,.18)}
+  .faq summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding:10px 0;box-sizing:border-box;font-size:clamp(17px,1.4vw,19px);font-weight:600;line-height:1.3;cursor:pointer;list-style:none}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"";flex:none;width:9px;height:9px;margin:-5px 4px 0 0;border:solid var(--ocean);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s}
+  .faq details[open] summary::after{transform:translateY(4px) rotate(-135deg)}
+  .faq summary:hover{color:var(--ocean)}
+  .faq summary:focus-visible,.faq-wa:focus-visible{outline:2px solid var(--ocean);outline-offset:3px;border-radius:4px}
+  .faq details p{margin:0;padding:0 0 18px;max-width:60ch;font-size:17px;line-height:1.5}
+  .faq .faq-fim{margin:0;padding-top:10px;border-top:1px solid rgba(34,12,16,.18);font-size:17px}
+  .faq-wa{display:inline-flex;align-items:center;min-height:44px;color:var(--ocean);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+  @media (prefers-reduced-motion:reduce){ .faq,.faq summary::after{transition:none} }
   /* ---- entrada do título: quando a tela de abertura sai, as letras sobem da linha d'água; depois vêm a frase e o botão.
      .entra só existe durante a entrada (sai ao terminar ou ao rolar); sem ela, tudo aparece normalmente ---- */
   .hero h1{position:relative}
@@ -647,6 +663,18 @@
         <a class="go"><span data-i18n="card.go">Quero esse passeio</span></a>
       </div>
       <!-- galeria geral: 5 polaroides boiando no trecho depois do Marujá; as fotos se revezam (js/galeria.js) -->
+      <!-- perguntas frequentes, num papel boiando entre o Marujá e a galeria: só entram respostas confirmadas.
+           Textos em inglês e espanhol: js/idioma.js (chaves faq.*). O mapa cresce sozinho para caber (layoutFaq) -->
+      <section class="faq" aria-labelledby="faqT">
+        <h3 id="faqT" data-i18n="faq.h3">Perguntas frequentes</h3>
+        <details name="faq"><summary><span data-i18n="faq.q1">Como faço para reservar?</span></summary><p data-i18n="faq.a1">Mande uma mensagem pelo WhatsApp com o destino, a data e o número de pessoas. A gente responde com os horários disponíveis e os valores.</p></details>
+        <details name="faq"><summary><span data-i18n="faq.q2">Quanto custa o passeio?</span></summary><p data-i18n="faq.a2">Os valores são informados pelo WhatsApp. Diga qual destino você quer, a data e quantas pessoas vão.</p></details>
+        <details name="faq"><summary><span data-i18n="faq.q3">Quais lugares posso visitar?</span></summary><p data-i18n="faq.a3">Hoje são três destinos: Praia do Pereirinha, Ilha do Bom Abrigo e Marujá. Cada um tem fotos e uma descrição na rota, mais acima nesta página.</p></details>
+        <details name="faq"><summary><span data-i18n="faq.q4">Com certeza vou ver os botos?</span></summary><p data-i18n="faq.a4">Não dá para garantir, porque são animais livres na natureza. A Praia do Pereirinha é conhecida pela chance de avistar botos-cinza.</p></details>
+        <details name="faq"><summary><span data-i18n="faq.q5">E se o tempo estiver ruim?</span></summary><p data-i18n="faq.a5">O passeio à Ilha do Bom Abrigo é em mar aberto e depende das condições do mar. Perto da data, confirme com a gente pelo WhatsApp como está a previsão.</p></details>
+        <details name="faq"><summary><span data-i18n="faq.q6">O que devo levar?</span></summary><p data-i18n="faq.a6">Protetor solar, chapéu ou boné, repelente, água, roupa de banho, toalha e um agasalho leve para o vento. Uma bolsa impermeável ajuda a proteger o celular.</p></details>
+        <p class="faq-fim"><span data-i18n="faq.p">Não achou sua resposta?</span> <a class="faq-wa" data-i18n="faq.wa">Pergunte pelo WhatsApp →</a></p>
+      </section>
       <div class="galeria" role="group" aria-label="Cananéia de perto" data-i18n-attr="aria-label:gal.title">
         <button type="button" class="pola" data-tilt="-4"><span class="ph"><img alt=""><img alt=""></span><span class="cap"></span></button>
         <button type="button" class="pola" data-tilt="3.5"><span class="ph"><img alt=""><img alt=""></span><span class="cap"></span></button>
@@ -694,14 +722,15 @@ function liberarPagina(){ sobAbertura.forEach(el=>el.removeAttribute('inert')); 
 sobAbertura.forEach(el=>el.setAttribute('inert',''));
 setTimeout(liberarPagina,Math.max(0,4600-performance.now()));
 </script>
-<script src="js/idioma.js?v=3"></script>
+<script src="js/idioma.js?v=4"></script>
 <script src="js/golfinhos.js"></script>
 <script src="js/gaivotas.js"></script>
 <script src="js/caranguejos.js"></script>
 <script src="js/galeria.js"></script>
 <script>
 /* altura do mapa do mar (unidades do viewBox) e alturas das 5 polaroides da galeria, depois do Marujá (y=3820) */
-const MAP_H=6000, GAL_TOP=4400;
+/* FAQ_S: quanto o mapa cresce depois do Marujá para caber as perguntas frequentes (layoutFaq mede e ajusta os três) */
+let MAP_H=6000, GAL_TOP=4400, FAQ_S=0;
 /* título "Escolha um de nossos destinos": centro na altura 1020 do mapa, antes da ilha 01; ali a rota passa pela esquerda
    (computador x≈340, celular x≤265), então o título fica à direita */
 const INTRO_Y=1020;
@@ -799,6 +828,7 @@ function linkWhats(msg){ return 'https://wa.me/'+WHATSAPP_NUMERO+'?text='+encode
 /* a mensagem pronta segue o idioma escolhido (js/idioma.js) */
 function setWhats(){
   document.querySelectorAll('.btn, #fab').forEach(a=>a.href=linkWhats(Idioma.t('wa')));
+  document.querySelector('.faq-wa').href=linkWhats(Idioma.t('waFaq'));
   document.querySelectorAll('.card').forEach(c=>{
     const nome=c.querySelector('.card-head .nm').textContent;
     /* artigo do nome no português: "a Ilha do Bom Abrigo", "o Marujá" (data-art no card; padrão "a") */
@@ -906,7 +936,7 @@ setWhats(); document.addEventListener('langchange',setWhats);
     document.fonts&&document.fonts.ready.then(draw);
   });
 })();
-document.querySelectorAll('.btn, #fab, .card .go').forEach(a=>{ a.target='_blank'; a.rel='noopener'; });
+document.querySelectorAll('.btn, #fab, .card .go, .faq-wa').forEach(a=>{ a.target='_blank'; a.rel='noopener'; });
 
 /* nome da ilha em branco, mostrado no lugar do card enquanto ele está fechado */
 const labels=cards.map(c=>{
@@ -934,7 +964,10 @@ const labels=cards.map(c=>{
     }
     return d;
   }
-  for(let y=150,k=0;y<MAP_H;y+=500,k++){
+  /* cria as ondas que faltam até o fim do mapa e esconde as que sobram (o mapa muda de altura com as perguntas) */
+  let feitas=0;
+  window.swellAte=h=>{
+  for(let y=150+500*feitas,k=feitas;y<h;y+=500,k++,feitas++){
     /* um grupo por onda: duração sorteada entre 5 e 7s e um atraso negativo para cada uma começar em outra fase */
     const wg=document.createElementNS(ns,'g'), dur=5+Math.random()*2;
     wg.style.setProperty('--dur',dur.toFixed(2)+'s');
@@ -948,15 +981,20 @@ const labels=cards.map(c=>{
     });
     g.appendChild(wg);
   }
+  [...g.children].forEach((w,i)=>{ w.style.display=150+500*i<h?'':'none'; });
+  };
+  swellAte(MAP_H);
 })();
 /* rota: no celular ela sai mais abaixo (y=620) para dar espaço ao título "Três ilhas, um caminho.";
    as ilhas ficam no mesmo lugar. No computador a saída continua em y=470 (o barco aparece logo na primeira tela). */
 const routeDone=document.getElementById('routeDone');
 const ROUTE_D=route.getAttribute('d');
 const ROUTE_D_MOBILE=ROUTE_D.replace(/^M500,470 C500,[\d.]+ 180,[\d.]+ 180,1420/,'M320,720 C320,940 180,900 180,1420');
+/* trecho das perguntas: a rota desce reta depois do Marujá por FAQ_S unidades e o resto segue igual, mais abaixo */
+const comFaq=d=>{ const [a,b]=d.split('180,3820'); return FAQ_S?a+'180,3820 L180,'+(3820+FAQ_S)+b.replace(/([\d.]+),([\d.]+)/g,(_,x,y)=>x+','+(+y+FAQ_S)):d; };
 let L=0, START_Y=470;
 function setRoute(mobile){
-  const d=mobile?ROUTE_D_MOBILE:ROUTE_D;
+  const d=comFaq(mobile?ROUTE_D_MOBILE:ROUTE_D);
   if(L && route.getAttribute('d')===d) return;
   [route,glow,wake,routeDone].forEach(p=>p.setAttribute('d',d));
   L=route.getTotalLength(); START_Y=mobile?720:470;   /* celular: o barco sai abaixo do texto sobre a empresa (era 620) */
@@ -1018,7 +1056,7 @@ setRoute(matchMedia('(max-width:819px)').matches);
     requestAnimationFrame(loop);
   })(performance.now());
 })();const shade=document.getElementById('shade');
-const map=document.getElementById('map'), boatLayer=document.getElementById('boatLayer'), END_Y=MAP_H+35, vig=document.getElementById('vig'), vigRect=document.getElementById('vigRect'), swellG=document.getElementById('swell'), seaAbout=document.querySelector('.sea-about'), seaIntro=document.querySelector('.sea-intro'), dock=document.querySelector('.dock');
+const map=document.getElementById('map'), boatLayer=document.getElementById('boatLayer'), vig=document.getElementById('vig'), vigRect=document.getElementById('vigRect'), swellG=document.getElementById('swell'), seaAbout=document.querySelector('.sea-about'), seaIntro=document.querySelector('.sea-intro'), dock=document.querySelector('.dock');
 /* medidas do mapa: escala (px por unidade do mapa), origem e se está no layout de celular */
 let G=null;
 function geom(){
@@ -1072,7 +1110,7 @@ function up(){
   /* a rota termina um pouco depois da borda do mar: o barco para em cima da faixa de areia */
   /* ponto final: centro do barco logo acima da borda do bloco bege (popa na areia molhada, proa na areia seca),
      calculado pela altura real da faixa de areia para ficar igual em qualquer tela */
-  const endY=Math.min(END_Y,MAP_H-G.shoreH*.1/k);
+  const endY=Math.min(MAP_H+35,MAP_H-G.shoreH*.1/k);
   /* telas altas e estreitas: a página acaba antes do barco chegar na areia; no último meio-tela de rolagem
      o barco desce na tela o que faltar, para terminar sempre na faixa de areia */
   const remaining=Math.max(0,sc.scrollHeight-vh-sc.scrollTop);
@@ -1124,6 +1162,7 @@ function up(){
   const lastC=cards.length-1, galOpen=d[lastC]>Math.min(win,half(lastC));
   /* polaroides: entram com pop quando o topo sobe até 75% da tela (riseIn .3) e só somem de novo abaixo de 90% (riseIn 0),
      para não piscar com a rolagem parada perto do limite */
+  { const r=riseIn(faq), on=faq.classList.contains('in'); faq.classList.toggle('in',galOpen&&(on?r>0:r>=.2)); }   /* perguntas: mesma regra */
   galPolas.forEach(pl=>{
     const r=riseIn(pl), on=pl.classList.contains('in'), show=galOpen&&(on?r>0:r>=.3);
     if(show!==on) pl.classList.toggle('in',show);
@@ -1158,12 +1197,12 @@ function up(){
     dots[i].classList.toggle('on',d[i]>-vh*.05);
   });
   /* pontinhos 01/02/03: somem quando a faixa de areia chega na altura deles (senão ficam em cima do "Pronto para embarcar?") */
-  const sandTop=document.querySelector('.shore').getBoundingClientRect().top, pr=prog.getBoundingClientRect();
-  prog.classList.toggle('on',raw>0.02&&raw<1.02 && sandTop>pr.bottom+16);
+  const sandTop=document.querySelector('.shore').getBoundingClientRect().top, pr=prog.getBoundingClientRect(), fq=faq.getBoundingClientRect();
+  prog.classList.toggle('on',raw>0.02&&raw<1.02 && sandTop>pr.bottom+16 && !(hits(fq,pr)&&faq.classList.contains('in')));   /* nem em cima das perguntas */
 }
 /* posiciona cada card ao lado do pino dele, centralizado na altura do pino */
 function layoutCards(){
-  geom();
+  geom(); layoutFaq();
   cards.forEach((c,i)=>{
     const k=G.k, px=G.mapLeft+(+c.dataset.x-G.x0)*k, py=G.mapTop+(+c.dataset.y)*k, right=c.dataset.side==='right', lb=labels[i];
     lb.style.top=py+'px';
@@ -1193,7 +1232,7 @@ function layoutCards(){
    da tela, para o montinho (~3 larguras de altura) caber quase inteiro; cada uma com o tamanho próprio s, encostando nas vizinhas */
 function layoutGaleria(){
   const k=G.k, w=Math.max(96,Math.min(220,G.seaW*.29,sc.clientHeight*.2));
-  const cx=Math.max(8+1.05*w,G.mapLeft+(GAL_C.x-G.x0)*k), cy=G.mapTop+GAL_C.y*k;
+  const cx=Math.max(8+1.05*w,G.mapLeft+(GAL_C.x-G.x0)*k), cy=G.mapTop+(GAL_C.y+FAQ_S)*k;
   galPolas.forEach((p,i)=>{
     const g=GAL_POS[i], pw=Math.round(w*g.s);
     p.style.width=pw+'px';
@@ -1201,6 +1240,30 @@ function layoutGaleria(){
     p.style.top=Math.round(cy+g.dy*w-p.offsetHeight/2)+'px';
   });
 }
+/* perguntas frequentes: ficam à direita da rota, que ali desce reta em x=180. O mapa cresce o tanto que elas ocupam,
+   já contando a resposta mais comprida aberta (só uma abre por vez), assim abrir uma pergunta não empurra o mar nem a rota */
+const faq=document.querySelector('.faq');
+function layoutFaq(){
+  const k=G.k, px=G.mapLeft+(180-G.x0)*k, left=Math.round(px+(G.mobile?30:140*k+24)), dir=G.mobile?12:40;
+  faq.style.left=left+'px'; faq.style.width=Math.min(780,Math.round(G.seaW-left-dir))+'px';
+  const copia=faq.cloneNode(true); copia.style.visibility='hidden'; copia.inert=true;
+  copia.querySelectorAll('details').forEach(d=>{ d.removeAttribute('name'); d.open=true; });
+  faq.after(copia);
+  const hs=[...copia.querySelectorAll('details p')].map(p=>p.offsetHeight), alto=copia.offsetHeight-hs.reduce((a,b)=>a+b,0)+Math.max(...hs);
+  copia.remove();
+  /* começa abaixo do card do Marujá (centralizado na marca, no computador) */
+  const topo=G.mobile?260:sc.clientHeight*.5+70;
+  const s=Math.max(0,Math.ceil((topo+alto)/k)-(G.mobile?0:200));
+  if(s!==FAQ_S){
+    FAQ_S=s; MAP_H=6000+s; GAL_TOP=4400+s;
+    document.querySelectorAll('.seafill,#vigRect').forEach(q=>q.setAttribute('height',MAP_H));
+    document.querySelectorAll('#routeAhead,#routeAhead rect').forEach(q=>q.setAttribute('height',MAP_H+1000));
+    swellAte(MAP_H); geom();
+  }
+  faq.style.top=Math.round(G.mapTop+3820*G.k+topo)+'px';
+}
+/* navegadores sem suporte a <details name>: abrir uma fecha as outras */
+faq.querySelectorAll('summary').forEach(q=>q.addEventListener('click',()=>faq.querySelectorAll('details[open]').forEach(d=>{ if(d!==q.parentNode) d.open=false; })));
 /* descrição longa: o card nunca passa da altura da tela. Se não couber, mostra as primeiras linhas
    e um botão "Ler mais"; aberto, o texto rola dentro do próprio card. Se couber, nada muda. */
 function fitCards(){
@@ -1348,6 +1411,7 @@ dots.forEach((b,i)=>b.addEventListener('click',()=>{
     document.querySelectorAll('.card.show, .isle-roll.on').forEach(c=>list.push(toMap(c.getBoundingClientRect(),24)));
     list.push(toMap(document.querySelector('.sea-intro').getBoundingClientRect()));
     list.push(toMap(document.querySelector('.sea-about').getBoundingClientRect()));
+    list.push(toMap(faq.getBoundingClientRect(),24));
     galPolas.forEach(pl=>{ if(pl.classList.contains('in')) list.push(toMap(pl.getBoundingClientRect(),24)); });   /* polaroides visíveis */
     const sh=document.querySelector('.shore').getBoundingClientRect();   /* faixa de areia e tudo abaixo dela */
     list.push(toMap({left:sh.left,top:sh.top,right:sh.right,bottom:sh.top+1e5}));
@@ -1368,6 +1432,7 @@ dots.forEach((b,i)=>b.addEventListener('click',()=>{
     document.querySelectorAll('.card.show, .isle-roll.on').forEach(c=>list.push(toMap(c.getBoundingClientRect(),10)));
     list.push(toMap(document.querySelector('.sea-intro').getBoundingClientRect()));
     list.push(toMap(document.querySelector('.sea-about').getBoundingClientRect()));
+    list.push(toMap(faq.getBoundingClientRect(),10));
     galPolas.forEach(pl=>{ if(pl.classList.contains('in')) list.push(toMap(pl.getBoundingClientRect(),10)); });
     const sh=document.querySelector('.shore').getBoundingClientRect();
     list.push(toMap({left:-1e5,top:sh.top,right:1e5,bottom:sh.top+1e5}));

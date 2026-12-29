@@ -1,0 +1,38 @@
+/* Teste das perguntas frequentes. Rode na página carregando este arquivo. Resultado em window.__faq = {pass, fails}. */
+(async function(){
+  const fails=[], wait=ms=>new Promise(r=>setTimeout(r,ms)), sc=document.getElementById('scr'), y0=sc.scrollTop, lang=Idioma.lang;
+  const faq=document.querySelector('.faq'), done=()=>{ Idioma.set(lang); sc.scrollTop=y0; window.__faq={pass:fails.length===0,fails}; };
+  if(!faq){ fails.push('faq missing'); return done(); }
+  const ds=[...faq.querySelectorAll('details')];
+  if(ds.length<6) fails.push('questions '+ds.length);
+  /* fica no mar, entre o Marujá e a galeria, sem encostar na rota, no card, nas polaroides nem na borda */
+  const map=document.getElementById('map'), route=document.getElementById('route'), hit=(a,b,p=0)=>!(a.right+p<b.left||a.left-p>b.right||a.bottom+p<b.top||a.top-p>b.bottom);
+  const lugar=l=>{ const r=faq.getBoundingClientRect(), k=G.k, mr=map.getBoundingClientRect(), vx=map.viewBox.baseVal.x, s=sc.getBoundingClientRect();
+    if(r.left<s.left+8||r.right>s.left+sc.clientWidth-8) fails.push(l+' off screen '+Math.round(r.left)+'..'+Math.round(r.right));
+    if(r.top<mr.top+3820*k+100) fails.push(l+' too close to Marujá');
+    if(Math.min(...galPolas.map(p=>p.getBoundingClientRect().top))<r.bottom+24) fails.push(l+' touches the polaroids');
+    for(let i=0,T=route.getTotalLength();i<T;i+=6){ const q=route.getPointAtLength(i), x=mr.left+(q.x-vx)*k, y=mr.top+q.y*k; if(x>r.left-16&&x<r.right&&y>r.top&&y<r.bottom){ fails.push(l+' over the route'); break; } } };
+  /* rolando do Marujá até a galeria: nunca aparece junto do card e o barco nunca passa por cima */
+  { const mr=map.getBoundingClientRect(), a=sc.scrollTop+mr.top+3820*G.k-sc.clientHeight*.6, b=sc.scrollTop+faq.getBoundingClientRect().bottom, bo=document.getElementById('boat'); let viu=false;
+    for(let y=a;y<b;y+=sc.clientHeight/25){ sc.scrollTop=y; up(); const on=faq.classList.contains('in'); viu=viu||on;
+      if(on&&document.querySelector('.card.show')){ fails.push('shown with an open card'); break; }
+      if(on&&hit(bo.getBoundingClientRect(),faq.getBoundingClientRect())){ fails.push('boat over the questions'); break; } }
+    if(!viu) fails.push('never shown'); }
+  for(const l of ['pt','en','es']){ Idioma.set(l); await wait(60); const alt=sc.scrollHeight; lugar(l);
+    for(const [i,d] of ds.entries()){ const s=d.querySelector('summary'), p=d.querySelector('p');
+      if(d.open) fails.push(l+' question '+(i+1)+' starts open');
+      s.scrollIntoView({block:'center'}); up(); await wait(20);
+      const r=s.getBoundingClientRect(), h=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);
+      if(r.height<44) fails.push(l+' question '+(i+1)+' touch height '+Math.round(r.height));
+      if(!s.contains(h)) fails.push(l+' question '+(i+1)+' covered');
+      s.click(); await wait(20);
+      if(!d.open||!(p.getBoundingClientRect().height>10)) fails.push(l+' question '+(i+1)+' does not open');
+      if(p.scrollWidth>p.clientWidth+1||s.scrollWidth>s.clientWidth+1) fails.push(l+' question '+(i+1)+' text cut');
+      if(sc.scrollHeight!==alt) fails.push(l+' opening moved the page'); if(d===ds[1]) lugar(l+' open');
+      if(ds.filter(x=>x.open).length!==1) fails.push(l+' more than one open');
+      s.click(); await wait(20); }
+    const u=decodeURIComponent(faq.querySelector('.faq-wa').href), quer={pt:'Olá! Tenho uma dúvida',en:'Hi! I have a question',es:'¡Hola! Tengo una duda'}[l];
+    if(!u.includes('wa.me/')||!u.includes(quer)) fails.push(l+' WhatsApp link '+u);
+    if(sc.scrollWidth>sc.clientWidth) fails.push(l+' hscroll'); }
+  done();
+})();

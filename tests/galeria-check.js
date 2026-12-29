@@ -8,17 +8,18 @@
 
   /* ---- mapa ---- */
   if(typeof GAL_TOP==='undefined'||typeof MAP_H==='undefined'){ fails.push('MAP_H/GAL_TOP not defined'); return done(); }
-  if(map.viewBox.baseVal.height!==6000) fails.push('map height '+map.viewBox.baseVal.height);
-  if(boatLayer.viewBox.baseVal.height!==6000) fails.push('boatLayer height '+boatLayer.viewBox.baseVal.height);
-  ['.seafill','#vigRect'].forEach(s=>{ if(+$(s).getAttribute('height')<6000) fails.push(s+' short'); });
+  const FS=FAQ_S;   /* o mapa cresce com as perguntas frequentes, antes da galeria */
+  if(map.viewBox.baseVal.height!==6000+FS) fails.push('map height '+map.viewBox.baseVal.height);
+  if(boatLayer.viewBox.baseVal.height!==6000+FS) fails.push('boatLayer height '+boatLayer.viewBox.baseVal.height);
+  ['.seafill','#vigRect'].forEach(s=>{ if(+$(s).getAttribute('height')<6000+FS) fails.push(s+' short'); });
   const L=route.getTotalLength(), end=route.getPointAtLength(L);
-  if(!(end.y>=5980)) fails.push('route ends at '+Math.round(end.y));
+  if(!(end.y>=5980+FS)) fails.push('route ends at '+Math.round(end.y));
   /* x da rota numa altura y (a rota sempre desce) */
   const routeXAt=y=>{ let lo=0,hi=L; for(let i=0;i<30;i++){ const m=(lo+hi)/2; if(route.getPointAtLength(m).y<y) lo=m; else hi=m; } return route.getPointAtLength(lo).x; };
   /* a rota contorna o montinho pela direita */
-  for(let y=4450;y<=5250;y+=50){ const x=routeXAt(y); if(x<640){ fails.push('route at '+y+' x='+Math.round(x)); break; } }
+  for(let y=4450+FS;y<=5250+FS;y+=50){ const x=routeXAt(y); if(x<640){ fails.push('route at '+y+' x='+Math.round(x)); break; } }
   const swellY=[...document.querySelectorAll('#swell path')].map(p=>p.getBBox().y);
-  if(Math.max(...swellY)<5500) fails.push('swell stops at '+Math.round(Math.max(...swellY)));
+  if(Math.max(...swellY)<5500+FS) fails.push('swell stops at '+Math.round(Math.max(...swellY)));
 
   /* ---- polaroides ---- */
   const sc=$('#scr'), sea=$('#sea'), vh=sc.clientHeight, cs=el=>getComputedStyle(el);
@@ -32,7 +33,7 @@
   const scl=p=>{ const m=new DOMMatrix(cs(p).transform==='none'?undefined:cs(p).transform); return Math.hypot(m.a,m.b); };
   const hits=(a,b,pad=0)=>!(a.right+pad<b.left||a.left-pad>b.right||a.bottom+pad<b.top||a.top-pad>b.bottom);
   const fab=$('.fab'), mapR=()=>map.getBoundingClientRect(), vb=()=>map.viewBox.baseVal;
-  const routePx=()=>{ const out=[], mr=mapR(), v=vb(), k=mr.width/v.width; for(let l=0;l<L;l+=5){ const p=route.getPointAtLength(l); if(p.y>4100&&p.y<6100) out.push([mr.left+(p.x-v.x)*k, mr.top+p.y*k]); } return out; };
+  const routePx=()=>{ const out=[], mr=mapR(), v=vb(), k=mr.width/v.width; for(let l=0;l<L;l+=5){ const p=route.getPointAtLength(l); if(p.y>4100+FS&&p.y<6100+FS) out.push([mr.left+(p.x-v.x)*k, mr.top+p.y*k]); } return out; };
   /* um montinho só: cada polaroide encosta (16px) em outra; tamanhos levemente diferentes (maior/menor entre 1,1 e 1,3) */
   { place(polas[2],.5); await wait(700); const R=polas.map(p=>p.getBoundingClientRect());
     R.forEach((r,i)=>{ if(!R.some((o,j)=>j!==i&&hits(r,o,16))) fails.push('pola '+i+' apart from the group'); });
