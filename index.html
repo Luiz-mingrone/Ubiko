@@ -11,18 +11,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="image" href="img/hero.webp?v=2">   <!-- foto do Hero com prioridade: a tela de abertura sai mais cedo -->
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cabin:wght@400..700&family=Itim&display=swap" rel="stylesheet">
 <style>
   :root{
     --navy:#151E3F; --cream:#F2E1BB; --wine:#220C10; --ocean:#154566; --laranja:#F58A55;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:#e9e6df;color:var(--wine);font-family:Sora,system-ui,"Segoe UI",sans-serif}
+  /* letras que acompanham o logo: Itim (títulos, como "UBIKO"; só tem peso 400) e Cabin (textos, como "PASSEIOS") */
+  :root{--titulo:Itim,"Trebuchet MS",sans-serif}
+  body{margin:0;background:#e9e6df;color:var(--wine);font-family:Cabin,system-ui,"Segoe UI",sans-serif}
   header.page{max-width:980px;margin:28px auto 14px;padding:0 10px}
   header.page h2{margin:0 0 6px;font-size:22px;font-weight:700;letter-spacing:-.01em}
   header.page p{margin:0 0 14px;color:#5b4a45;line-height:1.55;max-width:780px;font-size:14px}
   .tabs{display:flex;gap:10px;flex-wrap:wrap}
-  .tab{border:2px solid var(--navy);background:transparent;color:var(--navy);padding:9px 16px;border-radius:999px;font:600 13px Sora,sans-serif;cursor:pointer}
+  .tab{border:2px solid var(--navy);background:transparent;color:var(--navy);padding:9px 16px;border-radius:999px;font:600 13px Cabin,sans-serif;cursor:pointer}
   .tab.on{background:var(--navy);color:var(--cream)}
   .tab small{font-weight:400;opacity:.75;margin-left:6px}
   .swatches{display:flex;gap:6px;margin-top:12px;align-items:center;font-size:12px;color:#6b5a55}
@@ -66,7 +68,7 @@
               background:radial-gradient(ellipse 100% 100% at 0 0,rgba(21,30,63,.85) 0%,rgba(21,30,63,.5) 45%,rgba(21,30,63,0) 80%)}
   /* troca de idioma: PT | EN */
   .lang{display:flex;padding:3px;border:1.5px solid rgba(242,225,187,.55);border-radius:999px;background:rgba(21,30,63,.25)}
-  .lang button{font:700 12px/1 Sora,sans-serif;letter-spacing:.08em;color:#F2E1BB;background:none;border:0;border-radius:999px;
+  .lang button{font:700 12px/1 Cabin,sans-serif;letter-spacing:.08em;color:#F2E1BB;background:none;border:0;border-radius:999px;
                min-width:40px;min-height:30px;padding:0 10px;cursor:pointer;transition:background .2s,color .2s}
   .lang button[aria-pressed="true"]{background:#F2E1BB;color:#151E3F}
   .lang button:hover:not([aria-pressed="true"]){background:rgba(242,225,187,.15)}
@@ -138,7 +140,7 @@
   #wake,#wakeGlow{display:none}
   .sea-intro{position:absolute;top:70px;left:40px;color:var(--cream);z-index:2;transform-origin:left bottom}
   .sea-intro .eyebrow{margin-bottom:8px}
-  .sea-intro h3{margin:0;font-size:36px;font-weight:700;letter-spacing:-.02em;line-height:1.05}
+  .sea-intro h3{margin:0;font-family:var(--titulo);font-size:36px;font-weight:400;letter-spacing:0;line-height:1.05}
 
   .card{position:absolute;width:300px;background:var(--cardBg);color:var(--cardTx);border:1px solid var(--cardBorder);
         backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px;padding:20px 22px;
@@ -152,7 +154,7 @@
   /* ---- CAIS ---- */
   .dock{position:relative;padding:80px 40px 60px;background:var(--cream);color:var(--wine)}
   .dock .eyebrow{color:var(--ocean)}
-  .dock h3{margin:0 0 14px;font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1}
+  .dock h3{margin:0 0 14px;font-family:var(--titulo);font-size:44px;font-weight:400;letter-spacing:0;line-height:1}
   .dock p{margin:0 0 26px;max-width:460px;line-height:1.55;font-weight:300}
   .dock .btn{background:var(--navy);color:var(--cream)}
   .dock .info{display:flex;gap:40px;margin-top:40px;border-top:1px solid rgba(34,12,16,.15);padding-top:18px;font-size:13px}
@@ -205,13 +207,13 @@
   /* "svg.sea-edge" para vencer a regra geral ".sea svg{height:auto}", que esticava a faixa da onda em telas largas */
   .sea svg.sea-edge{height:var(--edge);top:calc(2px - var(--edge));overflow:visible;z-index:2;pointer-events:none}
   /* título dos destinos: perto da ilha 01, alinhado à direita (a rota passa pela esquerda); a altura vem de layoutCards (INTRO_Y) */
-  .sea-intro{left:auto;right:var(--gut);top:0;text-align:right;max-width:min(14em,58vw);transform-origin:right bottom}
+  .sea-intro{left:auto;right:var(--gut);top:0;text-align:right;max-width:min(14em,58vw);min-width:min-content;transform-origin:right bottom}
   @media (max-width:819px){ .sea-intro{max-width:68vw} }
   .sea-intro h3{font-size:clamp(28px,4vw,48px)}
   /* texto sobre a empresa: no topo do mar, centralizado acima da saída do barco */
   .sea-about{position:absolute;z-index:2;color:var(--cream);left:0;right:0;margin:0 auto;top:clamp(150px,19vw,300px);
     max-width:min(860px,86vw);text-align:center;transform-origin:center bottom}
-  .sea-about h3{margin:0 0 12px;font-size:clamp(26px,3.4vw,44px);font-weight:700;letter-spacing:-.01em;line-height:1.12}
+  .sea-about h3{margin:0 0 12px;font-family:var(--titulo);font-size:clamp(26px,3.4vw,44px);font-weight:400;letter-spacing:0;line-height:1.12}
   .sea-about p{margin:0 auto;max-width:32em;font-size:clamp(17px,1.5vw,23px);line-height:1.5;font-weight:300}
   @media (max-width:819px){ .sea-about{left:var(--gut);right:var(--gut);top:96px;max-width:none}
     .sea-about h3{font-size:24px;margin-bottom:8px} .sea-about p{font-size:16px} }   /* celular: termina acima da saída do barco (y=720) */
@@ -300,7 +302,7 @@
   @media (prefers-reduced-motion:reduce){ .sea .card,.isle-roll{transition:none} }
 
   /* ---- estilo "mapa do tesouro" (opção B de esbocos/card-mapa-opcoes.html) ----
-     título em letra de mapa antigo, rota tracejada que termina num X no botão,
+     título na letra do logo, rota tracejada que termina num X no botão,
      ilha e ondas desenhadas a tinta, etiquetas tracejadas. Os desenhos são postos pelo JS (mapaTesouro). */
   .sea .card{background-image:none}
   .sea .card>*{position:relative;z-index:1}
@@ -313,25 +315,25 @@
   /* cada ilha com um tom de papel um pouco diferente */
   .sea .card[data-map="2"]{background-color:#F1DDB3;--paper:#F1DDB3}
   .sea .card[data-map="3"]{background-color:#F3E3C0;--paper:#F3E3C0}
-  .card-head .nm,.isle-roll .nm{font-family:"IM Fell English",Georgia,serif;font-weight:400;letter-spacing:0;color:#2a1410}
+  .card-head .nm,.isle-roll .nm{font-family:var(--titulo);font-weight:400;letter-spacing:0;color:#2a1410}
   .card-head .nm{font-size:clamp(28px,2.4vw,42px);white-space:nowrap}
   /* nome nunca quebra: se não houver espaço ao lado, as coordenadas descem para baixo dele, à direita */
   .card-head{flex-wrap:wrap;row-gap:2px}
   .card-head .co{margin-left:auto}
   .isle-roll .nm{font-size:clamp(19px,1.6vw,28px)}
-  .card-head .co,.isle-roll .co{font-family:"IM Fell English",Georgia,serif;font-style:italic;font-size:clamp(14px,1.1vw,18px);color:#6b3b26;opacity:1}
+  .card-head .co,.isle-roll .co{font-size:clamp(14px,1.1vw,18px);color:#6b3b26;opacity:1}
   .sea .card p{color:#4a3028}
   /* descrição longa: linhas cortadas com "Ler mais" ou rolagem dentro do card (fitCards) */
   .sea .card p.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--lines);overflow:hidden;margin-bottom:6px}
   .sea .card p.scroll{overflow-y:auto;padding-right:8px;margin-bottom:6px;scrollbar-width:thin;scrollbar-color:#b89a6a transparent}
   .sea .card .more{display:block;margin:0 0 clamp(14px,1.2vw,20px);padding:4px 0;background:none;border:0;cursor:pointer;
-                   font:600 clamp(13px,.95vw,15px) Sora,sans-serif;color:#8E2F22;text-decoration:underline;text-underline-offset:3px}
+                   font:600 clamp(13px,.95vw,15px) Cabin,sans-serif;color:#8E2F22;text-decoration:underline;text-underline-offset:3px}
   .sea .card .more[hidden]{display:none}
   .sea .card .more:focus-visible{outline:2px solid var(--laranja);outline-offset:2px}
   /* subtítulo logo abaixo do nome */
   .sea .card .card-head:has(+ .sub){margin-bottom:4px}
   .sea .card p b{white-space:nowrap;font-weight:700}   /* "Botos-cinza" não quebra no hífen */
-  .sea .card .sub{font-family:"IM Fell English",Georgia,serif;font-style:italic;color:#6b3b26;
+  .sea .card .sub{font-weight:500;color:#6b3b26;
                   font-size:clamp(16px,1.3vw,22px);line-height:1.25;margin:0 0 clamp(12px,1vw,18px)}
   .sea .card .gallery{border:1.5px solid #2a1410;padding:4px;background:#F2E1BB;border-radius:0}
   .sea .card .gallery img{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)}
@@ -364,7 +366,7 @@
 
   /* visualizador em tela cheia */
   .lb{position:fixed;inset:0;z-index:50;background:rgba(11,16,34,.94);display:flex;align-items:center;justify-content:center;
-      opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s;font-family:Sora,sans-serif;color:#F2E1BB}
+      opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s;font-family:Cabin,sans-serif;color:#F2E1BB}
   .lb.open{opacity:1;visibility:visible;transition:opacity .3s}
   .lb figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:min(92vw,1400px)}
   .lb img{width:min(92vw,1400px,calc(78vh * 1.6));height:auto;max-height:78vh;object-fit:contain;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.5);user-select:none;-webkit-user-drag:none}
@@ -395,7 +397,7 @@
   .sea .card .go:focus-visible span{outline:3px solid #154566;outline-offset:3px}
   /* 3. duração e horário de saída, logo abaixo do subtítulo */
   .sea .card .sub:has(+ .meta){margin-bottom:6px}
-  .sea .card .meta{font:600 clamp(13px,.95vw,15px)/1.3 Sora,sans-serif;color:#154566;margin:0 0 clamp(12px,1vw,18px)}
+  .sea .card .meta{font:600 clamp(13px,.95vw,15px)/1.3 Cabin,sans-serif;color:#154566;margin:0 0 clamp(12px,1vw,18px)}
   /* 4. tablet em pé: o card não passa de 560px, para as linhas não ficarem longas demais */
   @media (min-width:600px) and (max-width:819px){
     .sea .card{left:0;right:0;width:min(560px,calc(100% - 20px));margin:0 auto}
@@ -404,7 +406,7 @@
   .progress{pointer-events:none}
   .progress.on,.progress:focus-within{opacity:1;pointer-events:auto}
   .progress button{position:relative;display:block;width:26px;height:26px;padding:0;border-radius:50%;background:none;cursor:pointer;
-                   border:1.5px solid rgba(242,225,187,.45);color:rgba(242,225,187,.6);font:700 10px/23px Sora,sans-serif;text-align:center;transition:all .3s}
+                   border:1.5px solid rgba(242,225,187,.45);color:rgba(242,225,187,.6);font:700 10px/23px Cabin,sans-serif;text-align:center;transition:all .3s}
   .progress button::before{content:"";position:absolute;inset:-9px}   /* área de toque de 44px */
   .progress button.on{background:var(--laranja);border-color:var(--laranja);color:var(--navy)}
   .progress button:hover{border-color:var(--laranja);color:#F2E1BB}
@@ -414,12 +416,12 @@
   /* barco: clique troca a cor (surpresa, sem dica). Só o círculo invisível em volta dele recebe o clique;
      a sombra mantém o tom areia visível quando o barco para na areia */
   #boat{fill:var(--boat,#FFFFFF);filter:drop-shadow(0 0 1.2px #151E3F) drop-shadow(0 0 1.2px #151E3F) drop-shadow(0 2px 4px rgba(8,14,32,.5))}
-  /* ---- hero: nome grande e centralizado, na letra de mapa antigo dos cards ---- */
+  /* ---- hero: nome grande e centralizado, na letra do logo ---- */
   .hero-txt{left:var(--gut);right:var(--gut);top:50%;transform:translateY(-50%);max-width:none;
             display:flex;flex-direction:column;align-items:center;text-align:center}
-  .screen .hero h1{font-family:"IM Fell English",Georgia,serif;font-weight:400;text-transform:uppercase;
-                   font-size:clamp(44px,14vw,200px);line-height:.92;letter-spacing:.06em;margin:0 0 .16em;
-                   padding-left:.06em;   /* o espaçamento entre letras sobra à direita; isto recentraliza */
+  .screen .hero h1{font-family:var(--titulo);font-weight:400;text-transform:uppercase;
+                   font-size:clamp(50px,16vw,200px);line-height:.92;letter-spacing:.03em;margin:0 0 .16em;
+                   padding-left:.03em;   /* o espaçamento entre letras sobra à direita; isto recentraliza */
                    text-shadow:0 2px 28px rgba(10,16,34,.5)}
   .screen .hero p{font-size:clamp(17px,1.9vw,24px);font-weight:300;line-height:1.4;max-width:30ch;text-wrap:balance;margin:0 0 clamp(24px,3.2vh,36px);
                   opacity:1;text-shadow:0 1px 14px rgba(10,16,34,.6)}
@@ -582,7 +584,7 @@
           </radialGradient>
         </defs>
         <rect id="vigRect" x="-2000" width="5000" height="6000" fill="url(#vig)" pointer-events="none" opacity="0"/>
-        <g class="pins"style="font-family:Sora,sans-serif;font-weight:700">
+        <g class="pins"style="font-family:Cabin,sans-serif;font-weight:700">
           <g class="pin" data-y="1420"><circle class="halo" cx="180" cy="1420" r="34"/><circle class="dot" cx="180" cy="1420" r="20"/><text x="180" y="1421" text-anchor="middle" dominant-baseline="central">01</text></g>
           <g class="pin" data-y="2620"><circle class="halo" cx="820" cy="2620" r="34"/><circle class="dot" cx="820" cy="2620" r="20"/><text x="820" y="2621" text-anchor="middle" dominant-baseline="central">02</text></g>
           <g class="pin" data-y="3820"><circle class="halo" cx="180" cy="3820" r="34"/><circle class="dot" cx="180" cy="3820" r="20"/><text x="180" y="3821" text-anchor="middle" dominant-baseline="central">03</text></g>
