@@ -25,6 +25,12 @@ e abra `http://localhost:5517/`.
 - Conferir as coordenadas das ilhas (`data-coord` em cada card).
 - Duração e horário de saída de cada passeio: a linha abaixo do subtítulo (`.meta` em cada card) ainda diz "Cerca de 4 h · saída às 9 h (exemplo)". Trocar também em `js/idioma.js` (`c1.meta`, `c2.meta`, `c3.meta`).
 
+## Ideias guardadas
+
+- **Água viva no topo** (o rio da foto se mexe devagar): pronta e otimizada em `esbocos/agua-viva.html`, mas ainda não usada no site por escolha do dono. Desenha só o rio, na resolução da foto, a 30 quadros por segundo, e para fora da vista. O esboço tem um botão que mede o desempenho no aparelho.
+  - Para usar: levar o canvas e o script para dentro de `.photo`, no `index.html`, e pausar durante o mergulho.
+  - Se a foto do topo mudar, reajustar a linha d'água (`TOPO` e o `mix(.548,.590,…)` do desenho) e a proporção da foto (`AR`).
+
 ## Pastas
 
 - `js/golfinhos.js`: animação dos golfinhos.
