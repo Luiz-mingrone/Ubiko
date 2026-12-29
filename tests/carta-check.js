@@ -164,15 +164,16 @@
       if(Math.abs(sc.scrollTop-s0)>1) fails.push(L+' wheel at the start moves the page instead of the card');
       /* trava: a rolagem que estava rolando o card não passa para a página ao chegar no fim;
          só uma rolagem nova, começando com o card já no limite, move a página */
+      const meio=()=>Math.min(40,Math.floor((c.scrollHeight-c.clientHeight)/2));   /* card com pouca sobra: 40px já seria o fim */
       const W=()=>c.dispatchEvent(new WheelEvent('wheel',{deltaY:120,bubbles:true,cancelable:true,clientX:mx,clientY:my}));
-      await wait(500); c.scrollTop=40; c.dispatchEvent(new Event('scroll'));
+      await wait(500); c.scrollTop=meio(); c.dispatchEvent(new Event('scroll'));
       s0=sc.scrollTop; W(); await wait(40);
       c.scrollTop=c.scrollHeight; c.dispatchEvent(new Event('scroll'));   /* o card chega no fim durante a mesma rolagem */
       W(); await wait(40); W(); await wait(40);
       if(Math.abs(sc.scrollTop-s0)>1) fails.push(L+' same wheel scroll spills from the card to the page');
       await wait(500); W(); await wait(80);
       if(!(sc.scrollTop>s0+50)) fails.push(L+' new wheel scroll at the end does not move the page');
-      await goTo(c); c.scrollTop=40; c.dispatchEvent(new Event('scroll')); s0=sc.scrollTop;
+      await goTo(c); c.scrollTop=meio(); c.dispatchEvent(new Event('scroll')); s0=sc.scrollTop;
       T('touchstart',my); T('touchmove',my-30);
       c.scrollTop=c.scrollHeight; c.dispatchEvent(new Event('scroll'));
       T('touchmove',my-90); T('touchmove',my-150); T('touchend',my-150); await wait(80);
