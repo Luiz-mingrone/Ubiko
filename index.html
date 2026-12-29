@@ -65,13 +65,24 @@
   /* sombra azul-noite suave no topo, na largura toda da tela: destaca o branco sobre o céu claro da foto */
   nav::before{content:"";position:absolute;inset:0 0 auto;height:clamp(170px,26vh,250px);z-index:-1;pointer-events:none;
               background:linear-gradient(rgba(21,30,63,.8) 0%,rgba(21,30,63,.6) 32%,rgba(21,30,63,.3) 62%,rgba(21,30,63,.09) 84%,rgba(21,30,63,0) 100%)}
-  /* troca de idioma: PT | EN */
-  .lang{display:flex;padding:3px;border:1.5px solid rgba(242,225,187,.55);border-radius:999px;background:rgba(21,30,63,.25)}
-  .lang button{font:700 12px/1 Cabin,sans-serif;letter-spacing:.08em;color:#F2E1BB;background:none;border:0;border-radius:999px;
-               min-width:40px;min-height:30px;padding:0 10px;cursor:pointer;transition:background .2s,color .2s}
-  .lang button[aria-pressed="true"]{background:#F2E1BB;color:#151E3F}
-  .lang button:hover:not([aria-pressed="true"]){background:rgba(242,225,187,.15)}
-  .lang button:focus-visible{outline:2px solid var(--laranja);outline-offset:2px}
+  /* idioma: botão com o atual (PT/EN) que abre a lista; comportamento em js/idioma.js */
+  .lang{position:relative;font:700 13px/1 Cabin,sans-serif}
+  .lang-btn{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px 0 16px;border:1.5px solid rgba(242,225,187,.55);border-radius:999px;
+            background:rgba(21,30,63,.25);color:#F2E1BB;font:inherit;letter-spacing:.08em;cursor:pointer;transition:background .2s}
+  .lang-btn:hover,.lang-btn[aria-expanded="true"]{background:rgba(21,30,63,.55)}
+  .lang-btn svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+  .lang-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+  .lang-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:156px;padding:6px;border-radius:14px;background:#F2E1BB;box-shadow:0 12px 30px rgba(8,14,32,.4);
+             opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .16s,transform .16s,visibility 0s .16s}
+  .lang-btn[aria-expanded="true"]+.lang-menu{opacity:1;visibility:visible;transform:none;transition:opacity .16s,transform .16s,visibility 0s}
+  .lang-menu button{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:9px;
+                    background:none;color:#151E3F;font:600 15px/1 Cabin,sans-serif;text-align:left;cursor:pointer}
+  .lang-menu button:hover{background:rgba(21,69,102,.12)}
+  .lang-menu button[aria-checked="true"]::after{content:"";width:6px;height:11px;margin:-3px 4px 0 0;border:solid #154566;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+  .hero nav:has(.lang-btn[aria-expanded="true"]){z-index:4}   /* celular deitado: a lista aberta fica por cima do título */
+  .lang-btn:focus-visible{outline:2px solid var(--laranja);outline-offset:2px}
+  .lang-menu button:focus-visible{outline:2px solid #154566;outline-offset:-2px}
+  @media (prefers-reduced-motion:reduce){ .lang-btn svg,.lang-menu,.lang-btn[aria-expanded="true"]+.lang-menu{transition:none} }
   nav .links{display:flex;gap:26px;font-size:13px;opacity:.85}
   .pill{background:var(--laranja);color:var(--navy);font-weight:700;font-size:13px;padding:10px 16px;border-radius:999px;text-decoration:none}
   .hero-txt{position:absolute;left:40px;bottom:120px;max-width:560px;z-index:2}
@@ -544,7 +555,10 @@
       <div class="photo"><span class="tag" data-i18n="hero.tag">foto do local aqui</span>
         <div class="photo-blur" aria-hidden="true"></div></div>   <!-- cópia já desfocada, dentro da foto (mesmo lugar e mesmo zoom): aparece aos poucos no mergulho -->
       <nav><img class="logo" src="img/logo-ubiko.webp" alt="Ubiko Passeios" width="376" height="160">
-        <div class="lang" role="group" aria-label="Idioma" data-i18n-attr="aria-label:lang"><button type="button" data-lang="pt" lang="pt-BR" aria-label="Português">PT</button><button type="button" data-lang="en" lang="en" aria-label="English">EN</button></div>
+        <div class="lang">
+          <button type="button" class="lang-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu"><span class="lang-atual">PT</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button>
+          <div class="lang-menu" id="langMenu" role="menu" aria-label="Idioma" data-i18n-attr="aria-label:lang"><button type="button" role="menuitemradio" tabindex="-1" data-lang="pt" lang="pt-BR">Português</button><button type="button" role="menuitemradio" tabindex="-1" data-lang="en" lang="en">English</button></div>
+        </div>
       </nav>
       <div class="hero-txt">
         <h1>Cananéia</h1>   <!-- nome próprio: igual nos dois idiomas, sem data-i18n -->
@@ -667,7 +681,7 @@ function liberarPagina(){ sobAbertura.forEach(el=>el.removeAttribute('inert')); 
 sobAbertura.forEach(el=>el.setAttribute('inert',''));
 setTimeout(liberarPagina,Math.max(0,4600-performance.now()));
 </script>
-<script src="js/idioma.js"></script>
+<script src="js/idioma.js?v=2"></script>
 <script src="js/golfinhos.js"></script>
 <script src="js/gaivotas.js"></script>
 <script src="js/caranguejos.js"></script>

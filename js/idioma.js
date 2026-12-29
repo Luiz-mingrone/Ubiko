@@ -55,6 +55,7 @@
   const KEY='ubiko-lang';
   const PT={}, PT_ATTR=new Map();
   let lang='pt';
+  const langBox=document.querySelector('.lang'), langBtn=document.querySelector('.lang-btn'), langOps=[...document.querySelectorAll('.lang-menu [data-lang]')];
 
   /* guarda o português que está no HTML, para poder voltar a ele */
   document.querySelectorAll('[data-i18n]').forEach(el=>{ PT[el.dataset.i18n]=el.innerHTML; });
@@ -72,7 +73,8 @@
       if(el.innerHTML!==v) el.innerHTML=v;
     });
     PT_ATTR.forEach((list,el)=>list.forEach(([a,k,pt])=>el.setAttribute(a,en&&k in EN?EN[k]:pt)));
-    document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
+    langOps.forEach(b=>b.setAttribute('aria-checked',String(b.dataset.lang===lang)));
+    if(langBtn){ langBtn.querySelector('.lang-atual').textContent=en?'EN':'PT'; langBtn.setAttribute('aria-label',en?'Language: English':'Idioma: Português'); }
     document.dispatchEvent(new CustomEvent('langchange',{detail:{lang}}));
   }
   function set(l){
@@ -88,7 +90,24 @@
     return s;
   }
 
-  document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>set(b.dataset.lang)));
+  /* menu do idioma: abre no botão; fecha ao escolher, com Esc, ao clicar fora, ao sair com Tab ou ao rolar a página */
+  if(langBtn){
+    const isOpen=()=>langBtn.getAttribute('aria-expanded')==='true';
+    const abrir=v=>langBtn.setAttribute('aria-expanded',String(v));
+    const fechar=()=>{ if(isOpen()){ abrir(false); langBtn.focus({preventScroll:true}); } };
+    langBtn.addEventListener('click',()=>{ if(isOpen()){ fechar(); return; }
+      abrir(true); (langOps.find(b=>b.dataset.lang===lang)||langOps[0]).focus({preventScroll:true}); });
+    langBtn.addEventListener('keydown',e=>{ if(e.key==='ArrowDown'&&!isOpen()){ e.preventDefault(); langBtn.click(); } });
+    langOps.forEach((b,i)=>{
+      b.addEventListener('click',()=>{ set(b.dataset.lang); fechar(); });
+      b.addEventListener('keydown',e=>{ const n=langOps.length, to={ArrowDown:(i+1)%n,ArrowUp:(i+n-1)%n,Home:0,End:n-1}[e.key];
+        if(to!==undefined){ e.preventDefault(); langOps[to].focus({preventScroll:true}); } });
+    });
+    langBox.addEventListener('keydown',e=>{ if(e.key==='Escape'&&isOpen()){ e.stopPropagation(); fechar(); } });
+    langBox.addEventListener('focusout',e=>{ if(e.relatedTarget&&!langBox.contains(e.relatedTarget)) abrir(false); });
+    document.addEventListener('pointerdown',e=>{ if(!langBox.contains(e.target)) abrir(false); });
+    const scr=document.getElementById('scr'); if(scr) scr.addEventListener('scroll',()=>{ if(isOpen()) abrir(false); },{passive:true});
+  }
   let start=new URLSearchParams(location.search).get('lang');
   if(!start){ try{ start=localStorage.getItem(KEY); }catch(e){} }
   lang=start==='en'?'en':'pt';
