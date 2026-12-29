@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Efeitos para o topo da Ubiko</title>
+<meta name="claude:search" content="Prévia interativa de sete efeitos para o topo do site de passeios de barco Ubiko. A foto do rio ocupa a tela e botões ligam e desligam água viva, entrada do título, pássaros, profundidade, neblina, brilho do sol e luz conforme a hora.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cabin:wght@400..700&family=IM+Fell+English&display=swap" rel="stylesheet">
+<style>
+  /* Esboço: só para escolher efeitos. Não faz parte do site. */
+  *{box-sizing:border-box;min-width:0}
+  html,body{height:100%}
+  body{margin:0;color-scheme:dark;background:#154566;color:#F2E1BB;font:16px/1.4 Cabin,system-ui,sans-serif;overflow:hidden;
+       display:grid;grid-template-rows:minmax(0,1fr) auto;height:100dvh}
+
+  /* ---- palco: cópia do topo do site ---- */
+  .palco{position:relative;overflow:hidden;background:url(../img/hero.webp) center 60%/cover;touch-action:pan-y}
+  .palco canvas{position:absolute;inset:0;width:100%;height:100%}
+  .sombra{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(rgba(21,30,63,.8) 0,rgba(21,30,63,.6) 60px,rgba(21,30,63,.3) 116px,rgba(21,30,63,.09) 157px,rgba(21,30,63,0) 187px),
+      radial-gradient(ellipse 75% 50% at 50% 50%,rgba(21,30,63,.5) 0,rgba(21,30,63,.18) 65%,rgba(21,30,63,0) 100%),linear-gradient(transparent 70%,#154566)}
+  #aves{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .logo{position:absolute;top:22px;left:clamp(30px,6.6vw,86px);height:clamp(58px,7vw,84px);width:auto}
+  .txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 20px;will-change:transform}
+  h1{position:relative;margin:0 0 .16em;font:400 clamp(44px,14vw,min(200px,26vh))/.92 "IM Fell English",Georgia,serif;letter-spacing:.06em;padding-left:.06em;
+     text-shadow:0 2px 28px rgba(10,16,34,.5);white-space:nowrap}
+  .txt p{margin:0 0 clamp(18px,3.2vh,36px);font-size:clamp(17px,1.9vw,24px);text-shadow:0 1px 14px rgba(10,16,34,.6)}
+  .reserva{padding:14px 22px;border-radius:999px;background:#25D366;color:#151E3F;font-weight:700;font-size:15px}
+  .onda{position:absolute;left:0;bottom:-1px;width:100%;height:clamp(48px,9vh,90px)}
+
+  /* entrada do título: cada letra sobe de dentro da linha d'água */
+  .l{display:inline-block;clip-path:inset(-40% -20% 0 -20%)}
+  .l i{display:inline-block;font-style:normal}
+  .entra .l i{animation:sobe .95s cubic-bezier(.2,.9,.25,1.08) both;animation-delay:calc(var(--n)*70ms + .1s)}
+  @keyframes sobe{from{transform:translateY(118%) rotate(5deg);color:#9fc3d6}60%{color:#c9dbd6}to{transform:none;color:#F2E1BB}}
+  h1::after{content:"";position:absolute;left:0;right:0;bottom:-.02em;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#F2E1BB 20% 80%,transparent);opacity:0}
+  .entra h1::after{animation:linha 1.7s ease-out both}
+  @keyframes linha{0%{opacity:0;transform:scaleX(.1)}25%{opacity:.9;transform:none}65%{opacity:.7}100%{opacity:0;transform:none}}
+  .entra p,.entra .reserva{animation:surge .7s ease-out both;animation-delay:1.05s}
+  .entra .reserva{animation-delay:1.25s}
+  @keyframes surge{from{opacity:0;translate:0 14px}}
+
+  /* ---- controles ---- */
+  .painel{background:#154566;padding:6px 16px max(12px,env(safe-area-inset-bottom));display:grid;gap:10px;justify-items:center}
+  .lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:1100px}
+  button{min-height:44px;padding:0 12px;border:1.5px solid rgba(242,225,187,.4);border-radius:12px;background:none;color:#F2E1BB;font:600 15px/1.15 Cabin,sans-serif;cursor:pointer;
+         transition:background .2s,color .2s}
+  button:hover{border-color:#F2E1BB}
+  button[aria-pressed=true]{background:#F2E1BB;border-color:#F2E1BB;color:#151E3F}
+  button:focus-visible{outline:3px solid #F58A55;outline-offset:2px}
+  #nota{margin:0;min-height:2.8em;max-width:64ch;text-align:center;font-size:15px;text-wrap:balance}
+  #hora{display:flex;gap:8px;width:100%;max-width:420px}
+  #hora button{flex:1}
+  [hidden]{display:none!important}
+  #abre{position:absolute;right:14px;top:26px;z-index:3;background:rgba(21,30,63,.55);border-radius:999px;padding:0 16px}
+  @media (min-width:820px){
+    .lista{grid-template-columns:repeat(4,minmax(0,1fr))}
+    #nota{min-height:1.4em}
+    #abre{right:64px;top:42px}
+  }
+  @media (max-height:520px){ .lista{grid-template-columns:repeat(4,minmax(0,1fr))} #nota{display:none} }
+  @media (prefers-reduced-motion:reduce){ .entra *,.entra h1::after{animation:none!important} button{transition:none} }
+</style>
+</head>
+<body>
+<main class="palco" id="palco">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <svg id="aves" aria-hidden="true"></svg>
+  <div class="sombra"></div>
+  <img class="logo" src="../img/logo-ubiko.webp" alt="Ubiko Passeios">
+  <div class="txt" id="txt">
+    <h1 id="titulo" aria-label="Cananéia"></h1>
+    <p>Conheça a história, a natureza e a beleza</p>
+    <span class="reserva">Reservar pelo WhatsApp →</span>
+  </div>
+  <svg class="onda" id="onda" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path fill="#154566"/><path fill="none" stroke="#F2E1BB" stroke-width="3" vector-effect="non-scaling-stroke" opacity=".8"/></svg>
+  <button type="button" id="abre" aria-expanded="true" aria-controls="painel">Tela cheia</button>
+</main>
+
+<section class="painel" id="painel" aria-label="Efeitos">
+  <p id="nota" aria-live="polite">Toque nos efeitos para ligar e desligar. Dá para combinar.</p>
+  <div id="hora" role="group" aria-label="Hora do dia" hidden></div>
+  <div class="lista" id="lista"></div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id), palco=$('palco');
+const PARADO=matchMedia('(prefers-reduced-motion: reduce)').matches, TOQUE=matchMedia('(hover: none)').matches;
+
+/* os sete efeitos: id, nome, explicação, ligado no começo */
+const FX=[
+  ['titulo','Entrada do título','Cananéia sobe da água, letra por letra, quando a página abre. Desligue e ligue para ver de novo.',1],
+  ['aves','Pássaros','Um pequeno bando cruza o céu de vez em quando. Na prévia ele passa mais vezes.',1],
+  ['agua','Água viva','Só o rio se mexe: o reflexo da ilha treme devagar, como em um vídeo.',1],
+  ['brilho','Brilho do sol','Pequenos reflexos piscam na água.',0],
+  ['neblina','Neblina','Uma faixa de névoa passa devagar na altura da ilha.',0],
+  ['fundo','Profundidade',TOQUE?'No computador, acompanha o mouse. Aqui, arraste o dedo sobre a foto para simular.':'Mova o mouse sobre a foto: ela e o título andam em velocidades diferentes. No celular não teria efeito.',0],
+  ['luz','Luz da hora','No site, a luz seguiria a hora do visitante. Escolha uma para ver.',0],
+];
+const on={}, val={}; FX.forEach(([id,,,v])=>{ on[id]=!!v; val[id]=v; });
+let hora='tarde'; val.tarde=0; val.noite=0;
+
+/* ---- título ---- */
+$('titulo').innerHTML=[...'CANANÉIA'].map((c,i)=>`<span class="l" aria-hidden="true" style="--n:${i}"><i>${c}</i></span>`).join('');
+function entrada(){ const t=$('txt'); t.classList.remove('entra'); void t.offsetWidth; if(on.titulo) t.classList.add('entra'); }
+
+/* ---- controles ---- */
+$('lista').innerHTML=FX.map(([id,n])=>`<button type="button" data-fx="${id}">${n}</button>`).join('')+'<button type="button" id="zera">Desligar tudo</button>';
+$('hora').innerHTML=[['manha','Dia'],['tarde','Tarde'],['noite','Noite']].map(([k,n])=>`<button type="button" data-hora="${k}">${n}</button>`).join('');
+function pinta(){
+  document.querySelectorAll('[data-fx]').forEach(b=>b.setAttribute('aria-pressed',on[b.dataset.fx]));
+  document.querySelectorAll('[data-hora]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hora===hora));
+  $('hora').hidden=!on.luz;
+}
+$('lista').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.id==='zera'){ FX.forEach(([id])=>on[id]=false); $('nota').textContent='Este é o topo como está hoje no site.'; entrada(); }
+  else { const f=FX.find(x=>x[0]===b.dataset.fx), id=f[0];
+    on[id]=!on[id]; $('nota').textContent=on[id]?f[2]:f[1]+': desligado.';
+    if(id==='titulo') entrada();
+    if(id==='aves'&&on.aves) bando=null, prox=0; }
+  pinta();
+});
+$('hora').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b){ hora=b.dataset.hora; pinta(); } });
+$('abre').addEventListener('click',()=>{ const v=!$('painel').hidden; $('painel').hidden=v; $('abre').textContent=v?'Mostrar controles':'Tela cheia'; $('abre').setAttribute('aria-expanded',!v); });
+
+/* ---- profundidade ---- */
+const alvo={x:0,y:0}, pos={x:0,y:0};
+palco.addEventListener('pointermove',e=>{ const r=palco.getBoundingClientRect(); alvo.x=(e.clientX-r.left)/r.width*2-1; alvo.y=(e.clientY-r.top)/r.height*2-1; });
+palco.addEventListener('pointerleave',()=>{ alvo.x=alvo.y=0; });
+
+/* ---- foto viva (WebGL): água, brilho, neblina, luz e profundidade num desenho só ---- */
+const FOTO=1242/800, cv=$('gl'), gl=cv.getContext('webgl',{antialias:false,powerPreference:'low-power'});
+let U=null, pronta=false;
+const FRAG=`
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform sampler2D T; uniform vec2 R,S,O,M; uniform float t,agua,brilho,neb,fundo,tarde,noite;
+float h2(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
+float fb(vec2 p){ return ns(p)*.55+ns(p*2.1+7.)*.3+ns(p*4.3+3.)*.15; }
+void main(){
+  vec2 p=gl_FragCoord.xy/R; p.y=1.-p.y;
+  vec2 u=O+p*S;
+  u=(u-.5)/(1.+.06*fundo)+.5+M*.022*fundo;
+  float mar=mix(.548,.590,smoothstep(0.,.55,u.x));      /* linha d'água na foto */
+  float d=max(u.y-mar,0.), w=smoothstep(.002,.05,d), q=log(d+.03);
+  /* água viva: ondulações miúdas perto da ilha e largas perto de nós */
+  float a=ns(vec2(u.x*16.+t*.15,q*15.-t*1.1))-.5, b=ns(vec2(u.x*34.-t*.3,q*26.-t*1.7))-.5;
+  vec2 v=u+agua*w*vec2((a*.026+b*.010)*(.35+d*1.6),(a*.010+b*.006)*(.4+d));
+  v.y=mix(v.y,max(v.y,mar+.003),step(.001,d));
+  vec3 c=texture2D(T,clamp(v,.001,.999)).rgb;
+  float L=dot(c,vec3(.3,.59,.11));
+  c+=agua*w*(a+b)*.05;
+  float ceu=smoothstep(.02,.22,c.b-c.r)*step(u.y,mar)+smoothstep(.62,.85,L)*step(u.y,mar);
+  ceu=clamp(ceu,0.,1.);
+  /* luz da hora */
+  float hz=exp(-pow((u.y-.56)/.26,2.));
+  vec3 cT=c*vec3(1.16,.88,.70); cT=mix(cT,vec3(1.,.60,.34)*(L*.9+.32),max(ceu,w*smoothstep(.2,.5,L))*hz*.62);
+  vec3 cN=mix(vec3(L)*vec3(.30,.44,.78),c*vec3(.26,.38,.62),.45)*.72;
+  vec2 g=u*vec2(150.*1.55,150.), id=floor(g); float e=h2(id);
+  cN+=step(.988,e)*smoothstep(.32,.0,length(fract(g)-.5))*ceu*smoothstep(.5,.2,u.y)*(.55+.45*sin(t*1.5+e*900.));
+  c=mix(c,cT,tarde); c=mix(c,cN,noite);
+  /* brilho do sol: pontos alongados que acendem e apagam */
+  float s=ns(vec2(u.x*95.+t*.5,q*120.-t*.9))*ns(vec2(u.x*58.-t*.8,q*84.+t*.6));
+  float faixa=.22+.95*exp(-pow((u.x-.13)/.17,2.))+.55*exp(-pow((u.x-.80)/.12,2.));
+  c+=brilho*w*faixa*smoothstep(.50,.82,s)*(.3+L)*mix(vec3(1.,.97,.86),vec3(1.,.78,.5),tarde)*(1.-.5*noite)*1.15;
+  /* neblina */
+  float n=fb(vec2(u.x*3.2-t*.055,u.y*8.+t*.02)), fx=exp(-pow((u.y-.565)/.085,2.));
+  c=mix(c,mix(vec3(.86,.91,.95),vec3(.98,.80,.66),tarde)*(1.-.62*noite),neb*fx*smoothstep(.22,.72,n)*.82);
+  gl_FragColor=vec4(c,1.);
+}`;
+function liga(img){
+  const sh=(t,s)=>{ const x=gl.createShader(t); gl.shaderSource(x,s); gl.compileShader(x); if(!gl.getShaderParameter(x,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); return x; };
+  const p=gl.createProgram();
+  gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}')); gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FRAG));
+  gl.linkProgram(p); gl.useProgram(p);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const l=gl.getAttribLocation(p,'a'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);
+  for(const [k,v] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D,k,v);
+  U={}; for(const n of ['R','S','O','M','t','agua','brilho','neb','fundo','tarde','noite']) U[n]=gl.getUniformLocation(p,n);
+  pronta=true;
+}
+if(gl){ const im=new Image(); im.onload=()=>{ try{ liga(im); }catch(e){ cv.remove(); console.error(e); } }; im.src='../img/hero.webp'; } else cv.remove();
+const ajusta=new ResizeObserver(()=>{ const k=Math.min(devicePixelRatio||1,1.5); cv.width=Math.round(palco.clientWidth*k); cv.height=Math.round(palco.clientHeight*k); });
+ajusta.observe(palco);
+function foto(t){
+  if(!pronta||!cv.width) return;
+  const r=cv.width/cv.height, S=r>FOTO?[1,FOTO/r]:[r/FOTO,1], O=[(1-S[0])*.5,(1-S[1])*.6];   /* igual ao "center 60%/cover" do site */
+  gl.viewport(0,0,cv.width,cv.height);
+  gl.uniform2f(U.R,cv.width,cv.height); gl.uniform2f(U.S,...S); gl.uniform2f(U.O,...O); gl.uniform2f(U.M,pos.x,pos.y);
+  gl.uniform1f(U.t,t); gl.uniform1f(U.agua,val.agua); gl.uniform1f(U.brilho,val.brilho); gl.uniform1f(U.neb,val.neblina); gl.uniform1f(U.fundo,val.fundo);
+  gl.uniform1f(U.tarde,val.tarde); gl.uniform1f(U.noite,val.noite);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+}
+
+/* ---- pássaros: silhuetas ao longe, com batida de asa e planeio ---- */
+let bando=null, prox=PARADO?0:1.6;
+function voa(t){
+  const W=palco.clientWidth, H=palco.clientHeight, box=$('aves');
+  if(!bando){ if(!on.aves||t<prox){ if(box.firstChild) box.textContent=''; return; }
+    const dir=Math.random()<.5?1:-1, n=3+Math.floor(Math.random()*2);
+    bando={t0:t,dir,y:H*(.17+Math.random()*.08),v:Math.max(46,W*.075),b:[...Array(n)].map((_,i)=>({dx:-i*(26+Math.random()*12),dy:(i%2?1:-1)*i*7+Math.random()*6,f:Math.random()*6,s:(W<600?8:11)*(.85+Math.random()*.3)}))};
+    box.innerHTML=bando.b.map(()=>'<path fill="none" stroke="#151E3F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>').join(''); }
+  const k=PARADO?W*.62:(t-bando.t0)*bando.v-40;
+  bando.b.forEach((b,i)=>{
+    const x0=k+b.dx, x=bando.dir>0?x0:W-x0, y=bando.y+b.dy-Math.sin(x0/W*3)*18+Math.sin(t*.9+b.f)*4;
+    const cic=(t*.42+b.f)%1, asa=cic<.62?Math.sin(cic/.62*Math.PI*6)*.55:.12, s=b.s;      /* três batidas e um planeio */
+    box.children[i].setAttribute('d',`M${x-s},${y-asa*s-1} Q${x-s*.45},${y-s*.42-asa*s*.35} ${x},${y} Q${x+s*.45},${y-s*.42-asa*s*.35} ${x+s},${y-asa*s-1}`);
+  });
+  if(k>W+200||!on.aves){ bando=null; prox=t+5; }
+}
+
+/* ---- onda do rodapé do topo, como no site ---- */
+const [cheia,linha]=$('onda').children;
+function onda(t){ let d=''; for(let x=0;x<=1000;x+=25) d+=(x?'L':'M')+x+','+(46+Math.sin(x*.0075+t*.55)*20+Math.sin(x*.013-t*.4)*8).toFixed(1);
+  linha.setAttribute('d',d); cheia.setAttribute('d',d+'L1000,100L0,100Z'); }
+
+/* ---- laço ---- */
+let ant=0;
+function quadro(ms){
+  const t=PARADO?12:ms/1000, dt=Math.min(.05,(ms-ant)/1000); ant=ms;
+  const k=PARADO?1:1-Math.exp(-dt*4), vai=(n,v)=>{ val[n]+=(v-val[n])*k; };
+  ['agua','brilho','neblina','fundo'].forEach(n=>vai(n,on[n]?1:0));
+  vai('tarde',on.luz&&hora==='tarde'?1:0); vai('noite',on.luz&&hora==='noite'?1:0);
+  pos.x+=(alvo.x-pos.x)*k; pos.y+=(alvo.y-pos.y)*k;
+  $('txt').style.transform=`translate(${(-pos.x*16*val.fundo).toFixed(1)}px,${(-pos.y*9*val.fundo).toFixed(1)}px)`;
+  foto(t); voa(t); onda(t);
+  requestAnimationFrame(quadro);
+}
+pinta(); (document.fonts?document.fonts.ready:Promise.resolve()).then(entrada);
+requestAnimationFrame(quadro);
+window.__previa={on,val,pinta,luz:h=>{hora=h;on.luz=true;pinta();}};
+}
+</script>
+</body>
+</html>
