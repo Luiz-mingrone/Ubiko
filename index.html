@@ -468,6 +468,19 @@
   .pola img.on{opacity:1}
   .pola .cap{display:block;padding:8px 2px 10px;min-height:2.5em;font-size:clamp(11px,1vw,14px);line-height:1.25;color:#4a3a2e}
   .pola:focus-visible{outline:3px solid var(--laranja);outline-offset:4px}
+  /* ---- entrada do título: quando a tela de abertura sai, as letras sobem da linha d'água; depois vêm a frase e o botão.
+     .entra só existe durante a entrada (sai ao terminar ou ao rolar); sem ela, tudo aparece normalmente ---- */
+  .hero h1{position:relative}
+  .hero h1 .l,.hero h1 .l i{display:inline-block;font-style:normal}
+  .entra h1 .l{animation:tituloAgua .4s ease-out both;animation-delay:calc(var(--n)*70ms + 1.05s)}
+  .entra h1 .l i{animation:tituloSobe .95s cubic-bezier(.2,.9,.25,1.08) both;animation-delay:calc(var(--n)*70ms + .1s)}
+  .entra h1::after{content:"";position:absolute;left:0;right:0;bottom:-.02em;height:2px;background:linear-gradient(90deg,transparent,#F2E1BB 20% 80%,transparent);animation:tituloLinha 1.7s ease-out both}
+  .entra p,.entra .btn{animation:tituloSurge .6s ease-out .75s backwards}
+  .entra .btn{animation-delay:.9s}
+  @keyframes tituloAgua{from{clip-path:inset(-40% -20% 0 -20%)}to{clip-path:inset(-40% -20% -40% -20%)}}   /* no fim solta a sombra que estava cortada na linha */
+  @keyframes tituloSobe{from{transform:translateY(118%) rotate(5deg);color:#9fc3d6}60%{color:#c9dbd6}to{transform:none;color:#F2E1BB}}
+  @keyframes tituloLinha{0%{opacity:0;transform:scaleX(.1)}25%{opacity:.9;transform:none}65%{opacity:.7}100%{opacity:0}}
+  @keyframes tituloSurge{from{opacity:0;translate:0 14px}}
   /* tela de abertura: cobre a página enquanto fontes, foto e layout do mar se acertam (sai com .sai e é removida) */
   #abertura{position:fixed;inset:0;z-index:1000;background:#154566;display:grid;place-items:center;transition:opacity .4s ease;
     animation:abSai .4s ease 4.2s forwards}   /* saída de emergência sem JavaScript: some sozinha aos 4,2 s mesmo se um script quebrar */
@@ -1268,10 +1281,26 @@ document.addEventListener('langchange',relayout);   /* textos em outro idioma mu
 document.fonts&&document.fonts.ready.then(relayout);
 /* tela de abertura: sai quando fontes (+ relayout) e foto do Hero estão prontas, mais dois quadros; no máximo aos 4 s */
 const ABERTURA_MAX=4000;
+/* entrada do título, uma vez por visita à página; quem pede menos movimento vê tudo parado */
+function entradaTitulo(){
+  const box=document.querySelector('.hero-txt'), h1=box.querySelector('h1');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||sc.scrollTop>2) return;
+  /* posição de cada letra no texto normal: separadas, elas perdem o ajuste fino (kerning) e o título pularia no fim */
+  const rg=document.createRange(), nome=h1.textContent;
+  const certo=[...nome].map((c,i)=>{ rg.setStart(h1.firstChild,i); rg.setEnd(h1.firstChild,i+1); return rg.getBoundingClientRect().left; });
+  h1.setAttribute('aria-label',nome);
+  h1.innerHTML=[...nome].map((c,i)=>`<span class="l" aria-hidden="true" style="--n:${i}"><i>${c}</i></span>`).join('');
+  const ls=[...h1.children], dif=ls.map((l,i)=>certo[i]-l.getBoundingClientRect().left), px=parseFloat(getComputedStyle(h1).fontSize);
+  ls.forEach((l,i)=>{ if(i) l.style.marginLeft=(dif[i]-dif[i-1])/px+'em'; });
+  const fim=()=>{ box.classList.remove('entra'); h1.textContent=nome; h1.removeAttribute('aria-label'); sc.removeEventListener('scroll',fim); clearTimeout(t); };
+  const t=setTimeout(fim,2100); sc.addEventListener('scroll',fim,{passive:true});
+  box.classList.add('entra');
+}
 function fecharAbertura(motivo){
   const el=document.getElementById('abertura'); if(!el||el.classList.contains('sai')) return;
   window.__aberturaFechou={ms:performance.now(),motivo,fontes:document.fonts?document.fonts.status:'loaded',foto:fotoOk};
   el.classList.add('sai'); liberarPagina();
+  try{ entradaTitulo(); }catch(e){ console.error(e); }   /* a entrada nunca pode impedir a tela de sair */
   const tira=()=>el.remove(); el.addEventListener('transitionend',tira,{once:true}); setTimeout(tira,600);
 }
 let fotoOk=false;

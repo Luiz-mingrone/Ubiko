@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste da água viva</title>
+<meta name="claude:search" content="Teste de desempenho da água viva para o topo do site da Ubiko. Mostra a foto do rio em movimento e mede, no próprio aparelho, quantos quadros por segundo a página faz com e sem o efeito.">
+<link href="https://fonts.googleapis.com/css2?family=Cabin:wght@400..700&family=IM+Fell+English&display=swap" rel="stylesheet">
+<style>
+  /* Esboço: mede o custo da água viva otimizada. Não faz parte do site. */
+  *{box-sizing:border-box}html,body{height:100%}
+  body{margin:0;color-scheme:dark;background:#154566;color:#F2E1BB;font:16px/1.4 Cabin,system-ui,sans-serif;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+  .palco{position:relative;overflow:hidden;background:url(../img/hero.webp) center 60%/cover}
+  canvas{position:absolute;left:0;bottom:0;width:100%}
+  .sombra{position:absolute;inset:0;background:linear-gradient(rgba(21,30,63,.7),transparent 180px),linear-gradient(transparent 70%,#154566)}
+  h1{position:absolute;inset:0;margin:0;display:grid;place-items:center;font:400 clamp(44px,14vw,160px)/1 "IM Fell English",Georgia,serif;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 2px 28px rgba(10,16,34,.6)}
+  section{padding:14px 18px max(18px,env(safe-area-inset-bottom));display:grid;gap:12px;justify-items:center;text-align:center}
+  p{margin:0;max-width:56ch;min-height:4.2em;text-wrap:balance}
+  .b{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  button{min-height:48px;padding:0 20px;border:1.5px solid #F2E1BB;border-radius:999px;background:none;color:#F2E1BB;font:600 16px Cabin,sans-serif;cursor:pointer}
+  #medir{background:#F2E1BB;color:#151E3F}button:disabled{opacity:.55}button:focus-visible{outline:3px solid #F58A55;outline-offset:2px}
+</style></head><body>
+<main class="palco" id="palco"><canvas id="cv" aria-hidden="true"></canvas><div class="sombra"></div><h1>Cananéia</h1></main>
+<section aria-label="Medição"><p id="res" aria-live="polite">Toque em Medir e espere 9 segundos sem mexer na tela. O teste compara a página com e sem a água.</p>
+<div class="b"><button id="medir" type="button">Medir neste aparelho</button><button id="liga" type="button" aria-pressed="true">Parar a água</button></div></section>
+<script>
+{
+/* só o pedaço do rio, na resolução da foto (não na da tela), a 30 quadros por segundo e parado fora da vista */
+const $=i=>document.getElementById(i), cv=$('cv'), palco=$('palco'), AR=1242/800, TOPO=.545, FPS=30;
+const gl=cv.getContext('webgl',{antialias:false,alpha:true,premultipliedAlpha:true,powerPreference:'low-power'});
+let U, ligado=!matchMedia('(prefers-reduced-motion: reduce)').matches, visto=true, custo=[], desenhos=0;
+const FS=`precision mediump float;uniform sampler2D T;uniform vec2 S,O;uniform float t,k;varying vec2 p;
+vec2 n2(vec2 x){return sin(x.x+vec2(0.,1.7)+1.3*sin(x.y*.7+t*.31))*sin(x.y+vec2(.6,0.));}
+void main(){vec2 u=O+p*S;float d=max(u.y-mix(.548,.590,smoothstep(0.,.55,u.x)),0.),q=log(d+.03),w=smoothstep(.002,.05,d);
+vec2 a=n2(vec2(u.x*31.+t*.4,q*29.-t*2.))+.5*n2(vec2(u.x*67.-t*.7,q*51.-t*3.1));
+vec2 v=u+w*smoothstep(0.,.04,u.x)*smoothstep(1.,.96,u.x)*vec2(a.x*.0105*(.35+d*1.6),a.y*.004*(.4+d));
+gl_FragColor=vec4(texture2D(T,vec2(v.x,min(v.y,.999))).rgb+w*a.x*.018,1.)*w;}`;
+function tamanho(){ const W=palco.clientWidth,H=palco.clientHeight,r=W/H,S=r>AR?[1,AR/r]:[r/AR,1],O=[(1-S[0])*.5,(1-S[1])*.6];
+  const y0=Math.max(0,(TOPO-O[1])/S[1]), k=Math.min(1,800*S[1]/H); cv.style.height=(1-y0)*H+'px';
+  cv.width=Math.round(W*k); cv.height=Math.round((1-y0)*H*k);
+  if(U){ gl.viewport(0,0,cv.width,cv.height); gl.uniform2f(U.S,S[0],S[1]*(1-y0)); gl.uniform2f(U.O,O[0],O[1]+S[1]*y0); } }
+function monta(im){ const p=gl.createProgram(); for(const [t,s] of [[gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 p;void main(){p=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0,1);}'],[gl.FRAGMENT_SHADER,FS]]){ const x=gl.createShader(t); gl.shaderSource(x,s); gl.compileShader(x); if(!gl.getShaderParameter(x,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); gl.attachShader(p,x); }
+  gl.linkProgram(p); gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(p,0,'a'); gl.vertexAttribPointer(gl.getAttribLocation(p,'a'),2,gl.FLOAT,false,0,0);
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);
+  for(const [a,b] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D,a,b);
+  U={}; for(const n of ['S','O','t']) U[n]=gl.getUniformLocation(p,n); tamanho(); }
+new ResizeObserver(tamanho).observe(palco);
+new IntersectionObserver(e=>visto=e[0].isIntersecting).observe(palco);
+if(gl){ const im=new Image(); im.onload=()=>monta(im); im.src='../img/hero.webp'; } else $('res').textContent='Este navegador não oferece o recurso gráfico (WebGL). No site, a foto ficaria parada.';
+let ult=0;
+function quadro(ms){ requestAnimationFrame(quadro); if(!U||!ligado||!visto||document.hidden||ms-ult<1000/FPS-4) return; ult=ms;
+  const a=performance.now(); gl.uniform1f(U.t,ms/1000%600); gl.drawArrays(gl.TRIANGLES,0,3); custo.push(performance.now()-a); desenhos++; }
+requestAnimationFrame(quadro);
+const mostra=()=>{ cv.style.visibility=ligado?'':'hidden'; $('liga').textContent=ligado?'Parar a água':'Ligar a água'; $('liga').setAttribute('aria-pressed',ligado); };
+const conta=s=>new Promise(r=>{ let n=0,lento=0,a0,ant; const f=t=>{ if(a0===undefined){a0=ant=t;} else { n++; if(t-ant>34) lento++; ant=t; } t-a0<s*1000?requestAnimationFrame(f):r({fps:n/((t-a0)/1000),lento}); }; requestAnimationFrame(f); });
+$('liga').onclick=()=>{ ligado=!ligado; mostra(); };
+$('medir').onclick=async()=>{ const b=[$('medir'),$('liga')]; b.forEach(x=>x.disabled=true); $('res').textContent='Medindo…';
+  ligado=false; mostra(); await conta(.5); const sem=await conta(4); ligado=true; mostra(); custo=[]; await conta(.5); desenhos=0; const com=await conta(4);
+  const f=x=>String(Math.round(x)), bom=com.fps>=sem.fps*.93;
+  $('res').textContent=`Sem a água: ${f(sem.fps)} quadros por segundo. Com a água: ${f(com.fps)}, com ${com.lento} quadros atrasados (${sem.lento} sem ela). `+(bom?'Este aparelho dá conta com folga.':'Este aparelho sentiu o efeito.');
+  window.__medida={sem,com,js:custo.reduce((a,b)=>a+b,0)/custo.length,desenhos,px:[cv.width,cv.height]}; b.forEach(x=>x.disabled=false); };
+mostra(); window.__a={cv,gl};
+}
+</script></body></html>

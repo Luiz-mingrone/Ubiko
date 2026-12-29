@@ -49,7 +49,15 @@
       if(!f) fails.push(tag+'__aberturaFechou missing');
       else { if(f.ms>(max||4000)+500) fails.push(tag+'closed late '+Math.round(f.ms));   /* folga para computador ocupado */
         if(f.motivo==='pronta'&&(f.fontes!=='loaded'||!f.foto)) fails.push(tag+'closed as ready before fonts/photo'); }
-      await wait(1000);
+      /* entrada do título: letras animadas logo depois da tela; ao terminar, o h1 volta a ser texto simples e tudo fica visível */
+      const box=doc.querySelector('.hero-txt'), menos=W.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(!menos&&(!box.classList.contains('entra')||h1.querySelectorAll('.l').length!==8||h1.getAttribute('aria-label')!=='Cananéia')) fails.push(tag+'title entrance missing');
+      const antes=[...h1.querySelectorAll('.l')].map(l=>l.getBoundingClientRect().left);   /* a caixa .l não gira; só o miolo é animado */
+      await wait(2300);
+      if(box.classList.contains('entra')||h1.innerHTML.trim()!=='Cananéia') fails.push(tag+'title entrance did not clean up');
+      const rg=doc.createRange(), pulo=Math.max(0,...antes.map((x,i)=>{ rg.setStart(h1.firstChild,i); rg.setEnd(h1.firstChild,i+1); return Math.abs(rg.getBoundingClientRect().left-x); }));
+      if(pulo>1) fails.push(tag+'title jumps '+pulo.toFixed(1)+'px when the entrance ends');
+      ['p','.btn'].forEach(q=>{ if(+cs(box.querySelector(q)).opacity<.99) fails.push(tag+q+' not visible after entrance'); });
       /* se saiu pelo limite, as fontes podem chegar depois e mexer no layout: só vale quando saiu pronta */
       if(f&&f.motivo==='pronta'&&(Math.abs(h1.getBoundingClientRect().top-h1T0)>1||it.style.top!==itT0)) fails.push(tag+'layout moved after reveal ('+itT0+' → '+it.style.top+')');
     }
