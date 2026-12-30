@@ -19,7 +19,10 @@
       if(on&&document.querySelector('.card.show')){ fails.push('shown with an open card'); break; }
       const b=bo.getBoundingClientRect(), f=faq.getBoundingClientRect();
       if(on&&hit(b,f)){ if(!G.mobile){ fails.push('boat over the questions'); break; }
-        atras=true; if(+getComputedStyle(document.getElementById('boatLayer')).zIndex>=+getComputedStyle(faq).zIndex){ fails.push('boat in front of the sign'); break; } } }
+        atras=true;
+        const by=(b.top+b.bottom)/2, bx=(b.left+b.right)/2;   /* passa por trás do meio da placa */
+        if(by>f.top+f.height*.25&&by<f.bottom-10&&Math.abs(bx-(f.left+f.right)/2)>f.width*.12){ fails.push('boat not behind the middle '+Math.round(bx)); break; }
+        if(+getComputedStyle(document.getElementById('boatLayer')).zIndex>=+getComputedStyle(faq).zIndex){ fails.push('boat in front of the sign'); break; } } }
     if(G.mobile&&!atras) fails.push('boat never passes behind the sign');
     if(!viu) fails.push('never shown'); }
   for(const l of ['pt','en','es']){ Idioma.set(l); await wait(60); const alt=sc.scrollHeight; lugar(l);

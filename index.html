@@ -747,7 +747,7 @@ setTimeout(liberarPagina,Math.max(0,4600-performance.now()));
 <script>
 /* altura do mapa do mar (unidades do viewBox) e alturas das 5 polaroides da galeria, depois do Marujá (y=3820) */
 /* FAQ_S: quanto o mapa cresce depois do Marujá para caber as perguntas frequentes (layoutFaq mede e ajusta os três) */
-let MAP_H=6000, GAL_TOP=4400, FAQ_S=0;
+let MAP_H=6000, GAL_TOP=4400, FAQ_S=0, FAQ_T=0;   /* FAQ_T: do Marujá até o topo da placa */
 /* título "Escolha um de nossos destinos": centro na altura 1020 do mapa, antes da ilha 01; ali a rota passa pela esquerda
    (computador x≈340, celular x≤265), então o título fica à direita */
 const INTRO_Y=1020;
@@ -1007,13 +1007,23 @@ const labels=cards.map(c=>{
 const routeDone=document.getElementById('routeDone');
 const ROUTE_D=route.getAttribute('d');
 const ROUTE_D_MOBILE=ROUTE_D.replace(/^M500,470 C500,[\d.]+ 180,[\d.]+ 180,1420/,'M320,720 C320,940 180,900 180,1420');
-/* trecho das perguntas: depois do Marujá a rota desce serpenteando de leve (nunca reta) por FAQ_S unidades,
-   sem passar para a esquerda de x=180, e o resto segue igual, mais abaixo */
+/* trecho das perguntas (FAQ_S unidades a mais depois do Marujá), sempre em curvas, nunca reto; o resto segue igual, mais abaixo.
+   Computador: serpenteia de leve entre x=180 e 240, ao lado da placa.
+   Celular: vai do Marujá até o meio da tela (x=500) antes de chegar à placa e passa por trás do meio dela */
 function comFaq(d,mobile){
   if(!FAQ_S) return d;
-  const [a,b]=d.split('180,3820'), n=2*Math.max(1,Math.round(FAQ_S/760)), h=FAQ_S/n, x=[180,180+(mobile?36:60)];
+  let [a,b]=d.split('180,3820'), y=3820, x=180;
   let s=a+'180,3820';
-  for(let i=0;i<n;i++){ const y=3820+i*h; s+=` C${x[i%2]},${(y+h/2).toFixed(1)} ${x[(i+1)%2]},${(y+h/2).toFixed(1)} ${x[(i+1)%2]},${(y+h).toFixed(1)}`; }
+  const ate=(nx,h)=>{ s+=` C${x},${(y+h/2).toFixed(1)} ${nx},${(y+h/2).toFixed(1)} ${nx},${(y+h).toFixed(1)}`; x=nx; y+=h; };
+  if(mobile){
+    const ida=Math.min(FAQ_S*.6,Math.max(FAQ_T,480)); ate(500,ida);
+    const n=Math.max(2,Math.round((FAQ_S-ida)/380)), h=(FAQ_S-ida)/n, amp=Math.min(36,h*.12);
+    for(let i=1;i<=n;i++) ate(i===n?500:500+(i%2?amp:-amp),h);
+    b=b.replace('C180,','C500,');
+  } else {
+    const n=2*Math.max(1,Math.round(FAQ_S/760));
+    for(let i=1;i<=n;i++) ate(i%2?240:180,FAQ_S/n);
+  }
   return s+b.replace(/([\d.]+),([\d.]+)/g,(_,px,py)=>px+','+(+py+FAQ_S));
 }
 let L=0, START_Y=470;
@@ -1265,7 +1275,7 @@ function layoutGaleria(){
   });
 }
 /* perguntas frequentes: no computador ficam à direita da rota, que ali desce perto de x=180; no celular ocupam quase a
-   tela toda e o barco passa por trás. O mapa cresce o tanto que elas ocupam,
+   tela toda e o barco passa por trás do meio da placa. O mapa cresce o tanto que elas ocupam,
    já contando a resposta mais comprida aberta (só uma abre por vez), assim abrir uma pergunta não empurra o mar nem a rota */
 const faq=document.querySelector('.faq');
 function layoutFaq(){
@@ -1280,7 +1290,7 @@ function layoutFaq(){
   const topo=G.mobile?260:sc.clientHeight*.5+70;
   const s=Math.max(0,Math.ceil((topo+alto)/k)-(G.mobile?0:200));
   if(s!==FAQ_S){
-    FAQ_S=s; MAP_H=6000+s; GAL_TOP=4400+s;
+    FAQ_S=s; FAQ_T=topo/k; MAP_H=6000+s; GAL_TOP=4400+s;
     document.querySelectorAll('.seafill,#vigRect').forEach(q=>q.setAttribute('height',MAP_H));
     document.querySelectorAll('#routeAhead,#routeAhead rect').forEach(q=>q.setAttribute('height',MAP_H+1000));
     swellAte(MAP_H); geom();
