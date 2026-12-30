@@ -8,15 +8,19 @@
   /* fica no mar, entre o Marujá e a galeria, sem encostar na rota, no card, nas polaroides nem na borda */
   const map=document.getElementById('map'), route=document.getElementById('route'), hit=(a,b,p=0)=>!(a.right+p<b.left||a.left-p>b.right||a.bottom+p<b.top||a.top-p>b.bottom);
   const lugar=l=>{ const r=faq.getBoundingClientRect(), k=G.k, mr=map.getBoundingClientRect(), vx=map.viewBox.baseVal.x, s=sc.getBoundingClientRect();
-    if(r.left<s.left+8||r.right>s.left+sc.clientWidth-8) fails.push(l+' off screen '+Math.round(r.left)+'..'+Math.round(r.right));
+    if(r.left<s.left+6||r.right>s.left+sc.clientWidth-6) fails.push(l+' off screen '+Math.round(r.left)+'..'+Math.round(r.right));
     if(r.top<mr.top+3820*k+100) fails.push(l+' too close to Marujá');
     if(Math.min(...galPolas.map(p=>p.getBoundingClientRect().top))<r.bottom+24) fails.push(l+' touches the polaroids');
+    if(G.mobile){ if(r.width<Math.min(780,sc.clientWidth*.93)) fails.push(l+' not almost full width '+Math.round(r.width)); return; }   /* celular: a rota passa por trás da placa */
     for(let i=0,T=route.getTotalLength();i<T;i+=6){ const q=route.getPointAtLength(i), x=mr.left+(q.x-vx)*k, y=mr.top+q.y*k; if(x>r.left-16&&x<r.right&&y>r.top&&y<r.bottom){ fails.push(l+' over the route'); break; } } };
   /* rolando do Marujá até a galeria: nunca aparece junto do card e o barco nunca passa por cima */
-  { const mr=map.getBoundingClientRect(), a=sc.scrollTop+mr.top+3820*G.k-sc.clientHeight*.6, b=sc.scrollTop+faq.getBoundingClientRect().bottom, bo=document.getElementById('boat'); let viu=false;
+  { const mr=map.getBoundingClientRect(), a=sc.scrollTop+mr.top+3820*G.k-sc.clientHeight*.6, b=sc.scrollTop+faq.getBoundingClientRect().bottom, bo=document.getElementById('boat'); let viu=false, atras=false;
     for(let y=a;y<b;y+=sc.clientHeight/25){ sc.scrollTop=y; up(); const on=faq.classList.contains('in'); viu=viu||on;
       if(on&&document.querySelector('.card.show')){ fails.push('shown with an open card'); break; }
-      if(on&&hit(bo.getBoundingClientRect(),faq.getBoundingClientRect())){ fails.push('boat over the questions'); break; } }
+      const b=bo.getBoundingClientRect(), f=faq.getBoundingClientRect();
+      if(on&&hit(b,f)){ if(!G.mobile){ fails.push('boat over the questions'); break; }
+        atras=true; if(+getComputedStyle(document.getElementById('boatLayer')).zIndex>=+getComputedStyle(faq).zIndex){ fails.push('boat in front of the sign'); break; } } }
+    if(G.mobile&&!atras) fails.push('boat never passes behind the sign');
     if(!viu) fails.push('never shown'); }
   for(const l of ['pt','en','es']){ Idioma.set(l); await wait(60); const alt=sc.scrollHeight; lugar(l);
     for(const [i,d] of ds.entries()){ const s=d.querySelector('summary'), p=d.querySelector('p');

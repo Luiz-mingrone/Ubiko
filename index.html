@@ -470,21 +470,36 @@
   .pola img.on{opacity:1}
   .pola .cap{display:block;padding:8px 2px 10px;min-height:2.5em;font-size:clamp(11px,1vw,14px);line-height:1.25;color:#4a3a2e}
   .pola:focus-visible{outline:3px solid var(--laranja);outline-offset:4px}
-  /* ---- perguntas frequentes: papel no mar; posição e largura vêm de layoutFaq ---- */
-  .faq{position:absolute;z-index:2;box-sizing:border-box;padding:clamp(22px,3vw,40px) clamp(16px,3vw,44px) clamp(14px,2vw,26px);background:var(--cream);color:var(--wine);border-radius:3px;
-       box-shadow:0 18px 40px rgba(8,20,40,.35);opacity:0;pointer-events:none;transition:opacity .4s}
+  /* ---- perguntas frequentes: placa de madeira fincada no mar. Cada pergunta é uma tábua pregada em dois postes.
+     Posição e largura vêm de layoutFaq; no celular ocupa quase a tela toda e o barco passa por trás ---- */
+  .faq{--veio:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='240'%3E%3Cfilter id='v' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .16' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .13 0 0 0 0 .06 0 0 0 0 .02 2.6 0 0 0 -1.05'/%3E%3C/filter%3E%3Crect width='600' height='240' filter='url(%23v)'/%3E%3C/svg%3E");
+       --prego:radial-gradient(circle at 40% 35%,#d9d2c4 0 1px,#8b857a 1.8px,#3a2a1e 3.2px,transparent 4px);
+       position:absolute;z-index:2;isolation:isolate;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;color:#FBEFD5;
+       opacity:0;pointer-events:none;transition:opacity .4s}
   .faq.in{opacity:1;pointer-events:auto}
-  .faq h3{margin:0 0 16px;font-family:Sora,sans-serif;font-size:clamp(25px,3vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1.08}
-  .faq details{border-top:1px solid rgba(34,12,16,.18)}
+  /* postes, atrás das tábuas */
+  .faq::before,.faq::after{content:"";position:absolute;z-index:-1;top:-24px;bottom:-46px;width:clamp(16px,2vw,24px);border-radius:5px 5px 2px 2px;
+       background:linear-gradient(90deg,rgba(0,0,0,.4),rgba(255,220,170,.14) 38%,rgba(0,0,0,.45)),#5a3820;
+       -webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}   /* o pé some dentro da água */
+  .faq::before{left:12%} .faq::after{right:12%}
+  /* tábuas: tom, veio e pontas um pouco diferentes em cada uma; pregos nos cantos */
+  .faq>*{--t:#7d4e2c;box-sizing:border-box;margin:0;padding:0 clamp(22px,3vw,40px);border-radius:3px 5px 4px 3px;
+       background:var(--prego) 6px 50%/10px 10px no-repeat,var(--prego) calc(100% - 6px) 50%/10px 10px no-repeat,
+         linear-gradient(rgba(255,222,170,.16),transparent 5px,transparent calc(100% - 7px),rgba(20,8,2,.4)),var(--veio) var(--vx,0) var(--vy,0),var(--t);
+       box-shadow:0 5px 10px rgba(6,14,30,.38);text-shadow:0 1px 1px rgba(25,10,2,.65)}
+  .faq>:nth-child(2n){--t:#744526;--vx:-170px;--vy:-60px;margin-left:4px;margin-right:-2px}
+  .faq>:nth-child(3n){--t:#865632;--vx:-330px;--vy:-130px;margin-left:-3px;margin-right:4px}
+  .faq>:nth-child(5n){--t:#6f4224;--vx:-90px;--vy:-190px}
+  .faq h3{padding-top:18px;padding-bottom:18px;font-family:Sora,sans-serif;font-size:clamp(25px,3vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1.08}
   .faq summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding:10px 0;box-sizing:border-box;font-size:clamp(17px,1.4vw,19px);font-weight:600;line-height:1.3;cursor:pointer;list-style:none}
   .faq summary::-webkit-details-marker{display:none}
-  .faq summary::after{content:"";flex:none;width:9px;height:9px;margin:-5px 4px 0 0;border:solid var(--ocean);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s}
+  .faq summary::after{content:"";flex:none;width:9px;height:9px;margin:-5px 4px 0 0;border:solid #F7D595;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s}
   .faq details[open] summary::after{transform:translateY(4px) rotate(-135deg)}
-  .faq summary:hover{color:var(--ocean)}
-  .faq summary:focus-visible,.faq-wa:focus-visible{outline:2px solid var(--ocean);outline-offset:3px;border-radius:4px}
+  .faq summary:hover,.faq-wa:hover{color:#FFDF9E}
+  .faq summary:focus-visible,.faq-wa:focus-visible{outline:2px solid #FFDF9E;outline-offset:2px;border-radius:4px}
   .faq details p{margin:0;padding:0 0 18px;max-width:60ch;font-size:17px;line-height:1.5}
-  .faq .faq-fim{margin:0;padding-top:10px;border-top:1px solid rgba(34,12,16,.18);font-size:17px}
-  .faq-wa{display:inline-flex;align-items:center;min-height:44px;color:var(--ocean);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+  .faq .faq-fim{padding-top:8px;padding-bottom:8px;font-size:17px}
+  .faq-wa{display:inline-flex;align-items:center;min-height:44px;color:#FFD98F;font-weight:700;text-decoration:underline;text-underline-offset:4px}
   @media (prefers-reduced-motion:reduce){ .faq,.faq summary::after{transition:none} }
   /* ---- entrada do título: quando a tela de abertura sai, as letras sobem da linha d'água; depois vêm a frase e o botão.
      .entra só existe durante a entrada (sai ao terminar ou ao rolar); sem ela, tudo aparece normalmente ---- */
@@ -665,7 +680,7 @@
         <a class="go"><span data-i18n="card.go">Quero esse passeio</span></a>
       </div>
       <!-- galeria geral: 5 polaroides boiando no trecho depois do Marujá; as fotos se revezam (js/galeria.js) -->
-      <!-- perguntas frequentes, num papel boiando entre o Marujá e a galeria: só entram respostas confirmadas.
+      <!-- perguntas frequentes, numa placa de madeira entre o Marujá e a galeria: só entram respostas confirmadas.
            Textos em inglês e espanhol: js/idioma.js (chaves faq.*). O mapa cresce sozinho para caber (layoutFaq) -->
       <section class="faq" aria-labelledby="faqT">
         <h3 id="faqT" data-i18n="faq.h3">Perguntas frequentes</h3>
@@ -1249,12 +1264,13 @@ function layoutGaleria(){
     p.style.top=Math.round(cy+g.dy*w-p.offsetHeight/2)+'px';
   });
 }
-/* perguntas frequentes: ficam à direita da rota, que ali desce perto de x=180. O mapa cresce o tanto que elas ocupam,
+/* perguntas frequentes: no computador ficam à direita da rota, que ali desce perto de x=180; no celular ocupam quase a
+   tela toda e o barco passa por trás. O mapa cresce o tanto que elas ocupam,
    já contando a resposta mais comprida aberta (só uma abre por vez), assim abrir uma pergunta não empurra o mar nem a rota */
 const faq=document.querySelector('.faq');
 function layoutFaq(){
-  const k=G.k, px=G.mapLeft+(180-G.x0)*k, left=Math.round(px+(G.mobile?Math.max(42,78*k+8):140*k+24)), dir=G.mobile?12:40;
-  faq.style.left=left+'px'; faq.style.width=Math.min(780,Math.round(G.seaW-left-dir))+'px';
+  const k=G.k, px=G.mapLeft+(180-G.x0)*k, w=G.mobile?Math.min(780,G.seaW-20):0, left=Math.round(G.mobile?(G.seaW-w)/2:px+140*k+24);
+  faq.style.left=left+'px'; faq.style.width=(w||Math.min(780,Math.round(G.seaW-left-40)))+'px';
   const copia=faq.cloneNode(true); copia.style.visibility='hidden'; copia.inert=true;
   copia.querySelectorAll('details').forEach(d=>{ d.removeAttribute('name'); d.open=true; });
   faq.after(copia);
