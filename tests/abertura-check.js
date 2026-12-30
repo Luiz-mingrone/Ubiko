@@ -52,8 +52,8 @@
       /* entrada do título: letras animadas logo depois da tela; ao terminar, o h1 volta a ser texto simples e tudo fica visível */
       const box=doc.querySelector('.hero-txt'), menos=W.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if(!menos&&(!box.classList.contains('entra')||h1.querySelectorAll('.l').length!==8||h1.getAttribute('aria-label')!=='Cananéia')) fails.push(tag+'title entrance missing');
-      /* a cor do título não muda durante a entrada: nenhuma animação das letras mexe em cor */
-      if(!menos&&[...h1.querySelectorAll('.l,.l i')].some(e=>e.getAnimations().some(a=>a.effect.getKeyframes().some(k=>'color' in k)))) fails.push(tag+'title changes colour during the entrance');
+      /* a cor do título não muda durante a entrada: letras da cor do título e nenhuma animação mexendo em cor */
+      if(!menos&&[...h1.querySelectorAll('.l,.l i')].some(e=>cs(e).color!==cs(h1).color||e.getAnimations().some(a=>a.effect.getKeyframes().some(k=>'color' in k)))) fails.push(tag+'title changes colour during the entrance');
       const antes=[...h1.querySelectorAll('.l')].map(l=>l.getBoundingClientRect().left);   /* a caixa .l não gira; só o miolo é animado */
       await wait(2300);
       if(box.classList.contains('entra')||h1.innerHTML.trim()!=='Cananéia') fails.push(tag+'title entrance did not clean up');
