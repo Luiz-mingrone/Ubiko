@@ -50,7 +50,7 @@
   }
 
   /* ---- HERO ---- */
-  .hero{position:relative;height:640px;overflow:hidden;color:var(--cream)}
+  .hero{position:relative;height:640px;overflow:hidden;color:#fff}   /* textos do Hero em branco */
   .photo{position:absolute;inset:0;
     background:
       radial-gradient(ellipse 55% 16% at 75% 60%, #0f2a2c 60%, transparent 61%),
@@ -67,8 +67,8 @@
               background:linear-gradient(rgba(21,30,63,.8) 0%,rgba(21,30,63,.6) 32%,rgba(21,30,63,.3) 62%,rgba(21,30,63,.09) 84%,rgba(21,30,63,0) 100%)}
   /* idioma: botão com o atual (PT/EN) que abre a lista; comportamento em js/idioma.js */
   .lang{position:relative;font:700 13px/1 Cabin,sans-serif}
-  .lang-btn{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px 0 16px;border:1.5px solid rgba(242,225,187,.55);border-radius:999px;
-            background:rgba(21,30,63,.25);color:#F2E1BB;font:inherit;letter-spacing:.08em;cursor:pointer;transition:background .2s}
+  .lang-btn{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px 0 16px;border:1.5px solid rgba(255,255,255,.6);border-radius:999px;
+            background:rgba(21,30,63,.25);color:#fff;font:inherit;letter-spacing:.08em;cursor:pointer;transition:background .2s}
   .lang-btn:hover,.lang-btn[aria-expanded="true"]{background:rgba(21,30,63,.55)}
   .lang-btn svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
   .lang-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
