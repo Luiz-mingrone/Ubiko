@@ -64,7 +64,9 @@
       if(f&&f.motivo==='pronta'&&(Math.abs(h1.getBoundingClientRect().top-h1T0)>1||it.style.top!==itT0)) fails.push(tag+'layout moved after reveal ('+itT0+' → '+it.style.top+')');
     }
     if(!doc.querySelector('link[rel=preload][as=image][href="img/hero.webp?v=2"]')) fails.push(tag+'hero preload missing');
-    if(!doc.querySelector('link[rel=preconnect][href="https://fonts.gstatic.com"][crossorigin]')) fails.push(tag+'gstatic preconnect missing');
+      /* fontes no próprio site: as duas da primeira tela com prioridade e nada vindo de fora */
+      if(doc.querySelectorAll('link[rel="preload"][as="font"][crossorigin]').length!==2) fails.push(tag+'font preload missing');
+      if(W.performance.getEntriesByType('resource').some(e=>/googleapis|gstatic/.test(e.name))) fails.push(tag+'external font request');
     fr.remove();
   }
   await rodada(false); await rodada(true);

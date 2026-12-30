@@ -8,11 +8,14 @@
 <link rel="icon" href="img/icones/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="img/icones/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/icones/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="image" href="img/hero.webp?v=2">   <!-- foto do Hero com prioridade: a tela de abertura sai mais cedo -->
-<link href="https://fonts.googleapis.com/css2?family=Cabin:wght@400..700&family=Sora:wght@700;800&family=IM+Fell+English&display=swap" rel="stylesheet">
+<!-- fontes no próprio site (licença livre OFL, em fonts/) -->
+<link rel="preload" as="font" type="font/woff2" href="fonts/cabin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/im-fell-english.woff2" crossorigin>
 <style>
+  @font-face{font-family:Cabin;font-weight:400 700;font-display:swap;src:url(fonts/cabin.woff2) format("woff2")}
+  @font-face{font-family:Sora;font-weight:700 800;font-display:swap;src:url(fonts/sora.woff2) format("woff2")}
+  @font-face{font-family:"IM Fell English";font-weight:400;font-display:swap;src:url(fonts/im-fell-english.woff2) format("woff2")}
   :root{
     --navy:#151E3F; --cream:#F2E1BB; --wine:#220C10; --ocean:#154566; --laranja:#F58A55;
   }
@@ -149,7 +152,7 @@
   #wake,#wakeGlow{display:none}
   .sea-intro{position:absolute;top:70px;left:40px;color:var(--cream);z-index:2;transform-origin:left bottom}
   .sea-intro .eyebrow{margin-bottom:8px}
-  .sea-intro h3{margin:0;font-family:Sora,sans-serif;font-size:36px;font-weight:700;letter-spacing:-.02em;line-height:1.05}
+  .sea-intro h2{margin:0;font-family:Sora,sans-serif;font-size:36px;font-weight:700;letter-spacing:-.02em;line-height:1.05}
 
   .card{position:absolute;width:300px;background:var(--cardBg);color:var(--cardTx);border:1px solid var(--cardBorder);
         backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px;padding:20px 22px;
@@ -163,7 +166,7 @@
   /* ---- CAIS ---- */
   .dock{position:relative;padding:80px 40px 60px;background:var(--cream);color:var(--wine)}
   .dock .eyebrow{color:var(--ocean)}
-  .dock h3{margin:0 0 14px;font-family:Sora,sans-serif;font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1}
+  .dock h2{margin:0 0 14px;font-family:Sora,sans-serif;font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1}
   .dock p{margin:0 0 26px;max-width:460px;line-height:1.55;font-weight:300}
   .dock .btn{background:var(--navy);color:var(--cream)}
   .dock .info{display:flex;gap:40px;margin-top:40px;border-top:1px solid rgba(34,12,16,.15);padding-top:18px;font-size:13px}
@@ -194,7 +197,7 @@
   nav{padding:28px 64px}
   .hero-txt{left:64px}
   .sea-intro{left:64px;top:90px}
-  .sea-intro h3{font-size:48px}
+  .sea-intro h2{font-size:48px}
   .dock{padding:120px 64px 90px}
   footer{padding:24px 64px}
   .fab{right:32px;bottom:32px;width:62px;height:62px}
@@ -220,18 +223,18 @@
   /* título dos destinos: perto da ilha 01, alinhado à direita (a rota passa pela esquerda); a altura vem de layoutCards (INTRO_Y) */
   .sea-intro{left:auto;right:var(--gut);top:0;text-align:right;max-width:min(14em,58vw);min-width:min-content;transform-origin:right bottom}
   @media (max-width:819px){ .sea-intro{max-width:68vw} }
-  .sea-intro h3{font-size:clamp(28px,4vw,48px)}
+  .sea-intro h2{font-size:clamp(28px,4vw,48px)}
   /* texto sobre a empresa: no topo do mar, centralizado acima da saída do barco */
   .sea-about{position:absolute;z-index:2;color:var(--cream);left:0;right:0;margin:0 auto;top:clamp(150px,19vw,300px);
     max-width:min(860px,86vw);text-align:center;transform-origin:center bottom}
-  .sea-about h3{margin:0 0 12px;font-family:Sora,sans-serif;font-size:clamp(26px,3.4vw,44px);font-weight:700;letter-spacing:-.01em;line-height:1.12}
+  .sea-about h2{margin:0 0 12px;font-family:Sora,sans-serif;font-size:clamp(26px,3.4vw,44px);font-weight:700;letter-spacing:-.01em;line-height:1.12}
   .sea-about p{margin:0 auto;max-width:32em;font-size:clamp(17px,1.5vw,23px);line-height:1.5;font-weight:300}
   @media (max-width:819px){ .sea-about{left:var(--gut);right:var(--gut);top:96px;max-width:none}
-    .sea-about h3{font-size:24px;margin-bottom:8px} .sea-about p{font-size:16px} }   /* celular: termina acima da saída do barco (y=720) */
+    .sea-about h2{font-size:24px;margin-bottom:8px} .sea-about p{font-size:16px} }   /* celular: termina acima da saída do barco (y=720) */
   .pins{font-size:14px}
   .sea .card{left:0;top:0;max-width:calc(100% - 32px)}
   .dock{padding:clamp(72px,10vw,120px) var(--gut) 90px}
-  .dock h3{font-size:clamp(32px,5vw,44px)}
+  .dock h2{font-size:clamp(32px,5vw,44px)}
   /* faixa de areia no topo do bloco final (passa um pouco para dentro do bloco para não deixar emenda) */
   .dock{--shore:clamp(44px,6vw,96px)}
   .dock .shore{position:absolute;left:0;top:calc(2px - var(--shore));width:100%;height:var(--shore);display:block;overflow:visible;pointer-events:none}
@@ -489,7 +492,7 @@
   .faq>:nth-child(2n){--t:#744526;--vx:-170px;--vy:-60px;margin-left:4px;margin-right:-2px}
   .faq>:nth-child(3n){--t:#865632;--vx:-330px;--vy:-130px;margin-left:-3px;margin-right:4px}
   .faq>:nth-child(5n){--t:#6f4224;--vx:-90px;--vy:-190px}
-  .faq h3{text-align:center;padding-top:18px;padding-bottom:18px;font-family:Sora,sans-serif;font-size:clamp(25px,3vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1.08}
+  .faq h2{text-align:center;padding-top:18px;padding-bottom:18px;font-family:Sora,sans-serif;font-size:clamp(25px,3vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1.08}
   .faq summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding:10px 0;box-sizing:border-box;font-size:clamp(17px,1.4vw,19px);font-weight:600;line-height:1.3;cursor:pointer;list-style:none}
   .faq summary::-webkit-details-marker{display:none}
   .faq summary,.faq-wa{-webkit-tap-highlight-color:transparent}   /* sem o retângulo azul que o celular pinta ao tocar */
@@ -622,8 +625,8 @@
         <path id="edgeFront" fill="#154566"/>
         <path id="edgeLine" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
       </svg>
-      <div class="sea-about"><h3 data-i18n="about.h">Transporte turístico em Cananéia</h3><p data-i18n="about.p">A Ubiko leva você de barco até as ilhas e praias da região. Escolha o destino, combine a data pelo WhatsApp e a gente cuida da travessia.</p></div>
-      <div class="sea-intro"><h3 data-i18n="intro.h3">Escolha um de nossos destinos</h3></div>
+      <div class="sea-about"><h2 data-i18n="about.h">Transporte turístico em Cananéia</h2><p data-i18n="about.p">A Ubiko leva você de barco até as ilhas e praias da região. Escolha o destino, combine a data pelo WhatsApp e a gente cuida da travessia.</p></div>
+      <div class="sea-intro"><h2 data-i18n="intro.h3">Escolha um de nossos destinos</h2></div>
       <svg id="map" viewBox="0 0 1000 6000">
         <rect x="-2000" width="5000" height="6000" class="seafill"/>        <g class="swell" id="swell"></g>
         <g id="dolphins" pointer-events="none"></g>
@@ -684,7 +687,7 @@
       <!-- perguntas frequentes, numa placa de madeira entre o Marujá e a galeria: só entram respostas confirmadas.
            Textos em inglês e espanhol: js/idioma.js (chaves faq.*). O mapa cresce sozinho para caber (layoutFaq) -->
       <section class="faq" aria-labelledby="faqT">
-        <h3 id="faqT" data-i18n="faq.h3">Perguntas frequentes</h3>
+        <h2 id="faqT" data-i18n="faq.h3">Perguntas frequentes</h2>
         <details name="faq"><summary><span data-i18n="faq.q1">Como faço para reservar?</span></summary><p data-i18n="faq.a1">Mande uma mensagem pelo WhatsApp com o destino, a data e o número de pessoas. A gente responde com os horários disponíveis e os valores.</p></details>
         <details name="faq"><summary><span data-i18n="faq.q2">Quanto custa o passeio?</span></summary><p data-i18n="faq.a2">Os valores são informados pelo WhatsApp. Diga qual destino você quer, a data e quantas pessoas vão.</p></details>
         <details name="faq"><summary><span data-i18n="faq.q3">Quais lugares posso visitar?</span></summary><p data-i18n="faq.a3">Hoje são três destinos: Praia do Pereirinha, Ilha do Bom Abrigo e Marujá. Cada um tem fotos e uma descrição na rota, mais acima nesta página.</p></details>
@@ -709,7 +712,7 @@
         <path class="sand" d="M0,130 L0,34 C110,20 190,44 310,34 C420,25 500,14 610,26 C720,38 800,42 900,28 C945,22 975,24 1000,22 L1000,130Z"/>
       </svg>
       <div class="eyebrow" data-i18n="dock.eyebrow">Fim da rota</div>
-      <h3 data-i18n="dock.h3">Pronto para<br>embarcar?</h3>
+      <h2 data-i18n="dock.h3">Pronto para<br>embarcar?</h2>
       <p data-i18n="dock.p">Mande uma mensagem com a data e o número de pessoas. A gente responde com horários e valores.</p>
       <a class="btn" data-i18n="btn.book">Reservar pelo WhatsApp →</a>
       <div class="info">
@@ -719,7 +722,7 @@
       </div>
     </section>
     <!-- camada só do barco, por cima do mar e da areia, alinhada ao mapa pelo JS (geom) -->
-    <svg id="boatLayer" class="boat-layer" viewBox="0 0 1000 6000" aria-hidden="true"><g id="boat"><use href="#boatShape"/></g><g id="boatHit"><circle class="boat-hit" r="64"/></g><g id="gulls" pointer-events="none"></g></svg>
+    <svg id="boatLayer" class="boat-layer" style="display:none" viewBox="0 0 1000 6000" aria-hidden="true"><g id="boat"><use href="#boatShape"/></g><g id="boatHit"><circle class="boat-hit" r="64"/></g><g id="gulls" pointer-events="none"></g></svg>
     <footer><span>© 2026 Ubiko Passeios</span><span>CNPJ · Cadastur</span></footer>
   </div>
 </div>
@@ -1031,11 +1034,41 @@ function comFaq(d,mobile){
   return s+b.replace(/([\d.]+),([\d.]+)/g,(_,px,py)=>px+','+(+py+FAQ_S));
 }
 let L=0, START_Y=470;
+/* a rota vira uma tabela de pontos, montada só quando o desenho muda. Perguntar a posição ao navegador
+   (getPointAtLength) a cada quadro da rolagem custava mais de 90% do tempo e travava celulares simples.
+   Cada linha: comprimento até ali, x, y e direção (dx, dy). O caminho só tem M, C e L absolutos */
+let ROTA=[];
+function tabelaRota(d){
+  const n=(d.match(/[MCL]|-?[\d.]+/g)||[]), t=[]; let i=0, x=0, y=0, s=0;
+  const num=()=>+n[i++];
+  const poe=(px,py,dx,dy)=>{ if(t.length) s+=Math.hypot(px-t[t.length-1][1],py-t[t.length-1][2]); const m=Math.hypot(dx,dy)||1; t.push([s,px,py,dx/m,dy/m]); };
+  while(i<n.length){
+    const c=n[i++];
+    if(c==='M'){ x=num(); y=num(); }
+    else if(c==='L'){ const X=num(), Y=num(); poe(x,y,X-x,Y-y); poe(X,Y,X-x,Y-y); x=X; y=Y; }
+    else if(c==='C'){
+      const a=num(),b=num(),e=num(),f=num(),X=num(),Y=num();
+      for(let k=0;k<=200;k++){ const u=k/200, v=1-u;
+        poe(v*v*v*x+3*v*v*u*a+3*v*u*u*e+u*u*u*X, v*v*v*y+3*v*v*u*b+3*v*u*u*f+u*u*u*Y,
+            v*v*(a-x)+2*v*u*(e-a)+u*u*(X-e), v*v*(b-y)+2*v*u*(f-b)+u*u*(Y-f)); }
+      x=X; y=Y;
+    }
+  }
+  const q=L/s; t.forEach(p=>p[0]*=q);   /* mesma medida que o navegador usa no tracejado */
+  ROTA=t;
+}
+/* ponto da rota na altura y (a rota sempre desce), com o comprimento até ele e o ângulo */
+function rotaNaAltura(y){
+  let lo=0, hi=ROTA.length-1;
+  while(hi-lo>1){ const m=(lo+hi)>>1; if(ROTA[m][2]<y) lo=m; else hi=m; }
+  const a=ROTA[lo], b=ROTA[hi], f=b[2]>a[2]?Math.min(1,Math.max(0,(y-a[2])/(b[2]-a[2]))):0, e=k=>a[k]+(b[k]-a[k])*f;
+  return {l:e(0), x:e(1), y:e(2), ang:Math.atan2(e(4),e(3))*180/Math.PI+90};
+}
 function setRoute(mobile){
   const d=comFaq(mobile?ROUTE_D_MOBILE:ROUTE_D,mobile);
   if(L && route.getAttribute('d')===d) return;
   [route,glow,wake,routeDone].forEach(p=>p.setAttribute('d',d));
-  L=route.getTotalLength(); START_Y=mobile?720:470;   /* celular: o barco sai abaixo do texto sobre a empresa (era 620) */
+  L=route.getTotalLength(); tabelaRota(d); START_Y=mobile?720:470;   /* celular: o barco sai abaixo do texto sobre a empresa (era 620) */
   [wake,glow,routeDone].forEach(p=>p.style.strokeDasharray=L);
 }
 setRoute(matchMedia('(max-width:819px)').matches);
@@ -1112,7 +1145,7 @@ function geom(){
   /* área de toque do barco: cobre o logo inteiro em qualquer rotação (meia diagonal ~62 unidades do logo)
      e tem pelo menos 56px de diâmetro na tela. Fica fora do #boat para não mudar o tamanho medido do barco */
   boatHit.firstChild.setAttribute('r',Math.max(64,28/(G.k*.81)).toFixed(1));
-  Object.assign(boatLayer.style,{left:(mr.left-scr.left)+'px',top:(mr.top-scr.top+sc.scrollTop)+'px',width:mr.width+'px',height:mr.height+'px'});
+  Object.assign(boatLayer.style,{display:'block',left:(mr.left-scr.left)+'px',top:(mr.top-scr.top+sc.scrollTop)+'px',width:mr.width+'px',height:mr.height+'px'});
 }
 /* mergulho do Hero. p: quanto o mar já cobriu (0 no topo, 1 coberto). Só muda transform e opacity,
    que o navegador anima sem redesenhar a foto; o desfoque vem da cópia .photo-blur, desfocada uma vez só */
@@ -1156,11 +1189,7 @@ function up(){
   const extra=short>0 ? short*Math.min(1,Math.max(0,1-remaining/(vh*.5))) : 0;
   const targetY=Math.min(endY,(covered+anchorEff+extra)/k);
   /* a rota sempre desce, então acha o ponto da rota nessa altura */
-  let lo=0,hi=L;
-  for(let i=0;i<24;i++){const m=(lo+hi)/2; if(route.getPointAtLength(m).y<targetY) lo=m; else hi=m;}
-  const l=lo, raw=covered>0?l/L:0, pt=route.getPointAtLength(l),
-        a=route.getPointAtLength(Math.max(0,l-3)), b=route.getPointAtLength(Math.min(L,l+3));
-  const ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI+90;
+  const pt=rotaNaAltura(targetY), l=pt.l, ang=pt.ang, raw=covered>0?l/L:0;
   /* vinheta acompanha o barco; o raio cobre até os cantos da tela */
   vig.setAttribute('cx',pt.x); vig.setAttribute('cy',pt.y);
   vig.setAttribute('r',Math.hypot(sc.clientWidth,vh)*.4185/k);   /* 10% menor que antes (.465) */
