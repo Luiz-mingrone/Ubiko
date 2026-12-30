@@ -799,6 +799,9 @@ function setFabMode(inHero,mode){
   };
   /* voltou no meio da animação: ela volta do ponto em que está, sem pular */
   if(flight && flight.mode===mode && flight.anims[0].playState==='running'){
+    /* ainda não andou nada: já está no lugar de origem. reverse() aqui saltaria para o outro extremo (o botão piscava pequeno) */
+    const a0=flight.anims[0], t=a0.currentTime||0;
+    if(a0.playbackRate>0 ? t<=0 : t>=a0.effect.getTiming().duration){ flight.anims.forEach(a=>a.cancel()); settle(); return; }
     flight.anims.forEach(a=>a.reverse());
     if(!inHero && fabFocus) fab.focus({preventScroll:true});
     return;

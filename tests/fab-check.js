@@ -13,7 +13,9 @@
      é procurado de verdade: a distância onda–botão só diminui ao rolar, uma busca binária basta */
   const inHeroAt=y=>{ sc.scrollTop=y; up(); return fabInHero; };
   let lo=0, hi=sea.offsetTop; for(let i=0;i<30;i++){ const m=(lo+hi)/2; if(inHeroAt(m)) lo=m; else hi=m; }
-  go(0); const T=lo, past=T+40, before=Math.max(0,T-40);
+  go(0); const T=lo, M=Math.min(90,sc.clientHeight*.2), past=T+M, before=Math.max(0,T-M);   /* a onda se mexe sozinha e muda o ponto da troca em até ~45px */
+  /* espera a troca terminar (máquina lenta demora mais que os 500ms); se em 3s não terminou, segue e o teste acusa */
+  const assenta=async()=>{ await wait(700); const t=performance.now(); while(performance.now()-t<3000 && (flight||running())) await wait(50); }
   const running=()=>fab.getAnimations({subtree:true}).concat(hb.getAnimations()).filter(a=>a.playState==='running' && !(a instanceof CSSTransition)).length;   /* o esmaecer de .off é CSS e não conta */
   const width=()=>fab.getBoundingClientRect().width;
   const restW=tag=>{ const w=width(); if(w<55||w>63) fails.push(tag+': fab width '+Math.round(w)); };
@@ -30,23 +32,33 @@
     restW(tag);
   };
 
-  await wait(700); onlyGreen('top');
-  /* passar da onda devagar: anima */
-  go(past); await wait(50);
+  await assenta(); onlyGreen('top');
+  /* passar da onda devagar: anima (parte de perto dela; de longe a troca é direta) */
+  go(before); go(past); await wait(50);
   if(!reduced && !running()) fails.push('no animation on switch');
   if(!reduced && txt.style.fontSize!==getComputedStyle(hb).fontSize) fails.push('label font not copied ('+txt.style.fontSize+')');
-  await wait(700); onlyFab('route');
+  await assenta(); onlyFab('route');
   go(route()); await wait(300); onlyFab('card 1');
-  go(before); await wait(700); onlyGreen('back to top');
+  go(before); await assenta(); onlyGreen('back to top');
   /* ida e volta rápidas: a última direção vence, terminando na Rota e no Hero */
-  go(past); await wait(150); go(before); await wait(150); go(past); await wait(800); onlyFab('rapid toggle to route');
-  go(before); await wait(150); go(past); await wait(150); go(before); await wait(800); onlyGreen('rapid toggle to hero');
+  go(past); await wait(150); go(before); await wait(150); go(past); await assenta(); onlyFab('rapid toggle to route');
+  go(before); await wait(150); go(past); await wait(150); go(before); await assenta(); onlyGreen('rapid toggle to hero');
   /* voltar no meio da animação: continua do tamanho em que estava (não pula para o fim) */
   if(!reduced){
     go(past); await wait(100);
     const w1=width(); go(before); const w2=width();
     if(Math.abs(w2-w1)>5) fails.push('reverse jumps ('+Math.round(w1)+' to '+Math.round(w2)+'px)');
-    await wait(800); onlyGreen('after reverse');
+    await assenta(); onlyGreen('after reverse');
+  }
+  /* inverter no mesmo instante em que a troca começa (animação ainda em zero): nada pode pular para o outro formato */
+  if(!reduced){
+    go(before); await assenta(); go(past); go(before);
+    if(vis(fab)&&width()<80) fails.push('instant reverse to hero flashes the small button');
+    await assenta(); onlyGreen('instant reverse to hero');
+    go(past); await assenta(); go(before); go(past);
+    if(width()>80) fails.push('instant reverse to route flashes the pill');
+    await assenta(); onlyFab('instant reverse to route');
+    go(before); await assenta();
   }
   /* volta ao Hero continuando a rolar para cima durante o voo: o botão verde sobe junto (ele desce com o texto),
      e o voo tem de pousar onde ele está agora, não onde estava no começo */
@@ -58,7 +70,7 @@
     else { a.pause(); a.currentTime=499.9; const fr=fab.getBoundingClientRect(), br=hb.getBoundingClientRect();
       if(Math.abs(fr.bottom-br.bottom)>3||Math.abs(fr.right-br.right)>3) fails.push('flight lands off the button ('+Math.round(fr.bottom-br.bottom)+'px)');
       a.play(); }
-    await wait(800); onlyGreen('scroll up during flight');
+    await assenta(); onlyGreen('scroll up during flight');
   }
   /* o cálculo dos cards usa o lugar de descanso do botão fixo, não o lugar dele no meio da animação */
   if(typeof fabRest!=='function') fails.push('no fabRest()');
@@ -75,10 +87,10 @@
   if(vis(fab)) fails.push('fab visible in the final section');
   go(0); await wait(30);
   if(running()) fails.push('big jump to top animates');
-  await wait(700); onlyGreen('final then top');
+  await assenta(); onlyGreen('final then top');
   go(route()); await wait(30);
   if(running()) fails.push('big jump to route animates');
-  await wait(700); onlyFab('top then route');
+  await assenta(); onlyFab('top then route');
   go(0); await wait(700);
   /* movimento reduzido: um some e o outro aparece com um esmaecer rápido */
   setFabMode(false,'fade'); await wait(40);
