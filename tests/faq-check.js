@@ -4,6 +4,10 @@
   const faq=document.querySelector('.faq'), done=()=>{ Idioma.set(lang); sc.scrollTop=y0; window.__faq={pass:fails.length===0,fails}; };
   if(!faq){ fails.push('faq missing'); return done(); }
   const ds=[...faq.querySelectorAll('details')];
+  /* tocar numa pergunta não pinta nem seleciona nada; com o teclado o contorno continua aparecendo */
+  for(const e of [...ds.map(d=>d.querySelector('summary')),faq.querySelector('.faq-wa')]){ const c=getComputedStyle(e);
+    if(c.webkitTapHighlightColor!=='rgba(0, 0, 0, 0)') fails.push('tap highlight '+c.webkitTapHighlightColor);
+    if(e.matches('summary')&&c.userSelect!=='none') fails.push('question text selectable'); }
   if(ds.length<6) fails.push('questions '+ds.length);
   /* fica no mar, entre o Marujá e a galeria, sem encostar na rota, no card, nas polaroides nem na borda */
   const map=document.getElementById('map'), route=document.getElementById('route'), hit=(a,b,p=0)=>!(a.right+p<b.left||a.left-p>b.right||a.bottom+p<b.top||a.top-p>b.bottom);

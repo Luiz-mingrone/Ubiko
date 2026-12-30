@@ -492,6 +492,8 @@
   .faq h3{padding-top:18px;padding-bottom:18px;font-family:Sora,sans-serif;font-size:clamp(25px,3vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1.08}
   .faq summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding:10px 0;box-sizing:border-box;font-size:clamp(17px,1.4vw,19px);font-weight:600;line-height:1.3;cursor:pointer;list-style:none}
   .faq summary::-webkit-details-marker{display:none}
+  .faq summary,.faq-wa{-webkit-tap-highlight-color:transparent}   /* sem o retângulo azul que o celular pinta ao tocar */
+  .faq summary{-webkit-user-select:none;user-select:none}         /* toque duplo ou longo não seleciona a pergunta */
   .faq summary::after{content:"";flex:none;width:9px;height:9px;margin:-5px 4px 0 0;border:solid #F7D595;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s}
   .faq details[open] summary::after{transform:translateY(4px) rotate(-135deg)}
   .faq summary:hover,.faq-wa:hover{color:#FFDF9E}
