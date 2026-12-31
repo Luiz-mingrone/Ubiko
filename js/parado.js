@@ -48,16 +48,19 @@
       }; }}
   };
 
-  /* ---- respingo do botão: ele sobe, cai na água e espalha gotas; parte sai por trás e parte cai pela frente ---- */
-  const RESPINGO=1900, NA_FRENTE=11;
+  /* ---- respingo do botão: ele sobe, cai depressa e bate na água; as gotas saltam na batida, parte por trás e parte pela frente.
+     Depois ele afunda um pouco e boia até parar ---- */
+  const RESPINGO=2100, TOPO=.4, BATE=.6, ALTURA=13, NA_FRENTE=11;   /* TOPO e BATE em segundos */
+  function alturaBotao(t){
+    if(t<TOPO) return -ALTURA*sin(t/TOPO*PI/2);
+    if(t<BATE){ const u=(t-TOPO)/(BATE-TOPO); return -ALTURA*(1-u*u); }
+    const u=t-BATE; return 8*sin(u*12)*exp(-u*4)*(1-vai(u,1,1.4));
+  }
   function respingo(btn,tras,frente){
-    const w=btn.offsetWidth, h=btn.offsetHeight;
-    const lados=[...Array(22)].map((_,i)=>{ const l=i%2?1:-1; return gota(tras,{x:w/2+l*w*(.12+random()*.36),y:h*.2,vx:l*(20+random()*85),vy:-(95+random()*105),g:460,s:.75+random()*.8,a:.38+random()*.11,vida:.85}); });
-    const meio=[...Array(NA_FRENTE)].map((_,i)=>gota(frente,{x:w*(.07+.86*(i+random()*.8)/NA_FRENTE),y:2,vx:(random()-.5)*46,vy:-(70+random()*75),g:430,s:.95+random()*.75,a:.38+random()*.14,vida:.9}));
-    return t=>{
-      const k=min(1,t*1000/RESPINGO), y=k<.2?-9*sin(k/.2*PI/2):-9*cos((k-.2)/.8*PI*5)*exp(-(k-.2)*7)*(k<.24?1-(k-.2)/.04*.3:.7)*(1-vai(k,.8,1));
-      btn.style.transform=`translateY(${y.toFixed(2)}px)`; lados.forEach(q=>cai(q,t)); meio.forEach(q=>cai(q,t));
-    };
+    const w=btn.offsetWidth, h=btn.offsetHeight, a=()=>BATE+random()*.05;
+    const lados=[...Array(22)].map((_,i)=>{ const l=i%2?1:-1; return gota(tras,{x:w/2+l*w*(.12+random()*.36),y:h*.1,vx:l*(20+random()*85),vy:-(105+random()*110),g:460,s:.75+random()*.8,a:a(),vida:.85}); });
+    const meio=[...Array(NA_FRENTE)].map((_,i)=>gota(frente,{x:w*(.07+.86*(i+random()*.8)/NA_FRENTE),y:2,vx:(random()-.5)*46,vy:-(80+random()*75),g:430,s:.95+random()*.75,a:a(),vida:.9}));
+    return t=>{ btn.style.transform=`translateY(${alturaBotao(t).toFixed(2)}px)`; lados.forEach(q=>cai(q,t)); meio.forEach(q=>cai(q,t)); };
   }
 
   /* sc = quem rola; separa(h1) troca o texto por letras soltas e devolve a função que desfaz;
