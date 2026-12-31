@@ -27,7 +27,10 @@
   delete window.__faq; const s8=document.createElement('script'); s8.src='tests/faq-check.js?'+Date.now(); document.body.appendChild(s8);
   for(let i=0;i<100&&!window.__faq;i++) await new Promise(r=>setTimeout(r,200));
   const Q=window.__faq||{pass:false,fails:['faq-check did not finish']};
+  delete window.__paradoTeste; const s9=document.createElement('script'); s9.src='tests/parado-check.js?'+Date.now(); document.body.appendChild(s9);
+  for(let i=0;i<250&&!window.__paradoTeste;i++) await new Promise(r=>setTimeout(r,200));
+  const P=window.__paradoTeste||{pass:false,fails:['parado-check did not finish']};
   const R=window.__rota, C=window.__carta||{pass:false,fails:['carta-check did not finish']}, I=window.__idioma||{pass:false,fails:['idioma-check did not finish']};
   if(lang0) Idioma.set(lang0);
-  window.__rotaSummary=JSON.stringify({vp:innerWidth+'x'+innerHeight,pass:AB.pass&&R.pass&&C.pass&&I.pass&&B.pass&&F.pass&&M.pass&&GL.pass&&Q.pass,fails:R.fails,carta:C.fails,idioma:I.fails,barco:B.fails,fab:F.fails,mergulho:M.fails,galeria:GL.fails,abertura:AB.fails,faq:Q.fails,shape:R.shape,cardH:R.stops.map(s=>s.cardH),end:R.end});
+  window.__rotaSummary=JSON.stringify({vp:innerWidth+'x'+innerHeight,pass:AB.pass&&R.pass&&C.pass&&I.pass&&B.pass&&F.pass&&M.pass&&GL.pass&&Q.pass&&P.pass,fails:R.fails,carta:C.fails,idioma:I.fails,barco:B.fails,fab:F.fails,mergulho:M.fails,galeria:GL.fails,abertura:AB.fails,faq:Q.fails,parado:P.fails,shape:R.shape,cardH:R.stops.map(s=>s.cardH),end:R.end});
 })();

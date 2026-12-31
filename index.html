@@ -510,6 +510,14 @@
   /* ---- entrada do título: quando a tela de abertura sai, as letras sobem da linha d'água; depois vêm a frase e o botão.
      .entra só existe durante a entrada (sai ao terminar ou ao rolar); sem ela, tudo aparece normalmente ---- */
   .hero h1{position:relative}
+  /* topo parado (js/parado.js): desenhos por cima do título e gotas atrás e na frente do botão */
+  /* letras soltas: a sombra fica numa cópia parada por trás; em cada letra, ela escurecia a borda da vizinha */
+  .hero h1.solto{isolation:isolate}
+  .hero h1.solto .l{text-shadow:none}
+  .hero h1.solto::before{content:attr(aria-label);position:absolute;inset:0;padding-left:inherit;z-index:-1;color:transparent}
+  .parado-arte{position:absolute;overflow:visible;pointer-events:none}
+  .hero .btn{position:relative;z-index:1}
+  .parado-arte.tras{z-index:0} .parado-arte.frente{z-index:2}
   .hero h1 .l,.hero h1 .l i{display:inline-block;font-style:normal}
   .entra h1 .l{animation:tituloAgua .4s ease-out both;animation-delay:calc(var(--n)*70ms + 1.05s)}
   .entra h1 .l i{animation:tituloSobe .95s cubic-bezier(.2,.9,.25,1.08) both;animation-delay:calc(var(--n)*70ms + .1s)}
@@ -750,6 +758,7 @@ setTimeout(liberarPagina,Math.max(0,4600-performance.now()));
 <script src="js/gaivotas.js"></script>
 <script src="js/caranguejos.js"></script>
 <script src="js/galeria.js"></script>
+<script src="js/parado.js"></script>
 <script>
 /* altura do mapa do mar (unidades do viewBox) e alturas das 5 polaroides da galeria, depois do Marujá (y=3820) */
 /* FAQ_S: quanto o mapa cresce depois do Marujá para caber as perguntas frequentes (layoutFaq mede e ajusta os três) */
@@ -1417,10 +1426,8 @@ document.addEventListener('langchange',relayout);   /* textos em outro idioma mu
 document.fonts&&document.fonts.ready.then(relayout);
 /* tela de abertura: sai quando fontes (+ relayout) e foto do Hero estão prontas, mais dois quadros; no máximo aos 4 s */
 const ABERTURA_MAX=4000;
-/* entrada do título, uma vez por visita à página; quem pede menos movimento vê tudo parado */
-function entradaTitulo(){
-  const box=document.querySelector('.hero-txt'), h1=box.querySelector('h1');
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches||sc.scrollTop>2) return;
+/* troca o título por letras soltas, para animar uma a uma; devolve a função que volta ao texto simples */
+function separaTitulo(h1){
   /* posição de cada letra no texto normal: separadas, elas perdem o ajuste fino (kerning) e o título pularia no fim */
   const rg=document.createRange(), nome=h1.textContent;
   const certo=[...nome].map((c,i)=>{ rg.setStart(h1.firstChild,i); rg.setEnd(h1.firstChild,i+1); return rg.getBoundingClientRect().left; });
@@ -1428,7 +1435,14 @@ function entradaTitulo(){
   h1.innerHTML=[...nome].map((c,i)=>`<span class="l" aria-hidden="true" style="--n:${i}"><i>${c}</i></span>`).join('');
   const ls=[...h1.children], dif=ls.map((l,i)=>certo[i]-l.getBoundingClientRect().left), px=parseFloat(getComputedStyle(h1).fontSize);
   ls.forEach((l,i)=>{ if(i) l.style.marginLeft=(dif[i]-dif[i-1])/px+'em'; });
-  const fim=()=>{ box.classList.remove('entra'); h1.textContent=nome; h1.removeAttribute('aria-label'); sc.removeEventListener('scroll',fim); clearTimeout(t); };
+  return ()=>{ h1.textContent=nome; h1.removeAttribute('aria-label'); };
+}
+/* entrada do título, uma vez por visita à página; quem pede menos movimento vê tudo parado */
+function entradaTitulo(){
+  const box=document.querySelector('.hero-txt');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||sc.scrollTop>2) return;
+  const junta=separaTitulo(box.querySelector('h1'));
+  const fim=()=>{ box.classList.remove('entra'); junta(); sc.removeEventListener('scroll',fim); clearTimeout(t); };
   const t=setTimeout(fim,2100); sc.addEventListener('scroll',fim,{passive:true});
   box.classList.add('entra');
 }
@@ -1439,6 +1453,9 @@ function fecharAbertura(motivo){
   try{ entradaTitulo(); }catch(e){ console.error(e); }   /* a entrada nunca pode impedir a tela de sair */
   const tira=()=>el.remove(); el.addEventListener('transitionend',tira,{once:true}); setTimeout(tira,600);
 }
+/* topo parado: título e botão ganham uma animação curta de vez em quando (js/parado.js) */
+const heroParado=HeroParado.start({h1:document.querySelector('.hero h1'),btn:heroBtn,sc,separa:separaTitulo,
+  livre:()=>sc.scrollTop<=2&&!flight&&!document.getElementById('abertura')&&!document.querySelector('.hero-txt.entra')&&document.querySelector('.lang-btn').getAttribute('aria-expanded')!=='true'});
 let fotoOk=false;
 /* decode: espera a foto estar pronta para desenhar, não só baixada (em celular lento ela aparecia depois da tela sumir) */
 const fotoPronta=new Promise(res=>{ const im=new Image(); im.onload=()=>{fotoOk=true; im.decode().then(res,res);}; im.onerror=res; im.src='img/hero.webp?v=2'; });
