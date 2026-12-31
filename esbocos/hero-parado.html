@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero parado: teste de efeitos</title>
+<meta name="claude:search" content="Tela de teste com oito pequenas animações para o topo do site de passeios de barco Ubiko, pensadas para quando o visitante fica parado. Cada botão toca um efeito sobre a foto do rio: onda no título, boto saltando, brilho no botão, gaivotas, gota, barquinho, convite para rolar e água viva. Um modo de sequência toca quatro deles sozinho.">
+<style>
+  /* Esboço: só para escolher efeitos de tela parada. Não faz parte do site. */
+  @font-face{font-family:Cabin;src:url(../fonts/cabin.woff2) format("woff2");font-weight:400 700}
+  @font-face{font-family:"IM Fell English";src:url(../fonts/im-fell-english.woff2) format("woff2")}
+  *{box-sizing:border-box;min-width:0}
+  html,body{height:100%}
+  body{margin:0;color-scheme:dark;background:#154566;color:#fff;font:16px/1.4 Cabin,system-ui,sans-serif;overflow:hidden;
+       display:grid;grid-template-rows:minmax(0,1fr) auto;height:100dvh}
+
+  /* ---- palco: cópia do topo do site ---- */
+  .palco{position:relative;overflow:hidden;background:url(../img/hero.webp) center 60%/cover;-webkit-tap-highlight-color:transparent}
+  #agua{position:absolute;left:0;bottom:0;width:100%;pointer-events:none;visibility:hidden}
+  .sombra{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(rgba(21,30,63,.8) 0,rgba(21,30,63,.6) 60px,rgba(21,30,63,.3) 116px,rgba(21,30,63,.09) 157px,rgba(21,30,63,0) 187px),
+      radial-gradient(ellipse 75% 50% at 50% 50%,rgba(21,30,63,.5) 0,rgba(21,30,63,.18) 65%,rgba(21,30,63,0) 100%),linear-gradient(transparent 70%,#154566)}
+  #cena{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .logo{position:absolute;top:22px;left:clamp(30px,6.6vw,86px);height:clamp(58px,7vw,84px);width:auto}
+  .txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 20px}
+  h1{margin:0 0 .16em;font:400 clamp(44px,14vw,min(200px,26vh))/.92 "IM Fell English",Georgia,serif;letter-spacing:.06em;padding-left:.06em;
+     text-shadow:0 2px 28px rgba(10,16,34,.5);white-space:nowrap}
+  h1 span{display:inline-block}
+  .txt p{margin:0 0 clamp(18px,3.2vh,36px);font-size:clamp(17px,1.9vw,24px);font-weight:400;text-shadow:0 1px 14px rgba(10,16,34,.6)}
+  .reserva{position:relative;overflow:hidden;padding:14px 22px;border-radius:999px;background:#25D366;color:#151E3F;font-weight:700;font-size:15px}
+  .reserva i{position:absolute;top:-20%;bottom:-20%;left:0;width:38%;transform:translateX(-160%) skewX(-20deg);
+             background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent)}
+  .dica{position:absolute;left:0;right:0;bottom:26px;z-index:1;text-align:center;font-size:12px;line-height:1.4;letter-spacing:.12em;text-transform:uppercase}
+  .dica span{display:inline-block;opacity:.75}
+  .onda{position:absolute;left:0;bottom:-30px;width:100%;height:clamp(78px,calc(9vh + 30px),120px);overflow:visible}
+
+  /* ---- controles ---- */
+  .painel{padding:6px 16px max(12px,env(safe-area-inset-bottom));display:grid;gap:10px;justify-items:center;position:relative;z-index:2;background:#154566}
+  .lista{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:1100px}
+  button{min-height:44px;padding:0 8px;border:1.5px solid rgba(255,255,255,.4);border-radius:12px;background:none;color:#fff;font:600 15px/1.15 Cabin,sans-serif;cursor:pointer}
+  button:hover{border-color:#fff}
+  button.toca,button[aria-pressed=true]{background:#fff;border-color:#fff;color:#151E3F}
+  button:focus-visible{outline:3px solid #F58A55;outline-offset:2px}
+  #nota{margin:0;min-height:2.8em;max-width:64ch;text-align:center;font-size:15px;text-wrap:balance}
+  [hidden]{display:none!important}
+  #abre{position:absolute;right:14px;top:26px;z-index:3;background:rgba(21,30,63,.55);border-radius:999px;padding:0 16px}
+  @media (min-width:820px){ .lista{grid-template-columns:repeat(9,minmax(0,1fr))} #nota{min-height:1.4em} #abre{right:64px;top:42px} }
+  @media (max-height:520px){ .lista{grid-template-columns:repeat(9,minmax(0,1fr))} button{font-size:13px;padding:0 3px} #nota{display:none} }
+</style>
+</head>
+<body>
+<main class="palco" id="palco">
+  <canvas id="agua" aria-hidden="true"></canvas>
+  <div class="sombra"></div>
+  <svg id="cena" aria-hidden="true"><defs>
+    <clipPath id="acima"><rect id="cAcima" width="100%"/></clipPath><clipPath id="abaixo"><rect id="cAbaixo" width="100%"/></clipPath>
+    <linearGradient id="pele" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d6b78"/><stop offset=".5" stop-color="#8c99a4"/><stop offset="1" stop-color="#dfd3d2"/></linearGradient>
+    <g id="boto">
+      <path fill="#56636F" d="M31,71 C25,67 19,62 14,57 C16,66 21,72 27,76 C23,81 21,87 21,93 C27,88 32,82 35,76Z M74,28 C74,19 69,12 61,8 C74,9 85,16 91,26Z"/>
+      <path fill="url(#pele)" d="M31,71 C42,45 63,28 84,26 C100,25 112,30 118,38 C121,43 124,46 128,48 L139,52 C139,54 137,56 135,56 C127,59 118,60 108,57 C96,53 80,51 64,55 C52,59 42,67 35,76 Z"/>
+      <path fill="#56636F" d="M101,55 C99,63 93,68 85,71 C89,65 91,60 91,53Z"/>
+      <path d="M52,46 C64,34 78,30 94,31" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".45"/>
+      <path d="M138,53.500 C131,53.500 125,53 119,51" fill="none" stroke="#3b4650" stroke-width="1"/><circle cx="113" cy="43" r="1.8" fill="#1c242b"/>
+    </g>
+    <g id="barco">
+      <path d="M6,-20 H34 L38,-9 H2Z" fill="#fff" opacity=".9"/><path d="M9,-17 h7 v7 h-9Z M19,-17 h6 v7 h-6Z M28,-17 h4 l3,7 h-7Z" fill="#154566"/><path d="M3,-22 H36 v2.500 H3Z" fill="#F58A55"/>
+      <path d="M-26,-9 H52 C48,0 42,5 34,6 H-20 C-24,2 -26,-3 -26,-9Z" fill="#fff"/><path d="M-26,-6 H50.500 L48.800,-2.800 H-25.400Z" fill="#F58A55"/>
+    </g></defs><g id="ator"></g></svg>
+  <img class="logo" src="../img/logo-ubiko.webp" alt="Ubiko Passeios">
+  <div class="txt">
+    <h1 id="titulo" aria-label="Cananéia"></h1>
+    <p>Conheça a história, a natureza e a beleza</p>
+    <span class="reserva" id="reserva">Reservar pelo WhatsApp →<i id="luz"></i></span>
+  </div>
+  <svg class="onda" id="onda" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path fill="#154566"/><path fill="none" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke" opacity=".75"/></svg>
+  <div class="dica" id="dica"><span>role para navegar<br>↓</span></div>
+  <button type="button" id="abre" aria-expanded="true" aria-controls="painel">Tela cheia</button>
+</main>
+
+<section class="painel" id="painel" aria-label="Efeitos">
+  <p id="nota" aria-live="polite"></p>
+  <div class="lista" id="lista"></div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id), palco=$('palco'), ator=$('ator'), NS='http://www.w3.org/2000/svg';
+const PARADO=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ESPERA=6;   /* segundos parado até o efeito seguinte */
+/* id, nome no botão, explicação */
+const FX=[
+  ['titulo','Título','Onda no título: as letras sobem e descem, uma após a outra, como se flutuassem.'],
+  ['boto','Boto','Um boto salta no rio e mergulha, deixando ondinhas na saída e na entrada.'],
+  ['botao','Botão','Um reflexo de luz atravessa o botão de reserva, uma vez.'],
+  ['aves','Gaivotas','Um pequeno bando cruza o céu atrás do título.'],
+  ['gota','Gota','Círculos se abrem devagar na água.'],
+  ['barco','Barquinho','Um barco cruza o rio, deixando um rastro.'],
+  ['convite','Convite','A onda do rodapé sobe e a seta pula, mostrando que há mais embaixo.'],
+  ['agua','Água viva','O reflexo da ilha treme por alguns segundos e volta a ficar parado.'],
+];
+const ORDEM=['titulo','boto','botao','aves'];   /* a sequência sugerida */
+
+/* ---- medidas do palco: água da foto ("center 60%/cover") e espaço livre embaixo do botão ---- */
+const AR=1242/800;
+function mede(){
+  const W=palco.clientWidth,H=palco.clientHeight,r=W/H,S=r>AR?[1,AR/r]:[r/AR,1],O=[(1-S[0])*.5,(1-S[1])*.6], pr=palco.getBoundingClientRect(), b=$('reserva').getBoundingClientRect();
+  const margem=(.578-O[1])/S[1]*H, baixo=b.bottom-pr.top, dica=$('dica').getBoundingClientRect().top-pr.top;
+  return {W,H,S,O,margem,baixo,dica,rio:Math.min(dica-14,Math.max(margem+26,baixo+34)),m:Math.max(.62,Math.min(1.15,W/900))};
+}
+const el=(t,a,p=ator)=>{ const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); p.appendChild(e); return e; };
+
+/* ---- motor: um efeito por vez; quem chama pode interromper ---- */
+let vez=0, tocando=null, anims=[], passo=null;
+const anima=(e,q,o)=>{ const a=e.animate(q,{fill:'none',...o}); anims.push(a); return a; };
+/* desenha quadro a quadro por `ms`; f recebe 0..1 e o tempo em segundos */
+const roda=(ms,f)=>new Promise(ok=>{ const t0=performance.now(); passo=t=>{ const k=Math.min(1,Math.max(0,(t-t0)/ms)); f(k,Math.max(0,t-t0)/1000); if(k===1){ passo=null; ok(); } }; });
+const fim=()=>Promise.all(anims.map(a=>a.finished));
+/* círculo na água, achatado pela distância */
+const anel=(x,y,r,delay,dur=1500)=>{ const e=el('ellipse',{cx:x,cy:y,rx:r,ry:r*.26,fill:'none',stroke:'#fff','stroke-width':1.8,'vector-effect':'non-scaling-stroke'});
+  e.style.cssText='transform-box:fill-box;transform-origin:center;opacity:0'; anima(e,[{transform:'scale(.12)',opacity:.85},{transform:'scale(1)',opacity:0}],{duration:dur,delay,easing:'cubic-bezier(.2,.6,.4,1)'}); };
+
+const TOCA={
+  titulo(){ [...$('titulo').children].forEach((l,i)=>anima(l,[{transform:'none'},{transform:'translateY(-.13em) rotate(-1.5deg)',offset:.35},{transform:'translateY(.045em) rotate(1deg)',offset:.7},{transform:'none'}],{duration:1500,delay:i*110,easing:'ease-in-out'})); return fim(); },
+  async boto(){
+    const m=mede(), largo=m.W>700, s=Math.max(.78,m.m*.95), dir=Math.random()<.5?1:-1, cx=m.W*(.5+(largo?.24*(Math.random()<.5?1:-1):0)), alc=Math.min(m.W*.3,150*s+40), alt=Math.min(105*s,largo?95:62);
+    const y=largo?m.rio+8:Math.min(m.dica-8,m.baixo+alt+44*s);   /* celular: salta inteiro abaixo do botão */
+    $('cAcima').setAttribute('height',y); $('cAbaixo').setAttribute('y',y); $('cAbaixo').setAttribute('height',m.H-y);
+    const refl=el('g',{'clip-path':'url(#abaixo)',opacity:.28}), cima=el('g',{'clip-path':'url(#acima)'}), a=el('use',{href:'#boto'},cima), b=el('use',{href:'#boto'},refl);
+    anel(cx-dir*alc,y,62*s,60); anel(cx-dir*alc,y,40*s,260);
+    const gotas=(x,atraso)=>{ for(let i=0;i<9;i++){ const g=el('circle',{cx:x,cy:y,r:1.4+Math.random()*1.8,fill:'#fff'}); g.style.opacity=0; const dx=(Math.random()-.5)*62*s, h=(18+Math.random()*34)*s;
+      anima(g,[{transform:'translate(0,0)',opacity:.95,easing:'ease-out'},{transform:`translate(${dx*.6}px,${-h}px)`,opacity:.9,offset:.45,easing:'ease-in'},{transform:`translate(${dx}px,2px)`,opacity:.2}],{duration:620+Math.random()*260,delay:atraso}); } };
+    gotas(cx-dir*alc,120); gotas(cx+dir*alc,1330); anel(cx+dir*alc,y,74*s,1330,1700); anel(cx+dir*alc,y,48*s,1560,1700);
+    await roda(1650,k=>{ const u=k*2-1, X=cx+dir*u*alc*1.12, Y=y+34*s-(alt+34*s)*(1-u*u), g=Math.atan2(2*u*(alt+34*s),alc*1.12)*180/Math.PI*.92;
+      const f=v=>`translate(${X} ${v>0?Y:2*y-Y}) scale(${dir*s*.8} ${v*s*.8}) rotate(${g-6}) translate(-82 -50)`; a.setAttribute('transform',f(1)); b.setAttribute('transform',f(-1)); });
+    await fim();
+  },
+  botao(){ anima($('luz'),[{transform:'translateX(-160%) skewX(-20deg)'},{transform:'translateX(330%) skewX(-20deg)'}],{duration:1100,delay:150,easing:'ease-in-out'});
+    anima($('reserva'),[{transform:'none'},{transform:'scale(1.045)'},{transform:'none'}],{duration:1300,easing:'ease-in-out'}); return fim(); },
+  aves(){ const m=mede(), dir=Math.random()<.5?1:-1, p=m.W<600, y=Math.max(112,m.H*.2), n=3+(Math.random()<.5?1:0);
+    const b=[...Array(n)].map((_,i)=>({dx:-i*(p?26:40)-Math.random()*8,dy:(i%2?1:-1)*i*(p?7:11),f:i*.23,s:(p?10:15)*(.88+Math.random()*.24),e:el('path',{fill:'none',stroke:'#fff','stroke-width':p?2:2.6,'stroke-linecap':'round','stroke-linejoin':'round',opacity:.95})}));
+    return roda(p?6500:8500,(k,t)=>b.forEach(q=>{ const x0=-30+k*(m.W+240)+q.dx, x=dir>0?x0:m.W-x0, Y=y+q.dy-Math.sin(x0/m.W*3)*20+Math.sin(t*.9+q.f*6)*4, s=q.s;
+      const c=(t*.42+q.f)%1, w=c<.62?Math.sin(c/.62*Math.PI*6)*.55:.12;   /* três batidas e um planeio */
+      q.e.setAttribute('d',`M${x-s},${Y-w*s-1} Q${x-s*.45},${Y-s*.42-w*s*.35} ${x},${Y} Q${x+s*.45},${Y-s*.42-w*s*.35} ${x+s},${Y-w*s-1}`); })); },
+  gota(){ const m=mede(), x=m.W*(m.W>700?.3:.5), r=m.m*170; [0,420,840,1260].forEach((d,i)=>anel(x,m.rio+6,r*(1-i*.14),d,2900)); return fim(); },
+  barco(){ const m=mede(), s=m.m*.95, y=m.rio+4, dir=Math.random()<.5?1:-1, g=el('g',{}), r=el('path',{fill:'none',stroke:'#fff','stroke-width':1.8,'stroke-linecap':'round',opacity:.55},g), sombra=el('use',{href:'#barco',opacity:.22},g), c=el('use',{href:'#barco'},g);
+    return roda(m.W<600?8000:11000,(k,t)=>{ const x0=-70*s+k*(m.W+330*s), b=Math.sin(t*2.2)*1.3, i=Math.sin(t*1.7)*1.2; g.setAttribute('transform',dir>0?'':`translate(${m.W} 0) scale(-1 1)`);
+      c.setAttribute('transform',`translate(${x0} ${y+b}) rotate(${i}) scale(${s})`); sombra.setAttribute('transform',`translate(${x0} ${y+12*s-b}) scale(${s} ${-s*.8})`);
+      const o=(d,a)=>{ let p=''; for(let j=0;j<=9;j++) p+=(j?'L':'M')+(x0-28*s-j*17*s).toFixed(1)+','+(y+7*s+d*j*s+Math.sin(j*1.3-t*4)*a*s).toFixed(1); return p; }; r.setAttribute('d',o(.25,.9)+o(1.500,1.1)); }); },
+  convite(){ anima($('onda'),[{transform:'none'},{transform:'translateY(-26px)',offset:.3},{transform:'translateY(-4px)',offset:.55},{transform:'translateY(-15px)',offset:.75},{transform:'none'}],{duration:2600,easing:'ease-in-out'});
+    anima($('dica'),[{transform:'none'},{transform:'translateY(-24px) scale(1.14)',offset:.3},{transform:'translateY(-4px) scale(1.08)',offset:.55},{transform:'translateY(-14px) scale(1.1)',offset:.75},{transform:'none'}],{duration:2600,easing:'ease-in-out'}); return fim(); },
+  async agua(){ if(!U){ $('nota').textContent='Este navegador não oferece o recurso gráfico da água viva. No site, a foto ficaria parada.'; return; }
+    tamanho(); cv.style.visibility='visible'; let ult=-1; await roda(8000,(k,t)=>{ if(t-ult<.029&&k<1) return; ult=t; gl.uniform1f(U.t,t+40); gl.uniform1f(U.k,Math.min(1,t/1.2,(8-t)/1.4)); gl.drawArrays(gl.TRIANGLES,0,3); }); }
+};
+function para(){ vez++; tocando=null; passo=null; anims.forEach(a=>a.cancel()); anims=[]; ator.textContent=''; cv.style.visibility='hidden'; marca(); }
+async function toca(id){ para(); const eu=vez; tocando=id; marca(); $('nota').textContent=FX.find(f=>f[0]===id)[2];
+  try{ await TOCA[id](); }catch(e){ if(e.name!=='AbortError') throw e; }
+  if(eu===vez){ para(); desde=performance.now(); } }
+
+/* ---- sequência: espera alguém ficar parado e toca um efeito por vez ---- */
+let seq=!PARADO, prox=0, desde=performance.now(), dito='';
+function zera(){ desde=performance.now(); prox=0; }
+function espera(t){ if(!seq||tocando) return; const f=ESPERA-(t-desde)/1000;
+  if(f<=0){ const id=ORDEM[prox++%ORDEM.length]; toca(id); return; }
+  const n=FX.find(x=>x[0]===ORDEM[prox%ORDEM.length])[1], txt=`Parado… ${n} em ${Math.ceil(f)} s. Toque na foto para interromper e recomeçar a contagem.`; if(txt!==dito||$('nota').textContent!==txt) $('nota').textContent=dito=txt; }
+palco.addEventListener('pointerdown',e=>{ if(e.target.closest('#abre')) return; if(tocando) para(); zera(); });
+
+/* ---- controles ---- */
+$('titulo').innerHTML=[...'CANANÉIA'].map(c=>`<span aria-hidden="true">${c}</span>`).join('');
+$('lista').innerHTML=FX.map(([id,n])=>`<button type="button" id="b-${id}" data-fx="${id}">${n}</button>`).join('')+'<button type="button" id="seq">Sequência</button>';
+function marca(){ document.querySelectorAll('[data-fx]').forEach(b=>b.classList.toggle('toca',b.dataset.fx===tocando)); $('seq').setAttribute('aria-pressed',seq); }
+$('lista').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
+  if(b.id==='seq'){ seq=!seq; para(); zera(); if(!seq) $('nota').textContent='Sequência desligada. Toque em um efeito para ver.'; }
+  else { seq=false; toca(b.dataset.fx); } });
+$('abre').addEventListener('click',()=>{ const v=!$('painel').hidden; para(); zera(); $('painel').hidden=v; $('abre').textContent=v?'Mostrar controles':'Tela cheia'; $('abre').setAttribute('aria-expanded',!v); });
+
+/* ---- água viva: a versão leve guardada em agua-viva.html, com entrada e saída suaves ---- */
+const cv=$('agua'), gl=cv.getContext('webgl',{antialias:false,alpha:true,premultipliedAlpha:true,powerPreference:'low-power'}); let U=null;
+const FS=`precision mediump float;uniform sampler2D T;uniform vec2 S,O;uniform float t,k;varying vec2 p;
+vec2 n2(vec2 x){return sin(x.x+vec2(0.,1.7)+1.3*sin(x.y*.7+t*.31))*sin(x.y+vec2(.6,0.));}
+void main(){vec2 u=O+p*S;float d=max(u.y-mix(.548,.590,smoothstep(0.,.55,u.x)),0.),q=log(d+.03),w=smoothstep(.002,.05,d);
+vec2 a=n2(vec2(u.x*31.+t*.4,q*29.-t*2.))+.5*n2(vec2(u.x*67.-t*.7,q*51.-t*3.1));
+vec2 v=u+k*w*smoothstep(0.,.04,u.x)*smoothstep(1.,.96,u.x)*vec2(a.x*.0105*(.35+d*1.6),a.y*.004*(.4+d));
+gl_FragColor=vec4(texture2D(T,vec2(v.x,min(v.y,.999))).rgb+k*w*a.x*.018,1.)*w;}`;
+function tamanho(){ if(!U) return; const {W,H,S,O}=mede(), y0=Math.max(0,(.545-O[1])/S[1]), k=Math.min(1,800*S[1]/H); cv.style.height=(1-y0)*H+'px';
+  cv.width=Math.round(W*k); cv.height=Math.round((1-y0)*H*k); gl.viewport(0,0,cv.width,cv.height); gl.uniform2f(U.S,S[0],S[1]*(1-y0)); gl.uniform2f(U.O,O[0],O[1]+S[1]*y0); }
+function monta(im){ const p=gl.createProgram(); for(const [t,s] of [[gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 p;void main(){p=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0,1);}'],[gl.FRAGMENT_SHADER,FS]]){ const x=gl.createShader(t); gl.shaderSource(x,s); gl.compileShader(x); if(!gl.getShaderParameter(x,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); gl.attachShader(p,x); }
+  gl.linkProgram(p); gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW); const l=gl.getAttribLocation(p,'a'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);
+  for(const [a,b] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D,a,b);
+  U={}; for(const n of ['S','O','t','k']) U[n]=gl.getUniformLocation(p,n); }
+if(gl){ const im=new Image(); im.onload=()=>monta(im); im.src='../img/hero.webp'; }
+addEventListener('resize',()=>{ para(); zera(); });
+
+/* ---- onda do rodapé, como no site, e laço único ---- */
+const [cheia,linha]=$('onda').children;
+function onda(t){ let d=''; for(let x=0;x<=1000;x+=25) d+=(x?'L':'M')+x+','+(30+Math.sin(x*.0075+t*.55)*15+Math.sin(x*.013-t*.4)*6).toFixed(1); linha.setAttribute('d',d); cheia.setAttribute('d',d+'L1000,100L0,100Z'); }
+function quadro(ms){ onda(PARADO?12:ms/1000); if(passo) passo(ms); espera(ms); requestAnimationFrame(quadro); }
+document.addEventListener('visibilitychange',()=>{ para(); zera(); });
+marca(); if(PARADO) $('nota').textContent='Seu aparelho pede menos movimento: no site, tudo ficaria parado. Aqui você pode tocar em cada efeito para ver.';
+requestAnimationFrame(quadro);
+window.__t={toca,para,get tocando(){return tocando}};
+}
+</script>
+</body>
+</html>
