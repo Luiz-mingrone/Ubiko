@@ -57,9 +57,10 @@
     const u=t-BATE; return 8*sin(u*12)*exp(-u*4)*(1-vai(u,1,1.4));
   }
   function respingo(btn,tras,frente){
-    const w=btn.offsetWidth, h=btn.offsetHeight, a=()=>BATE+random()*.05;
-    const lados=[...Array(22)].map((_,i)=>{ const l=i%2?1:-1; return gota(tras,{x:w/2+l*w*(.12+random()*.36),y:h*.1,vx:l*(20+random()*85),vy:-(105+random()*110),g:460,s:.75+random()*.8,a:a(),vida:.85}); });
-    const meio=[...Array(NA_FRENTE)].map((_,i)=>gota(frente,{x:w*(.07+.86*(i+random()*.8)/NA_FRENTE),y:2,vx:(random()-.5)*46,vy:-(80+random()*75),g:430,s:.95+random()*.75,a:a(),vida:.9}));
+    const w=btn.offsetWidth, h=btn.offsetHeight, a=()=>BATE+random()*.09;
+    /* saem da borda de baixo do botão, onde ele toca a água */
+    const lados=[...Array(22)].map((_,i)=>{ const l=i%2?1:-1; return gota(tras,{x:w/2+l*w*(.27+random()*.2),y:h*.92,vx:l*(35+random()*90),vy:-(135+random()*145),g:460,s:.75+random()*.8,a:a(),vida:.85}); });
+    const meio=[...Array(NA_FRENTE)].map((_,i)=>gota(frente,{x:w*(.07+.86*(i+random()*.8)/NA_FRENTE),y:h+3,vx:(random()-.5)*60,vy:-(135+random()*120),g:430,s:.95+random()*.75,a:a(),vida:.9}));
     return t=>{ btn.style.transform=`translateY(${alturaBotao(t).toFixed(2)}px)`; lados.forEach(q=>cai(q,t)); meio.forEach(q=>cai(q,t)); };
   }
 
