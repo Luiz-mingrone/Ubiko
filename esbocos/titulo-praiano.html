@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Título praiano: teste de animações</title>
+<meta name="claude:search" content="Tela de teste com oito animações de praia para o título Cananéia, no topo do site de passeios de barco Ubiko: onda, boiando, marola, mergulho, respingo, vento, debaixo da água e peixe. A opção escolhida se repete sozinha, com ou sem o respingo do botão de reserva em seguida.">
+<style>
+  /* Esboço: só para escolher a animação do título. Não faz parte do site. */
+  @font-face{font-family:Cabin;src:url(../fonts/cabin.woff2) format("woff2");font-weight:400 700}
+  @font-face{font-family:"IM Fell English";src:url(../fonts/im-fell-english.woff2) format("woff2")}
+  *{box-sizing:border-box;min-width:0}
+  html,body{height:100%}
+  body{margin:0;color-scheme:dark;background:#154566;color:#fff;font:16px/1.4 Cabin,system-ui,sans-serif;overflow:hidden;
+       display:grid;grid-template-rows:minmax(0,1fr) auto;height:100dvh}
+
+  /* ---- palco: cópia do topo do site ---- */
+  .palco{position:relative;overflow:hidden;background:url(../img/hero.webp) center 60%/cover;-webkit-tap-highlight-color:transparent}
+  .sombra{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(rgba(21,30,63,.8) 0,rgba(21,30,63,.6) 60px,rgba(21,30,63,.3) 116px,rgba(21,30,63,.09) 157px,rgba(21,30,63,0) 187px),
+      radial-gradient(ellipse 75% 50% at 50% 50%,rgba(21,30,63,.5) 0,rgba(21,30,63,.18) 65%,rgba(21,30,63,0) 100%),linear-gradient(transparent 70%,#154566)}
+  .logo{position:absolute;top:22px;left:clamp(30px,6.6vw,86px);height:clamp(58px,7vw,84px);width:auto}
+  .txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 20px}
+  h1{margin:0 0 .16em;font:400 clamp(44px,14vw,min(200px,26vh))/.92 "IM Fell English",Georgia,serif;letter-spacing:.06em;padding-left:.06em;
+     text-shadow:0 2px 28px rgba(10,16,34,.5);white-space:nowrap}
+  h1{position:relative}
+  h1 span,h1 i{display:inline-block;font-style:normal}
+  h1 svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+  .txt p{margin:0 0 clamp(18px,3.2vh,36px);font-size:clamp(17px,1.9vw,24px);font-weight:400;text-shadow:0 1px 14px rgba(10,16,34,.6)}
+  .boia{position:relative;display:inline-block}
+  .reserva{position:relative;display:block;overflow:hidden;padding:14px 22px;border-radius:999px;background:#25D366;color:#151E3F;font-weight:700;font-size:15px}
+  .reserva b{position:relative;font-weight:700}   /* o texto fica sempre por cima do efeito */
+  .boia svg{position:absolute;pointer-events:none;overflow:visible;left:0;top:0;width:100%;height:100%}
+  .dica{position:absolute;left:0;right:0;bottom:26px;z-index:1;text-align:center;font-size:12px;line-height:1.4;letter-spacing:.12em;text-transform:uppercase}
+  .dica span{display:inline-block;opacity:.75}
+  .onda{position:absolute;left:0;bottom:-30px;width:100%;height:clamp(78px,calc(9vh + 30px),120px);overflow:visible}
+
+  /* ---- controles ---- */
+  .painel{padding:6px 16px max(12px,env(safe-area-inset-bottom));display:grid;gap:10px;justify-items:center;position:relative;z-index:2;background:#154566}
+  .lista{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:1100px}
+  button{min-height:44px;padding:0 8px;border:1.5px solid rgba(255,255,255,.4);border-radius:12px;background:none;color:#fff;font:600 15px/1.15 Cabin,sans-serif;cursor:pointer}
+  button:hover{border-color:#fff}
+  button[aria-pressed=true]{background:#fff;border-color:#fff;color:#151E3F}
+  button:focus-visible{outline:3px solid #F58A55;outline-offset:2px}
+  #nota{margin:0;min-height:2.8em;max-width:64ch;text-align:center;font-size:15px;text-wrap:balance}
+  [hidden]{display:none!important}
+  #abre{position:absolute;right:14px;top:26px;z-index:3;background:rgba(21,30,63,.55);border-radius:999px;padding:0 16px}
+  @media (min-width:820px){ .lista{grid-template-columns:repeat(9,minmax(0,1fr))} #nota{min-height:1.4em} #abre{right:64px;top:42px} }
+  @media (max-height:520px){ .lista{grid-template-columns:repeat(9,minmax(0,1fr))} button{font-size:13px;padding:0 3px} #nota{display:none} }
+</style>
+</head>
+<body>
+<main class="palco" id="palco">
+  <div class="sombra"></div>
+  <img class="logo" src="../img/logo-ubiko.webp" alt="Ubiko Passeios">
+  <div class="txt">
+    <h1 id="titulo" aria-label="Cananéia"></h1>
+    <p>Conheça a história, a natureza e a beleza</p>
+    <div class="boia" id="boia"><svg id="tras" aria-hidden="true"></svg><span class="reserva" id="reserva"><svg id="dentro" aria-hidden="true"></svg><b>Reservar pelo WhatsApp →</b></span><svg id="frente" aria-hidden="true"></svg></div>
+  </div>
+  <svg class="onda" id="onda" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path fill="#154566"/><path fill="none" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke" opacity=".75"/></svg>
+  <div class="dica"><span>role para navegar<br>↓</span></div>
+  <button type="button" id="abre" aria-expanded="true" aria-controls="painel">Tela cheia</button>
+</main>
+
+<section class="painel" id="painel" aria-label="Animações do título">
+  <p id="nota" aria-live="polite"></p>
+  <div class="lista" id="lista"></div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg', {sin,cos,exp,PI,min,max,random,atan2}=Math;
+const PARADO=matchMedia('(prefers-reduced-motion: reduce)').matches, PAUSA=1700;   /* na prévia repete; no site tocaria de vez em quando, com a pessoa parada */
+const boia=$('boia'), tras=$('tras'), h1=$('titulo');
+const el=(p,t,a)=>{ const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); p.appendChild(e); return e; };
+const set=(e,a)=>{ for(const k in a) e.setAttribute(k,a[k]); };
+const vai=(k,a,b)=>{ k=min(1,max(0,(k-a)/(b-a))); return k*k*(3-2*k); };
+const sobe=(k,a,b)=>vai(k,0,a)*(1-vai(k,b,1));
+/* gota: lado redondo na frente, ponta atrás */
+const GOTA='M0,-3.200C1.500,-.8 2.200,.5 2.200,1.500A2.200,2.200 0 0 1 -2.200,1.500C-2.200,.5 -1.500,-.8 0,-3.200Z';
+const gota=(p,x,y,vx,vy,s,a,g=460,vida=.85)=>({e:el(p,'path',{d:GOTA,fill:random()<.35?'#BFE9F5':'#fff',opacity:0}),x,y,vx,vy,s,a,g,vida});
+const cai=(q,t)=>{ const u=t-q.a; if(u<0||u>q.vida*1.4){ set(q.e,{opacity:0}); return; } const V=q.vy+q.g*u; set(q.e,{transform:`translate(${(q.x+q.vx*u).toFixed(1)} ${(q.y+q.vy*u+q.g*u*u/2).toFixed(1)}) rotate(${(atan2(-q.vx,V)*180/PI).toFixed(1)}) scale(${q.s})`,opacity:.95*(1-vai(u,q.vida*.7,q.vida*1.4))}); };
+
+h1.innerHTML=[...'CANANÉIA'].map(c=>`<span aria-hidden="true"><i>${c}</i></span>`).join('')+'<svg id="arte" aria-hidden="true"></svg><b id="base" style="display:inline-block;width:0;height:0"></b>';
+const arte=$('arte'), casas=[...h1.querySelectorAll('span')], letras=casas.map(s=>s.firstChild);
+/* medidas: em = tamanho da letra; c[i] = centro, l[i] = largura; pe = linha de base; topo = alto das maiúsculas */
+function mede(){ const r=h1.getBoundingClientRect(), em=parseFloat(getComputedStyle(h1).fontSize), pe=$('base').getBoundingClientRect().bottom-r.top, b=casas.map(s=>s.getBoundingClientRect());
+  return {em,W:r.width,pe,topo:pe-em*.7,c:b.map(q=>q.left+q.width/2-r.left),l:b.map(q=>q.width)}; }
+const poe=(i,y=0,g=0,extra='')=>letras[i].style.transform=`translateY(${y.toFixed(2)}px) rotate(${g.toFixed(2)}deg)${extra}`;
+
+/* id, nome, explicação, duração, montagem -> função(k 0..1, t em segundos). As letras nunca mudam de cor. */
+const FX=[
+['onda','Onda','A que você já viu: as letras sobem e descem, uma após a outra.',2300,m=>(k,t)=>letras.forEach((_,i)=>{ const p=(t-i*.11)/1.45; if(p<=0||p>=1) return poe(i); const e=sin(PI*p); poe(i,-sin(p*2*PI)*m.em*.11*e*1.25,-sin(p*2*PI+.8)*1.6*e); })],
+['boiando','Boiando','Cada letra balança no próprio ritmo, como boias soltas na água.',4600,m=>(k,t)=>{ const e=sobe(k,.2,.7); letras.forEach((_,i)=>poe(i,sin(t*2.3+i*1.9)*m.em*.055*e,sin(t*1.9+i*2.6)*4.2*e)); }],
+['marola','Marola','Uma marola passa por baixo do nome e levanta as letras no caminho.',3000,m=>{
+  const s=m.em*.62, l=el(arte,'path',{fill:'none',stroke:'#fff','stroke-linecap':'round','stroke-width':max(2,m.em*.022)}), f=[...Array(12)].map(()=>({e:el(arte,'circle',{fill:'#fff'}),d:random(),a:random()*6,r:m.em*(.008+random()*.014)}));
+  return k=>{ const X=-s*2.2+k*(m.W+s*4.4), A=m.em*.2, y=x=>m.pe+m.em*.1-A*exp(-(((x-X)/s)**2)); letras.forEach((_,i)=>{ const d=(m.c[i]-X)/s, g=exp(-d*d); poe(i,-A*g,2*d*g*A/s*42); });
+    let p=''; for(let x=X-s*2;x<=X+s*2;x+=max(3,m.em*.04)) p+=(p?'L':'M')+x.toFixed(1)+','+y(x).toFixed(1); const o=sobe(k,.12,.85); set(l,{d:p,opacity:.9*o});
+    f.forEach(q=>{ const x=X-s*(.2+q.d*1.9); set(q.e,{cx:x,cy:y(x)-m.em*(.03+.03*sin(k*22+q.a)),r:q.r*(1-q.d*.5),opacity:o*(1-q.d*.8)}); }); }; }],
+['mergulho','Mergulho','As letras afundam na linha da água, uma a uma, e voltam a emergir.',3000,m=>{
+  casas.forEach(s=>s.style.clipPath='inset(-60% -25% 0 -25%)'); const y=casas[0].offsetTop+casas[0].offsetHeight, r=m.c.map((c,i)=>[0,1].map(()=>el(arte,'ellipse',{cx:c,cy:y,fill:'none',stroke:'#fff','stroke-width':1.6,opacity:0})));
+  return (k,t)=>letras.forEach((_,i)=>{ const a=i*.12, p=(t-a)/1.75; const d=p<=0||p>=1?0:p<.36?vai(p,0,.36):p<.5?1:1-vai(p,.5,1); poe(i,d*m.em*1.02,d*5*(i%2?1:-1));
+    r[i].forEach((e,j)=>{ const q=(t-a-(j?.95:.38))/.85; set(e,q<=0||q>=1?{opacity:0}:{rx:m.l[i]*(.2+.65*q),ry:m.em*(.02+.055*q),opacity:.85*(1-q)}); }); }); }],
+['respingo','Respingo','As letras caem na água em sequência e espalham gotas. Faz par com o respingo do botão.',2500,m=>{
+  const u=m.em/100, g=[]; m.c.forEach((c,i)=>{ for(let j=0;j<5;j++){ const l=j%2?1:-1; g.push(gota(arte,c+l*m.l[i]*.3,m.pe,l*u*(35+random()*85),-u*(150+random()*130),max(.55,u*(.7+random()*.7)),.36+i*.13,u*620,.62)); } });
+  return (k,t)=>{ letras.forEach((_,i)=>{ const p=t-i*.13; let y=0; if(p>0&&p<.4) y=-m.em*.17*sin(p/.4*PI)*1; else if(p>=.4&&p<1.3) y=m.em*.085*sin((p-.4)*13)*exp(-(p-.4)*5); poe(i,y); }); g.forEach(q=>cai(q,t)); }; }],
+['vento','Vento','Uma brisa passa e inclina as letras como velas, que voltam balançando.',3400,m=>{
+  const L=[.12,.42,.74].map((y,i)=>({y:m.topo+m.em*.7*y,a:i*.16,e:el(arte,'path',{fill:'none',stroke:'#fff','stroke-width':max(1.3,m.em*.012),'stroke-linecap':'round'})}));
+  return (k,t)=>{ letras.forEach((e,i)=>{ const p=t-i*.075-.15; const v=p<=0?0:p<.45?vai(p,0,.45):exp(-(p-.45)*1.9)*cos((p-.45)*6.5); e.style.transformOrigin='50% 85%'; e.style.transform=`translateX(${(v*m.em*.035).toFixed(2)}px) skewX(${(-13*v).toFixed(2)}deg)`; });
+    L.forEach(q=>{ const p=(t-q.a)/1.35; if(p<=0||p>=1) return set(q.e,{opacity:0}); const X=-m.em*.7+p*(m.W+m.em*1.4), c=m.em*.9; let d=''; for(let j=0;j<=14;j++){ const x=X-c*j/14; d+=(j?'L':'M')+x.toFixed(1)+','+(q.y+sin(x/m.em*3.2)*m.em*.05).toFixed(1); } set(q.e,{d,opacity:.7*sin(PI*p)}); }); }; }],
+['agua',"Debaixo d'água",'O nome treme como se estivesse visto através da água.',4200,m=>{
+  const d=el(arte,'defs',{}), f=el(d,'filter',{id:'treme',x:'-6%',y:'-25%',width:'112%',height:'150%'}), n=el(f,'feTurbulence',{type:'fractalNoise',numOctaves:1,seed:4,result:'n'}), v=el(f,'feDisplacementMap',{in:'SourceGraphic',in2:'n',xChannelSelector:'R',yChannelSelector:'G'}); let u=-1; h1.style.filter='url(#treme)';
+  return (k,t)=>{ if(t-u<.03&&k<1) return; u=t; const e=sobe(k,.25,.65), b=1/m.em; set(n,{baseFrequency:`${(b*(.42+.03*sin(t*1.3))).toFixed(5)} ${(b*(1.7+.16*sin(t*1.7+1))).toFixed(5)}`}); set(v,{scale:(m.em*.2*e).toFixed(2)}); letras.forEach((_,i)=>poe(i,sin(t*2+i*.6)*m.em*.02*e)); }; }],
+['peixe','Peixe','Um peixe pula por cima do nome, e as letras em que ele encosta afundam um pouco.',3100,m=>{
+  const s=m.em/100*1.15, g=el(arte,'g',{fill:'#fff',stroke:'#154566','stroke-width':1.1}), r=el(g,'path',{d:'M-9,0L-19,-8C-16,-3 -16,3 -19,8Z'}); el(g,'path',{d:'M15,0C9,-8.500 -4,-9 -11,-1L-11,1C-4,9 9,8.500 15,0Z'}); el(g,'path',{d:'M-2,-7C1,-13 6,-13 7,-6Z'}); el(g,'circle',{cx:8.5,cy:-1.8,r:1.5,fill:'#154566',stroke:'none'});
+  const y0=m.topo-9*s, P=[[-m.em*.45,m.pe],[m.c[1],y0],[m.c[3],y0],[m.c[6],y0],[m.W+m.em*.45,m.pe]], TOCA=[1,3,6], D=.72, u=m.em/100, q=[]; TOCA.forEach((i,j)=>{ for(let n=0;n<6;n++){ const l=n%2?1:-1; q.push(gota(arte,m.c[i],m.topo,l*u*(30+random()*70),-u*(110+random()*90),max(.5,u*(.6+random()*.5)),(j+1)*D,u*560,.55)); } });
+  return (k,t)=>{ const j=min(3,Math.floor(t/D)), p=min(1,t/D-j), [a,b]=[P[j],P[j+1]], alt=m.em*(j===2?.52:.36), x=a[0]+(b[0]-a[0])*p, y=a[1]+(b[1]-a[1])*p-4*alt*p*(1-p), vx=b[0]-a[0], vy=b[1]-a[1]-4*alt*(1-2*p);
+    set(g,{transform:`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(atan2(vy,vx)*180/PI).toFixed(1)}) scale(${s})`,opacity:vai(t,0,.18)*(1-vai(t,D*4-.2,D*4))}); set(r,{transform:`translate(-9 0) scale(${.75+.25*sin(t*26)} 1) translate(9 0)`});
+    letras.forEach((_,i)=>{ const n=TOCA.indexOf(i), z=t-(n+1)*D; poe(i,n<0||z<0?0:m.em*.12*sin(z*11)*exp(-z*5)); }); q.forEach(g=>cai(g,t)); }; }],
+];
+
+/* ---- respingo do botão, com as gotas corrigidas ---- */
+const DB=1900;
+function respingoBotao(){ const w=$('reserva').offsetWidth,h=$('reserva').offsetHeight, g=[...Array(26)].map((_,i)=>{ const l=i%2?1:-1; return gota(tras,w/2+l*w*(.12+random()*.36),h*.2,l*(20+random()*85),-(95+random()*105),.75+random()*.8,.38+random()*.11); });
+  return (k,t)=>{ boia.style.transform=`translateY(${(k<.2?-9*sin(k/.2*PI/2):-9*cos((k-.2)/.8*PI*5)*exp(-(k-.2)*7)*(k<.24?1-(k-.2)/.04*.3:.7)).toFixed(2)}px)`; g.forEach(q=>cai(q,t)); }; }
+
+/* ---- motor: a escolhida toca, (o botão responde), espera e repete ---- */
+let atual=null, fase=null, ini=0, pausa=0, junto=true;
+function limpa(){ arte.textContent=tras.textContent=''; h1.style.filter=boia.style.transform=''; casas.forEach(s=>s.style.clipPath=''); letras.forEach(l=>l.style.cssText=''); fase=null; }
+function comeca(t){ limpa(); fase={f:atual[4](mede()),d:atual[3]}; ini=t; }
+function marca(){ document.querySelectorAll('[data-fx]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fx===atual?.[0])); $('junto').setAttribute('aria-pressed',junto); }
+function escolhe(id){ atual=FX.find(f=>f[0]===id); pausa=0; $('nota').textContent=atual[2]; marca(); comeca(performance.now()); }
+$('lista').innerHTML=FX.map(([id,n])=>`<button type="button" id="b-${id}" data-fx="${id}">${n}</button>`).join('')+'<button type="button" id="junto">+ Botão</button>';
+$('lista').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.id==='junto'){ junto=!junto; $('nota').textContent=junto?'O botão respinga logo depois do título.':'Só o título se mexe.'; marca(); } else escolhe(b.dataset.fx); });
+$('abre').addEventListener('click',()=>{ const v=!$('painel').hidden; $('painel').hidden=v; $('abre').textContent=v?'Mostrar controles':'Tela cheia'; $('abre').setAttribute('aria-expanded',!v); if(atual) comeca(performance.now()); });
+addEventListener('resize',()=>{ if(atual) comeca(performance.now()); });
+const [cheia,linha]=$('onda').children;
+function onda(t){ let d=''; for(let x=0;x<=1000;x+=25) d+=(x?'L':'M')+x+','+(30+sin(x*.0075+t*.55)*15+sin(x*.013-t*.4)*6).toFixed(1); set(linha,{d}); set(cheia,{d:d+'L1000,100L0,100Z'}); }
+function quadro(ms){ onda(PARADO?12:ms/1000);
+  if(fase){ const t=max(0,ms-ini), k=min(1,t/fase.d); fase.f(k,t/1000);
+    if(k===1){ const b=fase.b; limpa(); if(junto&&!b){ fase={f:respingoBotao(),d:DB,b:true}; ini=ms+150; } else pausa=ms+PAUSA; } }
+  else if(atual&&pausa&&ms>pausa&&!PARADO){ pausa=0; comeca(ms); }
+  requestAnimationFrame(quadro); }
+marca();
+if(PARADO) $('nota').textContent='Seu aparelho pede menos movimento: no site, o título ficaria parado. Toque em uma opção para ver.'; else (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>escolhe('marola'));
+requestAnimationFrame(quadro);
+}
+</script>
+</body>
+</html>
