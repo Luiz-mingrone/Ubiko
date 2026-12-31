@@ -263,7 +263,8 @@
     .sea .card.show{pointer-events:auto}
     /* conteúdo maior que o espaço: o card inteiro rola por dentro; no fim, o arrasto segue para a página.
        O botão de reservar fica preso no pé do card, com um esmaecido em cima enquanto há texto embaixo */
-    .sea .card.scrolls{overflow-y:auto;overscroll-behavior:auto;scrollbar-width:thin;scrollbar-color:#b89a6a transparent}
+    .sea .card.scrolls{overflow-x:hidden;overflow-y:auto;overscroll-behavior:auto;scrollbar-width:none}   /* sem barra: o esmaecido avisa que há mais texto */
+    .sea .card.scrolls::-webkit-scrollbar{display:none}
     .sea .card.scrolls .go{display:flex;position:sticky;bottom:-20px;margin:4px -18px -20px;padding:8px 18px 20px;background-color:inherit;z-index:1}
     /* esmaecido na cor do próprio papel (cada card tem um tom) */
     .sea .card.scrolls .go::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:28px;pointer-events:none;
@@ -323,7 +324,8 @@
   .sea .card .map-deco{position:absolute;pointer-events:none;z-index:0}
   .sea .card .map-route{left:0;top:0;width:100%;height:100%;overflow:visible}
   .sea .card .map-route path{fill:none;stroke:#8E2F22;stroke-width:1.6;stroke-dasharray:5 5;opacity:.45}
-  .sea .card .map-isle{right:-6px;bottom:-4px;width:clamp(110px,9vw,150px);opacity:.4}
+  .sea .card .map-isle{right:8px;bottom:8px;width:clamp(110px,9vw,150px);opacity:.4}   /* inteiro dentro do papel */
+  .sea .card .go .map-isle{z-index:-1;width:84px}   /* card que rola: o desenho mora na barra do botão, que fica parada no pé (fitCards) */
   .sea .card .map-waves{right:0;bottom:100%;margin-bottom:2px;width:clamp(56px,4.6vw,80px);opacity:.3}
   .sea .card .map-badge{right:0;bottom:100%;margin-bottom:2px;width:clamp(24px,2.1vw,34px);opacity:.4}
   /* cada ilha com um tom de papel um pouco diferente */
@@ -942,21 +944,23 @@ setWhats(); document.addEventListener('langchange',setWhats);
     const go=c.querySelector('.go');
     go.insertAdjacentHTML('afterbegin','<svg class="x" viewBox="0 0 16 16" aria-hidden="true"><path d="M3,3 L13,13 M13,3 L3,13" stroke="#8E2F22" stroke-width="2.6" stroke-linecap="round"/></svg>');
     const draw=()=>{
-      const W=c.clientWidth, H=c.clientHeight, g=c.querySelector('.gallery'), x=go.querySelector('.x'), head=c.querySelector('.card-head'), p=c.querySelector('p');
-      if(!W||!H) return;
-      const cr=c.getBoundingClientRect(), xr=x.getBoundingClientRect();
+      const W=c.clientWidth, g=c.querySelector('.gallery'), x=go.querySelector('.x'), head=c.querySelector('.card-head'), p=c.querySelector('p');
+      if(!W||!c.clientHeight) return;
+      /* card que rola: a rota é desenhada na altura do conteúdo inteiro, e o X conta na posição que ele tem no fim da rolagem */
+      route.style.height='0'; const H=c.scrollHeight, fim=H-c.clientHeight; route.style.height=H+'px';
+      const cr=c.getBoundingClientRect(), xr=x.getBoundingClientRect(), gr=go.getBoundingClientRect();
       const m=Math.max(9,g.offsetLeft*.45);                           /* meio das margens */
       const gb=g.offsetTop+g.offsetHeight, y0=head.offsetTop+head.offsetHeight*.55;
       const k={W,m,L:m,R:W-m,y0,
         yg:(gb+p.offsetTop)/2,                                          /* vão entre a foto e o texto */
-        yb:(go.offsetTop+go.offsetHeight+H)/2,                          /* margem de baixo */
+        yb:(gr.bottom-cr.top+fim+H)/2,                          /* margem de baixo */
         ex:xr.left-cr.left+xr.width/2, exL:xr.left-cr.left-3,           /* centro e lado esquerdo do X */
-        ey:xr.top-cr.top+xr.height/2, eyB:xr.bottom-cr.top+2};
+        ey:xr.top-cr.top+xr.height/2+fim, eyB:xr.bottom-cr.top+2+fim};
       k.r=Math.min(26,(k.yg-y0)/3);
       route.setAttribute('viewBox',`0 0 ${W} ${H}`);
       route.firstChild.setAttribute('d',ROUTES[n](k));
     };
-    new ResizeObserver(draw).observe(c);
+    const ro=new ResizeObserver(draw); ro.observe(c); ro.observe(c.querySelector('p'));   /* o texto muda de altura com o idioma, mesmo com o card no limite */
     document.fonts&&document.fonts.ready.then(draw);
   });
 })();
@@ -1352,10 +1356,11 @@ function fitCards(){
     }
     p.classList.remove('clamp','scroll'); p.style.maxHeight=''; more.hidden=true;
     c.style.maxHeight=''; c.classList.remove('scrolls','more-below');
+    const isle=c.querySelector('.map-isle'); if(isle&&isle.parentElement!==c) c.prepend(isle);
     /* celular: nunca corta o texto; se o card não couber, ele inteiro rola por dentro */
     if(mobile){
       c.classList.remove('expanded');
-      if(c.offsetHeight>budget){ c.style.maxHeight=budget+'px'; c.classList.add('scrolls'); moreBelow(c); }
+      if(c.offsetHeight>budget){ c.style.maxHeight=budget+'px'; c.classList.add('scrolls'); if(isle) c.querySelector('.go').append(isle); moreBelow(c); }
       return;
     }
     if(c.offsetHeight<=budget){ c.classList.remove('expanded'); return; }

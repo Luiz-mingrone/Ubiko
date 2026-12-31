@@ -126,9 +126,14 @@
     if(more && !more.hidden) fails.push(L+' still shows "Ler mais"');
     if(p.scrollHeight>p.clientHeight+1) fails.push(L+' text clamped');
     if(c.getBoundingClientRect().bottom>fabRest()-12+1) fails.push(L+' goes under the WhatsApp button');
-    /* rola só quando precisa: com "scrolls" há conteúdo escondido; sem ele o card cabe no espaço.
-       (scrollHeight sozinho engana: a ilhota desenhada no canto passa uns 4px da borda) */
+    /* rola só quando precisa: com "scrolls" há conteúdo escondido; sem ele o card cabe no espaço */
     const over=c.classList.contains('scrolls');
+    /* sem rolagem para os lados e com o desenho a tinta inteiro dentro do papel, no começo e no fim da rolagem */
+    if(c.scrollWidth>c.clientWidth) fails.push(L+' scrolls sideways');
+    const inside=quando=>{ const d=c.querySelector('.map-isle').getBoundingClientRect(), b=c.getBoundingClientRect();
+      if(d.left<b.left||d.right>b.right||d.top<b.top||d.bottom>b.bottom) fails.push(L+' drawing outside the card '+quando); };
+    inside('at start');
+    if(over){ const st=c.scrollTop; c.scrollTop=c.scrollHeight; inside('at end'); c.scrollTop=st; }
     if(over && !(c.scrollHeight>c.clientHeight+8)) fails.push(L+' scrolls but nothing hidden');
     if(!over && c.offsetHeight>fabRest()-12-56+1) fails.push(L+' too tall but does not scroll');
     return over;
@@ -191,6 +196,8 @@
     phoneChecks(c3,2,'EN ');
     Idioma.set('pt'); await wait(600);
   } else {
+    cards.forEach((c,i)=>{ const d=c.querySelector('.map-isle').getBoundingClientRect(), b=c.getBoundingClientRect();
+      if(d.left<b.left||d.right>b.right||d.bottom>b.bottom) fails.push('desktop card '+(i+1)+' drawing outside the card'); });
     cards.forEach((c,i)=>{ if(c.style.maxHeight!==''||c.classList.contains('scrolls')) fails.push('desktop card '+(i+1)+' has phone scroll cap'); });
   }
 
